@@ -1,16 +1,93 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ALL_PACKAGES, PackageData } from "@/src/data/packagesData";
-import { MapPin, Calendar, Clock, Star, ArrowRight, Sparkles, Filter } from "lucide-react";
+import { packagesApi, BackendPackage } from "@/src/services/api";
+import { Clock, ArrowRight, Filter, RefreshCw, Database } from "lucide-react";
 import "@/src/styles/upcoming-trips.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
+
+function mapBackendToPackageData(b: BackendPackage): PackageData {
+  let itineraryList: any[] = [];
+  try {
+    const parsed = JSON.parse(b.itenary);
+    if (Array.isArray(parsed)) itineraryList = parsed;
+  } catch {
+    itineraryList = [
+      {
+        day: "Day 1",
+        title: `${b.fromPlace} to ${b.toPlace}`,
+        description: b.itenary || b.packageDescription,
+      },
+    ];
+  }
+
+  let detailsList: string[] = [];
+  try {
+    const parsed = JSON.parse(b.importantDetails);
+    if (Array.isArray(parsed)) detailsList = parsed;
+    else if (b.importantDetails) detailsList = [b.importantDetails];
+  } catch {
+    detailsList = b.importantDetails ? b.importantDetails.split("\n").filter(Boolean) : [];
+  }
+
+  const slug = `${b.packageName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")}-${b.id}`;
+
+  return {
+    id: b.id,
+    slug: slug,
+    title: b.packageName,
+    fullName: `${b.packageName} (${b.fromPlace} to ${b.toPlace})`,
+    state: b.toPlace,
+    duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+    price: String(b.price),
+    image: "/images/kheerganga-trek.png",
+    video: b.packageVideo || undefined,
+    rating: String(b.ratings || "4.8"),
+    reviews: "100+",
+    bestFor: b.activities || "Sightseeing, Guided Tour",
+    itinerary: itineraryList,
+    importantDetails: detailsList.length > 0 ? detailsList : [b.includedInPackage || "Standard accommodation included"],
+  };
+}
 
 export default function PackagesPage() {
   const { formatPrice } = useCurrency();
   const [selectedState, setSelectedState] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [packagesList, setPackagesList] = useState<PackageData[]>(ALL_PACKAGES);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isUsingLiveBackend, setIsUsingLiveBackend] = useState<boolean>(false);
+
+  const fetchPackages = async (search?: string) => {
+    setIsLoading(true);
+    try {
+      const res = await packagesApi.getAll(search ? { search } : undefined);
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const livePackages = res.data.map(mapBackendToPackageData);
+        setPackagesList(livePackages);
+        setIsUsingLiveBackend(true);
+      } else {
+        // Fallback to static packages if database currently has no records
+        setPackagesList(ALL_PACKAGES);
+        setIsUsingLiveBackend(false);
+      }
+    } catch {
+      // Backend unavailable: fallback gracefully to local catalogue
+      setPackagesList(ALL_PACKAGES);
+      setIsUsingLiveBackend(false);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPackages();
+  }, []);
 
   const states = [
     "All",
@@ -21,10 +98,10 @@ export default function PackagesPage() {
     "Jammu & Kashmir",
     "Kerala",
     "Meghalaya",
-    "Tamil Nadu / Karnataka"
+    "Tamil Nadu / Karnataka",
   ];
 
-  const filteredPackages = ALL_PACKAGES.filter((pkg) => {
+  const filteredPackages = packagesList.filter((pkg) => {
     const matchesState =
       selectedState === "All" ||
       pkg.state.toLowerCase().includes(selectedState.toLowerCase());
@@ -38,20 +115,27 @@ export default function PackagesPage() {
   return (
     <div className="packages-page-wrapper bg-light min-vh-100 py-5">
       <div className="container-lg">
-
         {/* =========================================
             HERO HEADER BANNER
         ========================================= */}
         <div className="bg-rs-gradient rounded-4 p-4 p-md-5 text-white mb-5 shadow-lg position-relative overflow-hidden">
           <div className="position-relative z-2">
-            <span className="badge bg-white text-danger fw-bold text-uppercase px-3 py-2 rounded-pill mb-3">
-              ✦ ALL 27 TOUR PACKAGES ✦
-            </span>
+            <div className="d-flex align-items-center gap-2 mb-3 flex-wrap">
+              <span className="badge bg-white text-danger fw-bold text-uppercase px-3 py-2 rounded-pill">
+                ✦ TOUR PACKAGES ✦
+              </span>
+              {isUsingLiveBackend && (
+                <span className="badge bg-success text-white px-3 py-2 rounded-pill d-inline-flex align-items-center gap-1">
+                  <Database size={13} />
+                  <span>Live Backend Data</span>
+                </span>
+              )}
+            </div>
             <h1 className="fw-bold display-5 mb-3">
               Handcrafted Indian <span className="fst-italic text-warning">Holiday Packages</span>
             </h1>
             <p className="fs-6 text-white-50 max-w-700">
-              Explore detailed day-wise itineraries, high-altitude treks, cultural expeditions, and scenic getaways across India's top destinations.
+              Explore detailed day-wise itineraries, high-altitude treks, cultural expeditions, and scenic getaways across India&apos;s top destinations.
             </p>
           </div>
         </div>
@@ -68,13 +152,23 @@ export default function PackagesPage() {
               </div>
             </div>
             <div className="col-12 col-md-6">
-              <input
-                type="text"
-                className="form-control rounded-pill px-4 shadow-none border"
-                placeholder="Search by package name or state..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+              <div className="d-flex gap-2">
+                <input
+                  type="text"
+                  className="form-control rounded-pill px-4 shadow-none border"
+                  placeholder="Search by package name or state..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => fetchPackages(searchQuery)}
+                  className="btn btn-outline-secondary rounded-pill px-3"
+                  title="Refresh Packages"
+                >
+                  <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -92,7 +186,7 @@ export default function PackagesPage() {
                 }`}
                 style={{ fontSize: "14px" }}
               >
-                {st === "All" ? `All Packages (${ALL_PACKAGES.length})` : st}
+                {st === "All" ? `All Packages (${packagesList.length})` : st}
               </button>
             ))}
           </div>
@@ -105,6 +199,12 @@ export default function PackagesPage() {
           <h3 className="fw-bold text-dark mb-0">
             Showing <span className="text-danger">{filteredPackages.length}</span> Packages
           </h3>
+          {isLoading && (
+            <div className="text-muted small d-flex align-items-center gap-2">
+              <div className="spinner-border spinner-border-sm text-danger" role="status" />
+              <span>Updating packages...</span>
+            </div>
+          )}
         </div>
 
         {filteredPackages.length === 0 ? (
@@ -114,6 +214,7 @@ export default function PackagesPage() {
               onClick={() => {
                 setSelectedState("All");
                 setSearchQuery("");
+                fetchPackages();
               }}
               className="btn btn-danger rounded-pill px-4"
             >
@@ -179,7 +280,6 @@ export default function PackagesPage() {
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import "../styles/navbar.css";
 import Link from "next/link";
 import type { Modal, Toast } from "bootstrap";
 import CurrencySelector from "./currency-selector";
+import { useAuth } from "../context/AuthContext";
 
 const internationalTrips = [
   "Europe",
@@ -57,14 +58,33 @@ const groupTours = [
 ];
 
 const Navbar = () => {
+  const { user, isAuthenticated, login, signup, logout } = useAuth();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoginForm, setIsLoginForm] = useState(true);
   const [isRegisterForm, setIsRegisterForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState("");
 
-  // Refs for controlling the Bootstrap modal imperatively (no data-bs-toggle needed)
+  // Login form state
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+
+  // Register form state
+  const [regName, setRegName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regMobile, setRegMobile] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regRole, setRegRole] = useState("USER");
+
+  // Refs for controlling the Bootstrap modal imperatively
   const modalRef = useRef<HTMLDivElement | null>(null);
   const bsModalInstance = useRef<Modal | null>(null);
+
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastBg, setToastBg] = useState("");
+  const toastRef = useRef<HTMLDivElement | null>(null);
+  const toastInstance = useRef<Toast | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -79,20 +99,20 @@ const Navbar = () => {
       if (toastRef.current) {
         toastInstance.current = new bootstrap.Toast(toastRef.current, {
           autohide: true,
-          delay: 3000,
+          delay: 4000,
         });
       }
     });
 
     return () => {
       isMounted = false;
-
       bsModalInstance.current?.dispose();
       toastInstance.current?.dispose();
     };
   }, []);
 
   const openModal = () => {
+    setAuthError("");
     bsModalInstance.current?.show();
   };
 
@@ -103,6 +123,7 @@ const Navbar = () => {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   function setLoginOrRegister() {
+    setAuthError("");
     if (isLoginForm) {
       setIsLoginForm(false);
       setIsRegisterForm(true);
@@ -111,12 +132,8 @@ const Navbar = () => {
       setIsRegisterForm(false);
     }
   }
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastBg, setToastBg] = useState("");
-  const toastRef = useRef<HTMLDivElement | null>(null);
-  const toastInstance = useRef<Toast | null>(null);
+
   function showToast(message: string, color: string) {
-    console.log("showToast called with message:", message, "and color:", color);
     setToastMessage(message);
     setToastBg(color);
 
@@ -124,70 +141,125 @@ const Navbar = () => {
       toastInstance.current?.show();
     }, 100);
   }
-  function handleLoginClick(formData: FormData) {
-    console.log(
-      "Login clicked",
-      formData.get("email"),
-      formData.get("password"),
-      formData.get("role"),
-    );
-    if (
-      formData.get("email") === "" ||
-      formData.get("password") === "" ||
-      formData.get("role") === ""
-    ) {
-      showToast("Please fill in all fields.", "bg-danger");
-    } else {
-      showToast("Login successful!", "bg-success");
-      if (formData.get("role") === "agent") {
-        window.location.href = "/agent-dashboard";
-      }
-      else{
-        window.location.href = "/user-dashboard";
-      }
+
+  async function handleLoginSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+
+    if (!loginEmail.trim() || !loginPassword) {
+      const err = "Please enter both email and password.";
+      setAuthError(err);
+      showToast(err, "bg-danger");
+      return;
     }
-  }
-  function handleRegisterClick(formData: FormData) {
-    console.log(
-      "Register clicked",
-      formData.get("email"),
-      formData.get("password"),
-      formData.get("role"),
-    );
-    if (
-      formData.get("email") === "" ||
-      formData.get("password") === "" ||
-      formData.get("role") === ""
-    ) {
-      showToast("Please fill in all fields.", "bg-danger");
-    } else {
-      showToast("Registration successful!", "bg-success");
+
+    setIsSubmitting(true);
+    try {
+      const res = await login({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+
+      if (res.success && res.user) {
+        showToast("Login successful!", "bg-success");
+        closeModal();
+        if (res.user.role === "AGENT" || res.user.role === "ADMIN") {
+          window.location.href = "/agent-dashboard";
+        } else {
+          window.location.href = "/user-dashboard";
+        }
+      } else {
+        setAuthError(res.message);
+        showToast(res.message, "bg-danger");
+      }
+    } catch (err: any) {
+      const msg = err.message || "An unexpected error occurred during login.";
+      setAuthError(msg);
+      showToast(msg, "bg-danger");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
+  async function handleRegisterSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+
+    if (!regName.trim() || !regEmail.trim() || !regMobile.trim() || !regPassword) {
+      const err = "Please fill in all registration fields.";
+      setAuthError(err);
+      showToast(err, "bg-danger");
+      return;
+    }
+
+    if (regMobile.trim().length < 10) {
+      const err = "Mobile number must be at least 10 digits.";
+      setAuthError(err);
+      showToast(err, "bg-danger");
+      return;
+    }
+
+    if (regPassword.length < 6) {
+      const err = "Password must be at least 6 characters.";
+      setAuthError(err);
+      showToast(err, "bg-danger");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await signup({
+        name: regName.trim(),
+        email: regEmail.trim(),
+        mobile: regMobile.trim(),
+        password: regPassword,
+        role: regRole,
+      });
+
+      if (res.success) {
+        showToast(res.message, "bg-success");
+        // Switch to login tab so user can log in
+        setIsLoginForm(true);
+        setIsRegisterForm(false);
+        setLoginEmail(regEmail.trim());
+      } else {
+        setAuthError(res.message);
+        showToast(res.message, "bg-danger");
+      }
+    } catch (err: any) {
+      const msg = err.message || "An unexpected error occurred during registration.";
+      setAuthError(msg);
+      showToast(msg, "bg-danger");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const isAgent = user?.role === "AGENT" || user?.role === "ADMIN";
+  const dashboardHref = isAgent ? "/agent-dashboard" : "/user-dashboard";
+
   return (
-    <div className="w-100 font-sans position-relative  ">
+    <div className="w-100 font-sans position-relative">
+      {/* Bootstrap Toast */}
       <div
         ref={toastRef}
-        className={`toast ${toastBg} position-fixed bottom-0 end-0 m-3`}
+        className={`toast ${toastBg} position-fixed bottom-0 end-0 m-3 text-white`}
         role="alert"
         aria-live="assertive"
         aria-atomic="true"
         style={{ zIndex: 99999 }}
       >
-        {/* <div className="toast-header"> */}
-          {/* <img src="..." className="rounded me-2" alt="..." /> */}
-          {/* <strong className="me-auto">Bootstrap</strong> */}
-          {/* <small>11 mins ago</small> */}
-          {/* <button
+        <div className="d-flex align-items-center justify-content-between p-3">
+          <div className="toast-body p-0 fw-semibold fs-6">{toastMessage}</div>
+          <button
             type="button"
-            className="btn-close"
+            className="btn-close btn-close-white ms-2"
             data-bs-dismiss="toast"
             aria-label="Close"
-          ></button> */}
-        {/* </div> */}
-        <div className="toast-body text-white fw-bold fs-5">{toastMessage}</div>
+          ></button>
+        </div>
       </div>
+
       {/* Top Bar Wrapper */}
       <div className="bg-white border-bottom py-3 px-3 px-md-5">
         {/* DESKTOP LAYOUT (Hidden on small screens < 992px) */}
@@ -204,11 +276,11 @@ const Navbar = () => {
 
           <div
             className="position-relative w-100"
-            style={{ maxWidth: "350px" }}
+            style={{ maxWidth: "320px" }}
           >
             <input
               type="text"
-              className="form-control rounded-pill pe-5 ps-3 border border-black shadow-none"
+              className="form-control rounded-pill pe-5 ps-3 border border-secondary shadow-none"
               placeholder="Where do you want to go?"
             />
             <svg
@@ -232,7 +304,7 @@ const Navbar = () => {
             </svg>
           </div>
 
-          <div className="d-flex flex-grow-1 align-items-center justify-content-between mx-5 px-3">
+          <div className="d-flex flex-grow-1 align-items-center justify-content-between mx-4 px-3">
             <Link
               href="/packages"
               className="text-decoration-none text-danger fw-bold nav-link-hover nav-top-text"
@@ -267,14 +339,63 @@ const Navbar = () => {
           </div>
 
           <div className="d-flex align-items-center gap-3">
-            {/* <CurrencySelector /> */}
-            <button
-              type="button"
-              onClick={openModal}
-              className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
-            >
-              Get Started
-            </button>
+            {isAuthenticated && user ? (
+              <div className="dropdown">
+                <button
+                  className="btn btn-outline-danger rounded-pill dropdown-toggle d-flex align-items-center gap-2 fw-semibold btn-sm px-3"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <span className="badge bg-danger rounded-circle p-1" style={{ width: 22, height: 22 }}>
+                    {user.name.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="text-truncate" style={{ maxWidth: 120 }}>{user.name}</span>
+                </button>
+                <ul className="dropdown-menu dropdown-menu-end shadow border-0 p-2 rounded-3">
+                  <li className="px-3 py-2 border-bottom mb-2">
+                    <div className="fw-bold text-dark">{user.name}</div>
+                    <div className="small text-muted text-truncate">{user.email}</div>
+                    <span className="badge bg-secondary-subtle text-dark border mt-1 small">
+                      {user.role}
+                    </span>
+                  </li>
+                  <li>
+                    <Link href={dashboardHref} className="dropdown-item rounded py-2">
+                      📊 Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/user-dashboard/profile" className="dropdown-item rounded py-2">
+                      👤 My Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/user-dashboard/bookings" className="dropdown-item rounded py-2">
+                      🎒 My Bookings
+                    </Link>
+                  </li>
+                  <li><hr className="dropdown-divider" /></li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={logout}
+                      className="dropdown-item text-danger rounded py-2 fw-semibold"
+                    >
+                      🚪 Sign Out
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openModal}
+                className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
+              >
+                Get Started
+              </button>
+            )}
           </div>
         </div>
 
@@ -291,14 +412,23 @@ const Navbar = () => {
                 />
               </div>
             </Link>
-            <div className="d-flex align-items-center">
-              <button
-                type="button"
-                onClick={openModal}
-                className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
-              >
-                Get Started
-              </button>
+            <div className="d-flex align-items-center gap-2">
+              {isAuthenticated && user ? (
+                <Link
+                  href={dashboardHref}
+                  className="btn btn-outline-danger rounded-pill fw-semibold btn-sm px-3"
+                >
+                  Dashboard ({user.name.split(" ")[0]})
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openModal}
+                  className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
+                >
+                  Get Started
+                </button>
+              )}
             </div>
           </div>
 
@@ -311,7 +441,7 @@ const Navbar = () => {
                 placeholder="Where to?"
               />
               <svg
-                className="position-absolute "
+                className="position-absolute"
                 style={{
                   right: "15px",
                   top: "50%",
@@ -354,7 +484,21 @@ const Navbar = () => {
 
           {/* Mobile Collapse Menu for Top Links */}
           {mobileMenuOpen && (
-            <div className="d-flex flex-column gap-2  py-2 border-top">
+            <div className="d-flex flex-column gap-2 py-2 border-top">
+              {isAuthenticated && (
+                <div className="p-2 mb-2 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                  <div>
+                    <div className="fw-bold">{user?.name}</div>
+                    <div className="small text-muted">{user?.email}</div>
+                  </div>
+                  <button
+                    onClick={logout}
+                    className="btn btn-sm btn-outline-danger rounded-pill"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
               <Link
                 href="/packages"
                 onClick={closeMobileMenu}
@@ -363,11 +507,11 @@ const Navbar = () => {
                 Packages 🎒
               </Link>
               <Link
-                href="/upcoming-trips"
+                href="/last-minute-trips"
                 onClick={closeMobileMenu}
                 className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
               >
-                Upcoming Trips 📅
+                Last Minute Trips 📅
               </Link>
               <Link
                 href="/luxury-packages"
@@ -398,20 +542,11 @@ const Navbar = () => {
       {/* Bottom Navigation */}
       <div className="nav-bottom-bar py-3 px-3 px-md-5 text-white position-relative h-auto custom-scrollbar">
         <ul
-          className="  list-unstyled
-      d-flex
-      flex-wrap
-      flex-lg-nowrap
-      justify-content-center
-      align-items-center
-      gap-3
-      gap-md-4
-      mb-0
-      w-100"
+          className="list-unstyled d-flex flex-wrap flex-lg-nowrap justify-content-center align-items-center gap-3 gap-md-4 mb-0 w-100"
         >
           {/* India Trips */}
           <li
-            className=" text-white fw-semibold z-2000"
+            className="text-white fw-semibold z-2000"
             style={{ cursor: "pointer" }}
           >
             <div className="dropdown nav-bottom-text">
@@ -454,7 +589,7 @@ const Navbar = () => {
               >
                 International Trips
               </button>
-              <ul className="dropdown-menu bg-white ">
+              <ul className="dropdown-menu bg-white shadow">
                 {internationalTrips.map((trip, index) => (
                   <li
                     key={index}
@@ -473,7 +608,7 @@ const Navbar = () => {
           </li>
           {/* Group Tours */}
           <li
-            className=" text-white fw-semibold z-2000"
+            className="text-white fw-semibold z-2000"
             style={{ cursor: "pointer" }}
           >
             <div className="dropdown nav-bottom-text">
@@ -483,9 +618,9 @@ const Navbar = () => {
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                Devine Pathways
+                Divine Pathways
               </button>
-              <ul className="dropdown-menu bg-white ">
+              <ul className="dropdown-menu bg-white shadow">
                 {groupTours.map((trip, index) => (
                   <li
                     key={index}
@@ -532,7 +667,7 @@ const Navbar = () => {
         </ul>
       </div>
 
-      {/* LOGIN REGISTER MODAL------------------------------------- */}
+      {/* LOGIN / REGISTER MODAL */}
       <div
         className="modal fade"
         id="exampleModal"
@@ -542,150 +677,181 @@ const Navbar = () => {
         aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content p-4 rounded-5">
-            <div className="d-flex justify-content-around">
-              <h1 className="gradient-rs-text fw-bold mb-5">RS Holidays</h1>
+          <div className="modal-content p-4 rounded-5 border-0 shadow-lg">
+            <div className="d-flex justify-content-between align-items-center mb-4">
+              <h2 className="gradient-rs-text fw-bold mb-0">RS Holidays</h2>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
             </div>
-            <div className="d-flex justify-content-around mb-3">
-              <h3
+
+            <div className="d-flex justify-content-around mb-4 border-bottom pb-2">
+              <h4
+                className="user-select-none mb-0"
                 onClick={() => setLoginOrRegister()}
                 style={{
-                  backgroundImage: isLoginForm
-                    ? "linear-gradient(90deg, #E30613, #2E3192)"
-                    : "none",
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "left bottom",
-                  backgroundSize: isLoginForm ? "100% 2px" : "0 2px",
-                  paddingBottom: "4px",
+                  cursor: "pointer",
+                  fontWeight: isLoginForm ? "700" : "500",
+                  color: isLoginForm ? "#E30613" : "#6c757d",
+                  borderBottom: isLoginForm ? "3px solid #E30613" : "none",
+                  paddingBottom: "8px",
                 }}
               >
                 Login
-              </h3>
-              <h3
+              </h4>
+              <h4
+                className="user-select-none mb-0"
                 onClick={() => setLoginOrRegister()}
                 style={{
-                  backgroundImage: isRegisterForm
-                    ? "linear-gradient(90deg, #E30613, #2E3192)"
-                    : "none",
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "left bottom",
-                  backgroundSize: isRegisterForm ? "100% 2px" : "0 2px",
-                  paddingBottom: "4px",
+                  cursor: "pointer",
+                  fontWeight: isRegisterForm ? "700" : "500",
+                  color: isRegisterForm ? "#E30613" : "#6c757d",
+                  borderBottom: isRegisterForm ? "3px solid #E30613" : "none",
+                  paddingBottom: "8px",
                 }}
               >
                 Register
-              </h3>
+              </h4>
             </div>
-            <form
-              action={isLoginForm ? handleLoginClick : handleRegisterClick}
-              className="d-flex flex-column"
-            >
-              {isRegisterForm && (
-                <>
-                  <label className="form-label" htmlFor="">
-                    Name
-                  </label>
-                  <input
-                    className="mb-3 form-control"
-                    placeholder="name"
-                    type="text"
-                    name="username"
-                  />
-                  <label className="form-label" htmlFor="">
-                    Email
-                  </label>
-                  <input
-                    className="mb-3 form-control"
-                    placeholder="email"
-                    type="text"
-                    name="email"
-                  />
-                  <label className="form-label" htmlFor="">
-                    Password
-                  </label>
-                  <input
-                    className="mb-3 form-control"
-                    placeholder="password"
-                    type="password"
-                    name="password"
-                  />
-                  <label className="form-label" htmlFor="">
-                    Select Role
-                  </label>
-                  <select
-                    defaultValue=""
-                    className="mb-3 form-control"
-                    name="role"
-                  >
-                    <option
-                      value=""
-                      className="text-secondary"
-                      disabled
-                      selected
-                    >
-                      select a role
-                    </option>
-                    <option value="user">User</option>
-                    <option value="admin">Agent</option>
-                  </select>
+
+            {authError && (
+              <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                {authError}
+              </div>
+            )}
+
+            {isRegisterForm && (
+              <form onSubmit={handleRegisterSubmit} className="d-flex flex-column">
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Full Name *
+                </label>
+                <input
+                  className="mb-3 form-control rounded-3"
+                  placeholder="e.g. John Doe"
+                  type="text"
+                  required
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                />
+
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Email Address *
+                </label>
+                <input
+                  className="mb-3 form-control rounded-3"
+                  placeholder="e.g. john@example.com"
+                  type="email"
+                  required
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                />
+
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Mobile Number (10–15 digits) *
+                </label>
+                <input
+                  className="mb-3 form-control rounded-3"
+                  placeholder="e.g. 9876543210"
+                  type="tel"
+                  required
+                  value={regMobile}
+                  onChange={(e) => setRegMobile(e.target.value)}
+                />
+
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Password (min 6 characters) *
+                </label>
+                <input
+                  className="mb-3 form-control rounded-3"
+                  placeholder="Choose a secure password"
+                  type="password"
+                  required
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                />
+
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Select Role *
+                </label>
+                <select
+                  className="mb-4 form-select rounded-3"
+                  value={regRole}
+                  onChange={(e) => setRegRole(e.target.value)}
+                >
+                  <option value="USER">Traveler / User</option>
+                  <option value="AGENT">Travel Agent / Partner</option>
+                </select>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn bg-rs-gradient text-white fw-bold py-2 rounded-pill w-100 shadow-sm"
+                >
+                  {isSubmitting ? "Creating Account..." : "Create Account"}
+                </button>
+
+                <div className="text-center mt-3 small text-muted">
+                  Already have an account?{" "}
                   <button
-                    data-bs-dismiss="modal"
-                    type="submit"
-                    className="btn bg-rs-gradient text-white mb-3 w-100"
+                    type="button"
+                    onClick={setLoginOrRegister}
+                    className="btn btn-link p-0 text-decoration-none text-danger fw-bold small"
                   >
-                    Register
+                    Login here
                   </button>
-                </>
-              )}
-              {isLoginForm && (
-                <>
-                  <label className="form-label" htmlFor="">
-                    Email
-                  </label>
-                  <input
-                    className="mb-3 form-control"
-                    placeholder="email"
-                    type="text"
-                    name="email"
-                  />
-                  <label className="form-label" htmlFor="">
-                    Password
-                  </label>
-                  <input
-                    className="mb-3 form-control"
-                    placeholder="password"
-                    type="password"
-                    name="password"
-                  />
-                  <label className="form-label" htmlFor="">
-                    Select Role
-                  </label>
-                  <select
-                    defaultValue=""
-                    className="mb-3 form-control"
-                    name="role"
-                  >
-                    <option
-                      value=""
-                      className="text-secondary"
-                      disabled
-                      selected
-                    >
-                      select a role
-                    </option>
-                    <option value="user">User</option>
-                    <option value="admin">Agent</option>
-                  </select>
+                </div>
+              </form>
+            )}
+
+            {isLoginForm && (
+              <form onSubmit={handleLoginSubmit} className="d-flex flex-column">
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Email Address *
+                </label>
+                <input
+                  className="mb-3 form-control rounded-3"
+                  placeholder="e.g. john@example.com"
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
+
+                <label className="form-label small fw-bold text-dark mb-1">
+                  Password *
+                </label>
+                <input
+                  className="mb-4 form-control rounded-3"
+                  placeholder="Enter your password"
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                />
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn bg-rs-gradient text-white fw-bold py-2 rounded-pill w-100 shadow-sm"
+                >
+                  {isSubmitting ? "Signing In..." : "Sign In"}
+                </button>
+
+                <div className="text-center mt-3 small text-muted">
+                  Don&apos;t have an account?{" "}
                   <button
-                    data-bs-dismiss="modal"
-                    type="submit"
-                    className="btn bg-rs-gradient text-white mb-3 w-100"
+                    type="button"
+                    onClick={setLoginOrRegister}
+                    className="btn btn-link p-0 text-decoration-none text-danger fw-bold small"
                   >
-                    Login
+                    Register now
                   </button>
-                </>
-              )}
-            </form>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

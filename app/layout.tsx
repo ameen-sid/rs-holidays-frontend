@@ -5,6 +5,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
 import Navbar from "@/src/components/navbar";
 import Footer from "@/src/components/footer";
+import { CurrencyProvider } from "@/src/context/CurrencyContext";
+import { AuthProvider } from "@/src/context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -75,8 +77,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { CurrencyProvider } from "@/src/context/CurrencyContext";
-
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "TravelAgency",
@@ -98,8 +98,6 @@ const structuredData = {
   ],
 };
 
-
-
 export default function RootLayout({
   children,
 }: {
@@ -120,11 +118,12 @@ export default function RootLayout({
       </head>
 
       <body className="min-h-full flex flex-col">
-        <CurrencyProvider>
-          {children}
-        </CurrencyProvider>
+        <AuthProvider>
+          <CurrencyProvider>
+            {children}
+          </CurrencyProvider>
+        </AuthProvider>
       </body>
     </html>
   );
 }
-

@@ -1,0 +1,488 @@
+/**
+ * RS Holidays Frontend API Client
+ * Centralized service layer for interacting with RS Holidays Backend APIs.
+ */
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  mobile: string;
+  role: "USER" | "AGENT" | "ADMIN" | string;
+  isEmailVerified: boolean;
+  accountStatus: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SignupPayload {
+  name: string;
+  email: string;
+  mobile: string;
+  password: string;
+  role?: "USER" | "AGENT" | string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface BackendPackage {
+  id: number;
+  packageName: string;
+  totalDays: number;
+  totalNights: number;
+  fromPlace: string;
+  toPlace: string;
+  departureTime: string;
+  arrivalTime: string;
+  totalDuration: string;
+  includedInPackage: string;
+  packageDescription: string;
+  activities: string;
+  packageHighlights: string;
+  itenary: string;
+  inclusions: string;
+  exclusions: string;
+  price: number;
+  ratings: number;
+  importantDetails: string;
+  totalSeats: number;
+  availableSeats: number;
+  occupiedSeats: number;
+  packageVideo: string;
+  category?: string;
+  isLastMinute?: boolean;
+  isLuxury?: boolean;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PackageQueryParams {
+  search?: string;
+  category?: string;
+  isLastMinute?: boolean;
+  isLuxury?: boolean;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+export interface BackendBlog {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  image?: string | null;
+  category: string;
+  destination?: string | null;
+  author: string;
+  tags?: string | null;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED" | string;
+  featured: boolean;
+  views: number;
+  metaTitle?: string | null;
+  metaDesc?: string | null;
+  publishedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface BlogQueryParams {
+  search?: string;
+  category?: string;
+  destination?: string;
+  status?: string;
+  featured?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  message?: string;
+  data?: T;
+  pagination?: PaginationMeta;
+  token?: string;
+  user?: AuthUser;
+  errors?: Array<{ path: (string | number)[]; message: string }>;
+}
+
+export class ApiError extends Error {
+  statusCode: number;
+  errors?: any[];
+
+  constructor(message: string, statusCode = 500, errors?: any[]) {
+    super(message);
+    this.name = "ApiError";
+    this.statusCode = statusCode;
+    this.errors = errors;
+  }
+}
+
+const TOKEN_KEY = "rs_holidays_token";
+const USER_KEY = "rs_holidays_user";
+
+export const getApiBaseUrl = (): string => {
+  if (typeof window !== "undefined") {
+    // In browser, check for custom env or default to standard backend port
+    return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  }
+  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+};
+
+export const getStoredToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredToken = (token: string): void => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    document.cookie = `token=${token}; path=/; max-age=86400; SameSite=Lax`;
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+export const getStoredUser = (): AuthUser | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredUser = (user: AuthUser): void => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+export const clearStoredAuth = (): void => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+/**
+ * Core HTTP Request Wrapper
+ */
+async function request<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<ApiResponse<T>> {
+  const baseUrl = getApiBaseUrl().replace(/\/+$/, "");
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const url = `${baseUrl}${cleanEndpoint}`;
+
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    ...(options.headers as Record<string, string>),
+  };
+
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers,
+      credentials: "include",
+    });
+
+    const contentType = res.headers.get("content-type");
+    let data: any;
+
+    if (contentType && contentType.includes("application/json")) {
+      data = await res.json();
+    } else {
+      const text = await res.text();
+      data = { message: text };
+    }
+
+    if (!res.ok) {
+      let errorMessage = data?.message || `Request failed with status ${res.status}`;
+      if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+        const validationMsg = data.errors.map((e: any) => e.message).join(", ");
+        errorMessage = `${errorMessage}: ${validationMsg}`;
+      }
+      throw new ApiError(errorMessage, res.status, data?.errors);
+    }
+
+    return data as ApiResponse<T>;
+  } catch (error: any) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    throw new ApiError(
+      error.message || "Unable to connect to the backend server. Please verify the backend is running.",
+      0
+    );
+  }
+}
+
+/**
+ * Authentication API Service
+ */
+export const authApi = {
+  /**
+   * Register a new user or agent
+   */
+  async signup(payload: SignupPayload): Promise<ApiResponse<AuthUser>> {
+    return request<AuthUser>("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * Login with email and password
+   */
+  async login(payload: LoginPayload): Promise<ApiResponse<AuthUser>> {
+    const res = await request<AuthUser>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+
+    if (res.token) {
+      setStoredToken(res.token);
+    }
+    if (res.user) {
+      setStoredUser(res.user);
+    }
+
+    return res;
+  },
+
+  /**
+   * Verify email with verification token
+   */
+  async verifyEmail(token: string): Promise<ApiResponse<null>> {
+    return request<null>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    });
+  },
+
+  /**
+   * Logout current user and clear tokens
+   */
+  logout(): void {
+    clearStoredAuth();
+  },
+
+  /**
+   * Get currently authenticated user from local storage
+   */
+  getCurrentUser(): AuthUser | null {
+    return getStoredUser();
+  },
+
+  /**
+   * Check if user is currently authenticated
+   */
+  isAuthenticated(): boolean {
+    return !!getStoredToken() && !!getStoredUser();
+  },
+};
+
+/**
+ * Packages API Service
+ */
+export const packagesApi = {
+  /**
+   * Get all packages with optional search and pagination
+   */
+  async getAll(params?: PackageQueryParams): Promise<ApiResponse<BackendPackage[]>> {
+    const searchParams = new URLSearchParams();
+
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.category) searchParams.append("category", params.category);
+    if (params?.isLuxury !== undefined) searchParams.append("isLuxury", String(params.isLuxury));
+    if (params?.isLastMinute !== undefined) searchParams.append("isLastMinute", String(params.isLastMinute));
+    if (params?.isActive !== undefined) searchParams.append("isActive", String(params.isActive));
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/packages?${queryString}` : "/packages";
+
+    return request<BackendPackage[]>(endpoint, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get all luxury packages
+   */
+  async getLuxury(params?: PackageQueryParams): Promise<ApiResponse<BackendPackage[]>> {
+    const searchParams = new URLSearchParams();
+
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/packages/luxury?${queryString}` : "/packages/luxury";
+
+    return request<BackendPackage[]>(endpoint, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get all last-minute deal packages
+   */
+  async getLastMinute(params?: PackageQueryParams): Promise<ApiResponse<BackendPackage[]>> {
+    const searchParams = new URLSearchParams();
+
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/packages/last-minute?${queryString}` : "/packages/last-minute";
+
+    return request<BackendPackage[]>(endpoint, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get a single package by its ID
+   */
+  async getById(id: number | string): Promise<ApiResponse<BackendPackage>> {
+    return request<BackendPackage>(`/packages/${id}`, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Create a new package
+   */
+  async create(data: Partial<BackendPackage>): Promise<ApiResponse<BackendPackage>> {
+    return request<BackendPackage>("/packages", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update an existing package by ID
+   */
+  async update(id: number | string, data: Partial<BackendPackage>): Promise<ApiResponse<BackendPackage>> {
+    return request<BackendPackage>(`/packages/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Delete a package by ID
+   */
+  async delete(id: number | string): Promise<ApiResponse<null>> {
+    return request<null>(`/packages/${id}`, {
+      method: "DELETE",
+    });
+  },
+};
+
+/**
+ * Blogs API Service
+ */
+export const blogsApi = {
+  /**
+   * Get all blogs with optional filtering and pagination
+   */
+  async getAll(params?: BlogQueryParams): Promise<ApiResponse<BackendBlog[]>> {
+    const searchParams = new URLSearchParams();
+
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.category) searchParams.append("category", params.category);
+    if (params?.destination) searchParams.append("destination", params.destination);
+    if (params?.status) searchParams.append("status", params.status);
+    if (params?.featured !== undefined) searchParams.append("featured", String(params.featured));
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/blogs?${queryString}` : "/blogs";
+
+    return request<BackendBlog[]>(endpoint, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get a single blog post by its ID or Slug
+   */
+  async getByIdOrSlug(idOrSlug: number | string): Promise<ApiResponse<BackendBlog>> {
+    return request<BackendBlog>(`/blogs/${idOrSlug}`, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Create a new blog post
+   */
+  async create(data: Partial<BackendBlog>): Promise<ApiResponse<BackendBlog>> {
+    return request<BackendBlog>("/blogs", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update an existing blog post by ID
+   */
+  async update(id: number | string, data: Partial<BackendBlog>): Promise<ApiResponse<BackendBlog>> {
+    return request<BackendBlog>(`/blogs/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Delete a blog post by ID
+   */
+  async delete(id: number | string): Promise<ApiResponse<null>> {
+    return request<null>(`/blogs/${id}`, {
+      method: "DELETE",
+    });
+  },
+};
+
+export default {
+  auth: authApi,
+  packages: packagesApi,
+  blogs: blogsApi,
+};
+

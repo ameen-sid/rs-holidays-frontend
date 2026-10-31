@@ -1,763 +1,287 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-// import "@/src/styles/user-dashboard.css";
-import "@/src/styles/user-dashboard.css";
 import UserDashboardShell from "@/src/components/UserDashboardSidebar";
+import { useAuth } from "@/src/context/AuthContext";
 
-const sidebarItems = [
-  {
-    key: "overview",
-    label: "Overview",
-    icon: (
-      <svg
-        aria-hidden="true"
-        width="25px"
-        height="25px"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <path
-          d="M13 12C13 11.4477 13.4477 11 14 11H19C19.5523 11 20 11.4477 20 12V19C20 19.5523 19.5523 20 19 20H14C13.4477 20 13 19.5523 13 19V12Z"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        ></path>
-        <path
-          d="M4 5C4 4.44772 4.44772 4 5 4H9C9.55228 4 10 4.44772 10 5V12C10 12.5523 9.55228 13 9 13H5C4.44772 13 4 12.5523 4 12V5Z"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        ></path>
-        <path
-          d="M4 17C4 16.4477 4.44772 16 5 16H9C9.55228 16 10 16.4477 10 17V19C10 19.5523 9.55228 20 9 20H5C4.44772 20 4 19.5523 4 19V17Z"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        ></path>
-        <path
-          d="M13 5C13 4.44772 13.4477 4 14 4H19C19.5523 4 20 4.44772 20 5V7C20 7.55228 19.5523 8 19 8H14C13.4477 8 13 7.55228 13 7V5Z"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        ></path>
-      </svg>
-    ),
-    active: true,
-  },
-  {
-    key: "bookings",
-    label: "Bookings",
-    href: "/user-dashboard/bookings",
-    icon: (
-      <svg
-        width="20px"
-        height="20px"
-        viewBox="0 0 122.88 122.88"
-        version="1.1"
-        id="Layer_1"
-      >
-        <g>
-          <path d="M81.61,4.73c0-2.61,2.58-4.73,5.77-4.73s5.77,2.12,5.77,4.73v20.72c0,2.61-2.58,4.73-5.77,4.73 s-5.77-2.12-5.77-4.73V4.73L81.61,4.73z M29.61,4.73c0-2.61,2.58-4.73,5.77-4.73s5.77,2.12,5.77,4.73v20.72 c0,2.61-2.58,4.73-5.77,4.73s-5.77-2.12-5.77-4.73V4.73L29.61,4.73z M40.99,84.56c-1.27-1.22-1.31-3.24-0.09-4.51 c1.22-1.27,3.24-1.31,4.51-0.09l9.9,9.57l22.02-23.58c1.2-1.29,3.22-1.36,4.51-0.16c1.29,1.2,1.36,3.22,0.16,4.51L57.77,96.26l0,0 l-0.04,0.04c-1.22,1.27-3.24,1.31-4.51,0.09L40.99,84.56L40.99,84.56z M6.4,45.32h110.08V21.47c0-0.8-0.33-1.53-0.86-2.07 c-0.53-0.53-1.26-0.86-2.07-0.86H103c-1.77,0-3.2-1.43-3.2-3.2c0-1.77,1.43-3.2,3.2-3.2h10.55c2.57,0,4.9,1.05,6.59,2.74 c1.69,1.69,2.74,4.02,2.74,6.59v27.06v65.03c0,2.57-1.05,4.9-2.74,6.59c-1.69,1.69-4.02,2.74-6.59,2.74H9.33 c-2.57,0-4.9-1.05-6.59-2.74C1.05,118.45,0,116.12,0,113.55V48.53V21.47c0-2.57,1.05-4.9,2.74-6.59c1.69-1.69,4.02-2.74,6.59-2.74 H20.6c1.77,0,3.2,1.43,3.2,3.2c0,1.77-1.43,3.2-3.2,3.2H9.33c-0.8,0-1.53,0.33-2.07,0.86c-0.53,0.53-0.86,1.26-0.86,2.07V45.32 L6.4,45.32z M116.48,51.73H6.4v61.82c0,0.8,0.33,1.53,0.86,2.07c0.53,0.53,1.26,0.86,2.07,0.86h104.22c0.8,0,1.53-0.33,2.07-0.86 c0.53-0.53,0.86-1.26,0.86-2.07V51.73L116.48,51.73z M50.43,18.54c-1.77,0-3.2-1.43-3.2-3.2c0-1.77,1.43-3.2,3.2-3.2h21.49 c1.77,0,3.2,1.43,3.2,3.2c0,1.77-1.43,3.2-3.2,3.2H50.43L50.43,18.54z"></path>
-        </g>
-      </svg>
-    ),
-  },
-  {
-    key: "wishlist",
-    label: "Wishlist",
-    href: "/user-dashboard/wishlist",
-    icon: (
-      <svg
-        fill="#000000"
-        version="1.1"
-        id="Ebene_1"
-        width="22px"
-        height="22px"
-        viewBox="0 0 64 64"
-        enable-background="new 0 0 64 64"
-      >
-        <g>
-          <path
-            d="M48,3c-6.957,0-13.005,3.527-16,8.674C29.005,6.527,22.957,3,16,3C5.496,3,0,12.055,0,21
-		c0,20.892,29.706,38.956,30.971,39.715C31.288,60.905,31.644,61,32,61s0.712-0.095,1.029-0.285C34.294,59.956,64,41.892,64,21
-		C64,12.055,58.504,3,48,3z M31.999,56.636C26.83,53.301,4,37.625,4,21C4,14.257,7.755,7,16,7c6.733,0,14,4.588,14,12
-		c0,1.104,0.896,2,2,2s2-0.896,2-2c0-7.412,7.267-12,14-12c8.245,0,12,7.257,12,14C60,37.605,37.166,53.299,31.999,56.636z"
-          ></path>
-        </g>
-      </svg>
-    ),
-  },
-  {
-    key: "profile",
-    label: "My Profile",
-    href: "/user-dashboard/profile",
-    icon: (
-      <svg width="23px" height="23px" viewBox="0 0 20 20">
-        <g id="layer1">
-          <path d="M 10 0 L 9.6054688 0.015625 L 9.2148438 0.0625 L 8.828125 0.13867188 L 8.4492188 0.24414062 L 8.078125 0.38085938 L 7.7207031 0.54492188 L 7.3769531 0.73632812 L 7.0488281 0.95507812 L 6.7382812 1.1972656 L 6.4492188 1.4648438 L 6.1816406 1.7539062 L 5.9375 2.0605469 L 5.71875 2.3867188 L 5.5253906 2.7304688 L 5.359375 3.0859375 L 5.2246094 3.4550781 L 5.1171875 3.8339844 L 5.0390625 4.21875 L 4.9941406 4.609375 L 4.9785156 5 L 4.9941406 5.6132812 L 5.0371094 6.2246094 L 5.1132812 6.8320312 L 5.21875 7.4355469 L 5.3535156 8.0332031 L 5.5175781 8.625 L 5.7089844 9.2050781 L 5.9296875 9.7773438 L 6.1796875 10.335938 L 6.4550781 10.884766 L 6.6386719 11.193359 L 6.8476562 11.484375 L 6.9101562 11.582031 L 6.9472656 11.689453 L 6.9570312 11.804688 L 6.9414062 11.919922 L 6.8984375 12.025391 L 6.8359375 12.121094 L 6.75 12.197266 L 6.6484375 12.253906 L 6.5390625 12.287109 L 5.8183594 12.419922 L 5.1054688 12.576172 L 4.3964844 12.755859 L 3.6953125 12.960938 L 3.0019531 13.191406 L 2.3164062 13.445312 L 2.0371094 13.570312 L 1.7734375 13.722656 L 1.5253906 13.902344 L 1.296875 14.103516 L 1.0917969 14.328125 L 0.91015625 14.570312 L 0.75390625 14.832031 L 0.62304688 15.107422 L 0.4453125 15.578125 L 0.29492188 16.056641 L 0.171875 16.542969 L 0.076171875 17.035156 L 0.0078125 17.53125 L 0 17.736328 L 0.01953125 17.9375 L 0.06640625 18.134766 L 0.13867188 18.324219 L 0.23632812 18.501953 L 0.35546875 18.666016 L 0.5 18.810547 L 0.65820312 18.935547 L 0.8359375 19.037109 L 1.0234375 19.117188 L 1.2207031 19.166016 L 2.3789062 19.375 L 3.5429688 19.552734 L 4.7109375 19.701172 L 5.8828125 19.820312 L 7.0566406 19.910156 L 8.234375 19.970703 L 9.4121094 20 L 10.587891 20 L 11.765625 19.970703 L 12.943359 19.910156 L 14.117188 19.820312 L 15.289062 19.701172 L 16.457031 19.552734 L 17.619141 19.375 L 18.779297 19.166016 L 18.976562 19.117188 L 19.164062 19.037109 L 19.339844 18.935547 L 19.5 18.810547 L 19.642578 18.666016 L 19.763672 18.501953 L 19.861328 18.324219 L 19.933594 18.134766 L 19.980469 17.9375 L 20 17.736328 L 19.992188 17.53125 L 19.923828 17.035156 L 19.828125 16.542969 L 19.705078 16.056641 L 19.554688 15.578125 L 19.376953 15.107422 L 19.248047 14.832031 L 19.089844 14.570312 L 18.908203 14.328125 L 18.703125 14.103516 L 18.474609 13.902344 L 18.226562 13.722656 L 17.962891 13.570312 L 17.683594 13.445312 L 16.998047 13.191406 L 16.304688 12.960938 L 15.603516 12.755859 L 14.896484 12.576172 L 14.183594 12.419922 L 13.462891 12.287109 L 13.351562 12.253906 L 13.25 12.197266 L 13.166016 12.121094 L 13.101562 12.025391 L 13.060547 11.919922 L 13.042969 11.804688 L 13.054688 11.689453 L 13.091797 11.582031 L 13.152344 11.484375 L 13.363281 11.193359 L 13.546875 10.884766 L 13.822266 10.335938 L 14.070312 9.7773438 L 14.291016 9.2050781 L 14.484375 8.625 L 14.648438 8.0332031 L 14.783203 7.4355469 L 14.886719 6.8320312 L 14.962891 6.2246094 L 15.007812 5.6132812 L 15.021484 5 L 15.007812 4.609375 L 14.960938 4.21875 L 14.882812 3.8339844 L 14.777344 3.4550781 L 14.640625 3.0859375 L 14.474609 2.7304688 L 14.283203 2.3867188 L 14.064453 2.0605469 L 13.818359 1.7539062 L 13.552734 1.4648438 L 13.263672 1.1972656 L 12.953125 0.95507812 L 12.625 0.73632812 L 12.279297 0.54492188 L 11.921875 0.38085938 L 11.552734 0.24414062 L 11.173828 0.13867188 L 10.785156 0.0625 L 10.394531 0.015625 L 10 0 z M 9.9980469 1 L 10.349609 1.015625 L 10.697266 1.0625 L 11.039062 1.1367188 L 11.373047 1.2421875 L 11.697266 1.375 L 12.009766 1.5371094 L 12.304688 1.7246094 L 12.582031 1.9355469 L 12.841797 2.171875 L 13.076172 2.4296875 L 13.291016 2.7070312 L 13.480469 3 L 13.640625 3.3105469 L 13.775391 3.6328125 L 13.880859 3.9667969 L 13.957031 4.3066406 L 14.001953 4.6523438 L 14.017578 5.0019531 L 14.003906 5.5644531 L 13.962891 6.1269531 L 13.892578 6.6855469 L 13.794922 7.2402344 L 13.671875 7.7910156 L 13.521484 8.3339844 L 13.345703 8.8691406 L 13.140625 9.3945312 L 12.912109 9.9101562 L 12.658203 10.414062 L 12.521484 10.644531 L 12.363281 10.863281 L 12.236328 11.046875 L 12.142578 11.248047 L 12.076172 11.460938 L 12.041016 11.679688 L 12.041016 11.902344 L 12.074219 12.121094 L 12.138672 12.333984 L 12.234375 12.535156 L 12.359375 12.71875 L 12.507812 12.882812 L 12.681641 13.023438 L 12.875 13.136719 L 13.082031 13.220703 L 13.296875 13.273438 L 13.982422 13.400391 L 14.662109 13.548828 L 15.335938 13.720703 L 16.003906 13.916016 L 16.664062 14.134766 L 17.318359 14.376953 L 17.529297 14.472656 L 17.728516 14.59375 L 17.912109 14.736328 L 18.078125 14.898438 L 18.222656 15.078125 L 18.345703 15.277344 L 18.445312 15.484375 L 18.603516 15.902344 L 18.738281 16.328125 L 18.847656 16.761719 L 18.931641 17.197266 L 18.992188 17.640625 L 18.990234 17.763672 L 18.958984 17.884766 L 18.896484 17.990234 L 18.8125 18.082031 L 18.707031 18.146484 L 18.587891 18.185547 L 17.455078 18.388672 L 16.316406 18.5625 L 15.173828 18.708984 L 14.027344 18.826172 L 12.878906 18.912109 L 11.726562 18.970703 L 10.576172 19 L 9.421875 19 L 8.2714844 18.970703 L 7.1210938 18.912109 L 5.9726562 18.826172 L 4.8242188 18.708984 L 3.6835938 18.5625 L 2.5429688 18.388672 L 1.4101562 18.185547 L 1.2929688 18.146484 L 1.1855469 18.082031 L 1.1015625 17.990234 L 1.0410156 17.884766 L 1.0078125 17.763672 L 1.0058594 17.640625 L 1.0683594 17.197266 L 1.1523438 16.761719 L 1.2617188 16.328125 L 1.3945312 15.902344 L 1.5527344 15.484375 L 1.6542969 15.277344 L 1.7773438 15.078125 L 1.921875 14.898438 L 2.0878906 14.736328 L 2.2714844 14.59375 L 2.4707031 14.472656 L 2.6816406 14.376953 L 3.3339844 14.134766 L 3.9941406 13.916016 L 4.6621094 13.720703 L 5.3378906 13.548828 L 6.0175781 13.400391 L 6.7011719 13.273438 L 6.9179688 13.220703 L 7.125 13.136719 L 7.3183594 13.023438 L 7.4902344 12.882812 L 7.6386719 12.71875 L 7.765625 12.535156 L 7.859375 12.333984 L 7.9238281 12.121094 L 7.9570312 11.902344 L 7.9570312 11.679688 L 7.921875 11.460938 L 7.8574219 11.248047 L 7.7617188 11.046875 L 7.6367188 10.863281 L 7.4785156 10.644531 L 7.3417969 10.414062 L 7.0859375 9.9101562 L 6.8574219 9.3945312 L 6.6542969 8.8691406 L 6.4785156 8.3339844 L 6.328125 7.7910156 L 6.203125 7.2402344 L 6.1074219 6.6855469 L 6.0371094 6.1269531 L 5.9960938 5.5644531 L 5.9804688 5.0019531 L 5.9980469 4.6523438 L 6.0429688 4.3066406 L 6.1191406 3.9667969 L 6.2246094 3.6328125 L 6.359375 3.3105469 L 6.5195312 3 L 6.7089844 2.7070312 L 6.921875 2.4296875 L 7.1582031 2.171875 L 7.4179688 1.9355469 L 7.6953125 1.7246094 L 7.9902344 1.5371094 L 8.3007812 1.375 L 8.625 1.2421875 L 8.9589844 1.1367188 L 9.3027344 1.0625 L 9.6503906 1.015625 L 9.9980469 1 z "></path>
-        </g>
-      </svg>
-    ),
-  },
-  {
-    key: "support",
-    label: "Support",
-    href: "/user-dashboard/support",
-    icon: (
-      <svg width="25px" height="25px" viewBox="0 0 32 32" id="svg5">
-        <defs id="defs2"></defs>
+interface RecentBooking {
+  id: string;
+  packageName: string;
+  image: string;
+  date: string;
+  travellers: string;
+  status: "Confirmed" | "Pending" | "Completed";
+}
 
-        <g id="layer1" transform="translate(-396,-292)">
-          <path
-            d="m 420,309.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453477"
-          ></path>
-
-          <path
-            d="m 417,309.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453475"
-          ></path>
-
-          <path
-            d="m 414,309.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453473"
-          ></path>
-
-          <path
-            d="m 410,300.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453457"
-          ></path>
-
-          <path
-            d="m 407,300.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453455"
-          ></path>
-
-          <path
-            d="m 404,300.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
-            id="path453453"
-          ></path>
-
-          <path
-            d="m 400.05859,294.01367 c -1.09347,0 -2.05859,0.87774 -2.05859,2 v 10 c 0,1.12227 0.96512,2 2.05859,2 H 402 v 3 a 1.0001,1.0001 0 0 0 1.70703,0.70703 l 3.70703,-3.70703 H 408 v 7 c 0,1.122 0.96512,2 2.05859,2 h 4.88086 l 3.70703,3.70703 a 1.0001,1.0001 0 0 0 1.70704,-0.70703 v -3 h 3.58789 c 1.09347,0 2.05859,-0.87802 2.05859,-2 v -10 c 0,-1.12198 -0.96512,-2 -2.05859,-2 H 416 v -7 c 0,-1.12226 -0.96512,-2 -2.05859,-2 z m 0,2 h 13.88282 c 0.0399,0 0.0539,0.004 0.0586,0.006 v 9.98828 c -0.005,0.002 -0.0187,0.006 -0.0586,0.006 H 407 a 1.0001,1.0001 0 0 0 -0.70703,0.29297 L 404,308.59961 v -1.58594 a 1.0001,1.0001 0 0 0 -1,-1 h -2.94141 c -0.0399,0 -0.0539,-0.004 -0.0586,-0.006 v -9.98828 c 0.005,-0.002 0.0187,-0.006 0.0586,-0.006 z m 15.94141,9 h 7.94141 c 0.0399,0 0.0539,0.004 0.0586,0.006 v 9.98828 c -0.005,0.002 -0.0187,0.006 -0.0586,0.006 h -4.58789 a 1.0001,1.0001 0 0 0 -1,1 v 1.58594 l -2.29297,-2.29297 a 1.0001,1.0001 0 0 0 -0.70703,-0.29297 h -5.29493 c -0.0399,0 -0.0539,-0.004 -0.0586,-0.006 v -6.99414 h 3.94141 c 1.09347,0 2.05859,-0.87773 2.05859,-2 z"
-            id="path453429"
-          ></path>
-        </g>
-      </svg>
-    ),
-  },
-  // {
-  //   key: "settings",
-  //   label: "Settings",
-  //   icon: (
-  //     <svg
-  //       fill="#000000"
-  //       version="1.1"
-  //       id="Layer_1"
-  //       width="20px"
-  //       height="20px"
-  //       viewBox="0 0 92 92"
-  //       enable-background="new 0 0 92 92"
-  //     >
-  //       <path
-  //         id="XMLID_1607_"
-  //         d="M84,48.8V88c0,2.2-1.8,4-4,4s-4-1.8-4-4V48.8c0-2.2,1.8-4,4-4S84,46.6,84,48.8z M80,11.4c2.2,0,4-1.8,4-4
-  // V4c0-2.2-1.8-4-4-4s-4,1.8-4,4v3.4C76,9.6,77.8,11.4,80,11.4z M23.9,46c0,6.6-5.4,12-11.9,12S0,52.6,0,46s5.4-12,11.9-12
-  // S23.9,39.4,23.9,46z M15.9,46c0-2.2-1.8-4-3.9-4S8,43.8,8,46s1.8,4,3.9,4S15.9,48.2,15.9,46z M57.9,65.7c0,6.6-5.4,12-11.9,12
-  // s-11.9-5.4-11.9-12c0-6.6,5.4-12,11.9-12S57.9,59,57.9,65.7z M49.9,65.7c0-2.2-1.8-4-3.9-4s-3.9,1.8-3.9,4c0,2.2,1.8,4,3.9,4
-  // S49.9,67.9,49.9,65.7z M92,28.6c0,6.6-5.4,12-11.9,12s-11.9-5.4-11.9-12s5.4-12,11.9-12S92,22,92,28.6z M84,28.6c0-2.2-1.8-4-3.9-4
-  // s-3.9,1.8-3.9,4s1.8,4,3.9,4S84,30.9,84,28.6z M46,81.7c-2.2,0-4,1.8-4,4V88c0,2.2,1.8,4,4,4s4-1.8,4-4v-2.3
-  // C50,83.5,48.2,81.7,46,81.7z M46,48.7c2.2,0,4-1.8,4-4V4c0-2.2-1.8-4-4-4s-4,1.8-4,4v40.7C42,46.9,43.8,48.7,46,48.7z M12,63.3
-  // c-2.2,0-4,1.8-4,4V88c0,2.2,1.8,4,4,4s4-1.8,4-4V67.3C16,65.1,14.2,63.3,12,63.3z M12,28.9c2.2,0,4-1.8,4-4V4c0-2.2-1.8-4-4-4
-  // S8,1.8,8,4v20.9C8,27.1,9.8,28.9,12,28.9z"
-  //       ></path>
-  //     </svg>
-  //   ),
-  // },
-];
-
-const allPagesItems = [
-  {
-    key: "home",
-    label: "Home",
-    href: "/",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-      </svg>
-    ),
-  },
-  {
-    key: "packages",
-    label: "Packages",
-    href: "/packages",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "last-minute-trips",
-    label: "Last Minute Trips",
-    href: "/last-minute-trips",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-      </svg>
-    ),
-  },
-  {
-    key: "luxury-packages",
-    label: "Luxury Packages",
-    href: "/luxury-packages",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 3h12l4 6-10 13L2 9z"></path>
-        <path d="M2 9h20"></path>
-        <path d="M10 3l2 6 2-6"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "romantic-escapes",
-    label: "Romantic Escapes",
-    href: "/romantic-escapes",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "weekend-getaways",
-    label: "Weekend Getaways",
-    href: "/weekend-getaways",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "india-heritage",
-    label: "India Heritage",
-    href: "/india-heritage",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="4" y1="22" x2="20" y2="22"></line>
-        <line x1="2" y1="6" x2="22" y2="6"></line>
-        <line x1="12" y1="2" x2="12" y2="6"></line>
-        <path d="M6 18v-8M10 18v-8M14 18v-8M18 18v-8"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "blogs",
-    label: "Blogs",
-    href: "/blogs",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-      </svg>
-    ),
-  },
-  {
-    key: "about-us",
-    label: "About Us",
-    href: "/about-us",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="16" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-      </svg>
-    ),
-  },
-];
-
-const portalItems = [
-  {
-    key: "agent-dashboard",
-    label: "Agent Dashboard",
-    href: "/agent-dashboard",
-    icon: (
-      <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="7" width="20" height="14" rx="2"></rect>
-        <path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"></path>
-      </svg>
-    ),
-  },
-];
-
-const sidebarSections = [
-  {
-    title: "Dashboard",
-    items: sidebarItems.map((item) => ({
-      ...item,
-      href: item.href ?? (item.key === "overview" ? "/user-dashboard" : `#${item.key}`),
-    })),
-  },
-  {
-    title: "All Pages",
-    items: allPagesItems,
-  },
-  {
-    title: "Portals",
-    items: portalItems,
-  },
-];
-
-const stats = [
-  {
-    title: "Total Trips",
-    value: "08",
-    description: "Trips booked",
-    icon: (
-      <svg
-        fill="#fff"
-        height="800px"
-        width="800px"
-        version="1.1"
-        id="Layer_1"
-        viewBox="0 0 122.88 122.88"
-      >
-        <g>
-          <path
-            d="M16.63,105.75c0.01-4.03,2.3-7.97,6.03-12.38L1.09,79.73c-1.36-0.59-1.33-1.42-0.54-2.4l4.57-3.9
-		c0.83-0.51,1.71-0.73,2.66-0.47l26.62,4.5l22.18-24.02L4.8,18.41c-1.31-0.77-1.42-1.64-0.07-2.65l7.47-5.96l67.5,18.97L99.64,7.45
-		c6.69-5.79,13.19-8.38,18.18-7.15c2.75,0.68,3.72,1.5,4.57,4.08c1.65,5.06-0.91,11.86-6.96,18.86L94.11,43.18l18.97,67.5
-		l-5.96,7.47c-1.01,1.34-1.88,1.23-2.65-0.07L69.43,66.31L45.41,88.48l4.5,26.62c0.26,0.94,0.05,1.82-0.47,2.66l-3.9,4.57
-		c-0.97,0.79-1.81,0.82-2.4-0.54l-13.64-21.57c-4.43,3.74-8.37,6.03-12.42,6.03C16.71,106.24,16.63,106.11,16.63,105.75
-		L16.63,105.75z"
-          ></path>
-        </g>
-      </svg>
-    ),
-    cardClass: "stat-pink",
-    iconClass: "icon-pink",
-  },
-  {
-    title: "Upcoming Trips",
-    value: "02",
-    description: "Ready to explore",
-    icon: (
-      <svg version="1.1" id="_x32_" viewBox="0 0 512 512">
-        <g>
-          <path
-            fill="#fff"
-            d="M164.893,89.791c13.875,0,25.126-11.243,25.126-25.134V25.118C190.019,11.252,178.768,0,164.893,0
-		s-25.135,11.252-25.135,25.118v39.538C139.758,78.548,151.018,89.791,164.893,89.791z"
-          ></path>
-          <path
-            fill="#fff"
-            d="M350.184,89.791c13.867,0,25.126-11.243,25.126-25.134V25.118C375.31,11.252,364.05,0,350.184,0
-		c-13.875,0-25.135,11.252-25.135,25.118v39.538C325.048,78.548,336.309,89.791,350.184,89.791z"
-          ></path>
-          <path
-            fill="#fff"
-            d="M437.25,35.807h-39.865v28.849c0,26.04-21.169,47.218-47.201,47.218c-26.032,0-47.209-21.178-47.209-47.218
-		V35.807h-90.881v28.849c0,26.04-21.178,47.218-47.2,47.218c-26.032,0-47.21-21.178-47.21-47.218V35.807H74.75
-		c-38.977,0-70.575,31.599-70.575,70.575v335.043C4.175,480.401,35.773,512,74.75,512H437.25c38.976,0,70.575-31.599,70.575-70.575
-		V106.382C507.825,67.406,476.226,35.807,437.25,35.807z M473.484,441.425c0,19.978-16.256,36.235-36.235,36.235H74.75
-		c-19.979,0-36.235-16.257-36.235-36.235V150.984h434.969V441.425z"
-          ></path>
-          <rect
-            x="174.928"
-            y="382.512"
-            fill="#fff"
-            width="63.591"
-            height="63.591"
-          ></rect>
-          <rect
-            x="174.928"
-            y="283.96"
-            fill="#fff"
-            width="63.591"
-            height="63.591"
-          ></rect>
-          <rect
-            x="76.385"
-            y="382.512"
-            fill="#fff"
-            width="63.582"
-            height="63.591"
-          ></rect>
-          <rect
-            x="76.385"
-            y="283.96"
-            fill="#fff"
-            width="63.582"
-            height="63.591"
-          ></rect>
-          <rect
-            x="372.032"
-            y="185.417"
-            fill="#fff"
-            width="63.583"
-            height="63.582"
-          ></rect>
-          <rect
-            x="273.48"
-            y="185.417"
-            fill="#fff"
-            width="63.591"
-            height="63.582"
-          ></rect>
-          <polygon
-            fill="#fff"
-            points="350.041,293.216 331.127,278.51 296.686,322.811 276.238,306.454 261.273,325.142 300.677,356.673 	
-		"
-          ></polygon>
-          <rect
-            x="372.032"
-            y="283.96"
-            fill="#fff"
-            width="63.583"
-            height="63.591"
-          ></rect>
-          <rect
-            x="273.48"
-            y="382.512"
-            fill="#fff"
-            width="63.591"
-            height="63.591"
-          ></rect>
-          <rect
-            x="174.928"
-            y="185.417"
-            fill="#fff"
-            width="63.591"
-            height="63.582"
-          ></rect>
-        </g>
-      </svg>
-    ),
-    cardClass: "stat-cream",
-    iconClass: "icon-orange",
-  },
-  {
-    title: "Wishlist",
-    value: "06",
-    description: "Saved packages",
-    icon: (
-      <svg
-        fill="#fff"
-        version="1.1"
-        id="Ebene_1"
-        width="800px"
-        height="800px"
-        viewBox="0 0 64 64"
-        enable-background="new 0 0 64 64"
-      >
-        <g>
-          <path
-            d="M48,3c-6.957,0-13.005,3.527-16,8.674C29.005,6.527,22.957,3,16,3C5.496,3,0,12.055,0,21
-		c0,20.892,29.706,38.956,30.971,39.715C31.288,60.905,31.644,61,32,61s0.712-0.095,1.029-0.285C34.294,59.956,64,41.892,64,21
-		C64,12.055,58.504,3,48,3z M31.999,56.636C26.83,53.301,4,37.625,4,21C4,14.257,7.755,7,16,7c6.733,0,14,4.588,14,12
-		c0,1.104,0.896,2,2,2s2-0.896,2-2c0-7.412,7.267-12,14-12c8.245,0,12,7.257,12,14C60,37.605,37.166,53.299,31.999,56.636z"
-          ></path>
-        </g>
-      </svg>
-    ),
-    cardClass: "stat-purple",
-    iconClass: "icon-purple",
-  },
-  {
-    title: "Total Spent",
-    value: "₹ 1,42,500",
-    description: "Across all bookings",
-    icon: (
-      <svg
-        aria-hidden="true"
-        version="1.1"
-        id="_x32_-483303"
-        width="800px"
-        height="800px"
-        viewBox="0 0 512 512"
-        fill="#fff"
-      >
-        <style></style>
-        <g>
-          <path
-
-            d="M497.063,303.594H377.859c-11.125,0-21.063,4.469-28.359,11.75c-7.281,7.281-11.75,17.25-11.75,28.359
-		s4.469,21.063,11.75,28.359c7.297,7.281,17.234,11.734,28.359,11.75h119.203c5.156,0,9.328-4.188,9.328-9.344v-61.547
-		C506.391,307.781,502.219,303.594,497.063,303.594z M378.547,357.063c-7.391,0-13.359-5.969-13.359-13.359
-		s5.969-13.359,13.359-13.359c7.375,0,13.375,5.969,13.375,13.359S385.922,357.063,378.547,357.063z"
-          ></path>
-          <path
-
-            d="M229.984,84.188c-7.203,0-13.063,5.844-13.063,13.063s5.859,13.063,13.063,13.063
-		c7.219,0,13.078-5.844,13.078-13.063S237.203,84.188,229.984,84.188z"
-          ></path>
-          <path
-
-            d="M384.031,49.469V107.5h44.703C428.328,79.797,409.547,56.594,384.031,49.469z"
-          ></path>
-          <path
-
-            d="M313.078,343.703c0-35.781,29-64.781,64.781-64.797h107.031v-76.984c0-32.078-24.719-58.359-56.125-60.938
-		v-0.25h-69.563V0h-258.5v140.734H81.922c-9.188,0-16.625-7.438-16.625-16.609c0-7.438,4.891-13.656,11.609-15.781V50.906
-		C37.156,62.125,7.703,97.813,5.828,140.734H5.609v4.328v71.219v197.813C5.609,468.172,49.438,512,103.5,512h320.203
-		c33.781,0,61.188-27.406,61.188-61.188v-42.328H377.859C342.078,408.469,313.078,379.484,313.078,343.703z M460.203,259.719
-		c0,4.531-3.672,8.219-8.219,8.219s-8.234-3.688-8.234-8.219v-12.344c0-4.547,3.688-8.219,8.234-8.219s8.219,3.672,8.219,8.219
-		V259.719z M430.969,183.344c2.313-3.906,7.375-5.188,11.266-2.875c8.984,5.359,15.469,14.391,17.391,24.984
-		c0.797,4.484-2.172,8.75-6.641,9.563c-4.469,0.797-8.734-2.172-9.563-6.641c-1-5.75-4.641-10.813-9.578-13.75
-		C429.938,192.313,428.641,187.25,430.969,183.344z M365.734,175.359h24.328c4.547,0,8.234,3.672,8.234,8.234
-		c0,4.531-3.688,8.219-8.234,8.219h-24.328c-4.547,0-8.234-3.688-8.234-8.219C357.5,179.031,361.188,175.359,365.734,175.359z
-		 M131.156,71.5c22.281-2.234,40.141-19.266,43.844-41.063h109.906c3.703,21.797,21.641,38.828,43.922,41.063v69.234H131.156V71.5z
-		 M76.891,472.75c-1.219,4.375-5.766,6.922-10.125,5.688c-8.813-2.469-16.953-6.531-24.078-11.875
-		c-3.641-2.734-4.391-7.891-1.656-11.531c2.719-3.625,7.875-4.375,11.516-1.656c5.531,4.156,11.828,7.313,18.641,9.219
-		C75.578,463.828,78.125,468.375,76.891,472.75z M98,191.813H73.656c-4.547,0-8.234-3.688-8.234-8.219
-		c0-4.563,3.688-8.234,8.234-8.234H98c4.531,0,8.219,3.672,8.219,8.234C106.219,188.125,102.531,191.813,98,191.813z
-		 M140.641,481.156h-23.953c-4.547,0-8.234-3.688-8.234-8.234s3.688-8.234,8.234-8.234h23.953c4.547,0,8.219,3.688,8.219,8.234
-		S145.188,481.156,140.641,481.156z M171,191.813h-24.344c-4.531,0-8.219-3.688-8.219-8.219c0-4.563,3.688-8.234,8.219-8.234H171
-		c4.547,0,8.234,3.672,8.234,8.234C179.234,188.125,175.547,191.813,171,191.813z M212.516,481.156h-23.953
-		c-4.547,0-8.219-3.688-8.219-8.234s3.672-8.234,8.219-8.234h23.953c4.547,0,8.234,3.688,8.234,8.234
-		S217.063,481.156,212.516,481.156z M244.031,191.813h-24.344c-4.547,0-8.219-3.688-8.219-8.219c0-4.563,3.672-8.234,8.219-8.234
-		h24.344c4.547,0,8.234,3.672,8.234,8.234C252.266,188.125,248.578,191.813,244.031,191.813z M284.406,481.156h-23.953
-		c-4.547,0-8.234-3.688-8.234-8.234s3.688-8.234,8.234-8.234h23.953c4.547,0,8.234,3.688,8.234,8.234
-		S288.953,481.156,284.406,481.156z M284.484,183.594c0-4.563,3.688-8.234,8.234-8.234h24.344c4.531,0,8.219,3.672,8.219,8.234
-		c0,4.531-3.688,8.219-8.219,8.219h-24.344C288.172,191.813,284.484,188.125,284.484,183.594z M356.297,481.156h-23.953
-		c-4.547,0-8.234-3.688-8.234-8.234s3.688-8.234,8.234-8.234h23.953c4.547,0,8.219,3.688,8.219,8.234
-		S360.844,481.156,356.297,481.156z M443.75,424.25c0-4.547,3.688-8.219,8.234-8.219s8.219,3.672,8.219,8.219v12.344
-		c0,4.531-3.672,8.219-8.219,8.219s-8.234-3.688-8.234-8.219V424.25z M404.219,464.688h19.484c1.078,0,2.125-0.078,3.156-0.25
-		c4.484-0.703,8.719,2.344,9.422,6.828c0.719,4.484-2.328,8.703-6.813,9.422c-1.891,0.313-3.828,0.469-5.766,0.469h-19.484
-		c-4.547,0-8.234-3.688-8.234-8.234S399.672,464.688,404.219,464.688z"
-          ></path>
-        </g>
-      </svg>
-    ),
-    cardClass: "stat-green",
-    iconClass: "icon-green",
-  },
-];
-
-const bookings = [
+const recentBookings: RecentBooking[] = [
   {
     id: "RS10021",
     packageName: "Kashmir Paradise",
+    image: "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=150&q=80",
     date: "12 May 2026",
     travellers: "2 Adults",
     status: "Confirmed",
-    amount: "₹ 62,000",
   },
   {
     id: "RS10044",
     packageName: "Bali Escape",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80",
     date: "20 Jun 2026",
     travellers: "2 Adults",
     status: "Pending",
-    amount: "₹ 78,000",
   },
   {
     id: "RS09834",
     packageName: "Manali-Leh-Srinagar",
+    image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=150&q=80",
     date: "15 Jan 2026",
     travellers: "3 Adults",
     status: "Completed",
-    amount: "₹ 54,500",
-  },
-];
-
-const recommendedTrips = [
-  {
-    name: "Ladakh & Turtuk",
-    duration: "7 Days / 6 Nights",
-    price: "₹ 24,999",
-    img: "https://i.pinimg.com/736x/93/10/a7/9310a7f9aa8fb0014ec5eda6a84e5092.jpg",
-  },
-  {
-    name: "Kerala Escape",
-    duration: "5 Days / 4 Nights",
-    price: "₹ 18,999",
-    img: "https://i.pinimg.com/1200x/a9/c0/c4/a9c0c475a413fa7297d077329c90e0ae.jpg",
-  },
-  {
-    name: "Dubai Special",
-    duration: "5 Days / 4 Nights",
-    price: "₹ 39,999",
-    img: "https://i.pinimg.com/736x/bb/70/dd/bb70dd9e6ce18a7123c6b79b088d2552.jpg",
   },
 ];
 
 export default function UserDashboardClient() {
+  const { user } = useAuth();
+  const displayName = user?.name ? user.name.split(" ")[0] : "Dolly";
+
   return (
     <UserDashboardShell>
-      {/* Welcome */}
-      <section className="dashboard-heading">
-        <div>
-          <h1>Welcome Back!</h1>
-          <p>Manage your trips and discover your next adventure.</p>
-        </div>
-
-        <button className="explore-button">Explore Packages</button>
-      </section>
-
-      {/* Stats */}
-      <section className="stats-grid">
-        {stats.map((stat) => (
-          <div key={stat.title} className={`stat-card ${stat.cardClass}`}>
-            <div className={`stat-icon p-3 ${stat.iconClass}`}>
-              {stat.icon}
-            </div>
-
-            <div>
-              <p className="stat-title">{stat.title}</p>
-
-              <h3>{stat.value}</h3>
-
-              <span className="stat-description">{stat.description}</span>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section className="dashboard-grid">
-        {/* Bookings */}
-        <div className="panel bookings-panel">
-          <div className="panel-header">
-            <h3>My Recent Bookings</h3>
-
-            <button className="view-button">View All →</button>
+      <div className="pro-dashboard-container">
+        {/* Top Header Row */}
+        <header className="pro-header-row">
+          <div className="pro-header-text">
+            <h1 className="pro-welcome-title">Welcome Back, {displayName}!</h1>
+            <p className="pro-welcome-subtitle">
+              Manage your trips and discover your next adventure.
+            </p>
           </div>
 
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Booking ID</th>
-                  <th>Package</th>
-                  <th>Travel Date</th>
-                  <th>Travellers</th>
-                  <th>Status</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
+          <Link href="/packages" className="pro-btn-explore-packages">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="pro-btn-compass-icon"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+            <span>Explore Packages →</span>
+          </Link>
+        </header>
 
-              <tbody>
-                {bookings.map((booking) => (
-                  <tr key={booking.id}>
-                    <td>{booking.id}</td>
+        {/* 4 Stats Cards */}
+        <section className="pro-stats-grid">
+          {/* Card 1: Total Trips */}
+          <div className="pro-stat-card card-pink">
+            <div className="pro-stat-icon-box box-pink">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+              </svg>
+            </div>
+            <div className="pro-stat-content">
+              <span className="pro-stat-label">Total Trips</span>
+              <h2 className="pro-stat-value">08</h2>
+              <span className="pro-stat-hint hint-pink">Trips booked</span>
+            </div>
+            <div className="pro-stat-wave wave-pink" />
+          </div>
 
-                    <td className="package-name">
-                      {booking.packageName}
-                    </td>
+          {/* Card 2: Upcoming Trips */}
+          <div className="pro-stat-card card-amber">
+            <div className="pro-stat-icon-box box-amber">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div className="pro-stat-content">
+              <span className="pro-stat-label">Upcoming Trips</span>
+              <h2 className="pro-stat-value">02</h2>
+              <span className="pro-stat-hint hint-amber">Ready to explore</span>
+            </div>
+            <div className="pro-stat-wave wave-amber" />
+          </div>
 
-                    <td>{booking.date}</td>
+          {/* Card 3: Wishlist */}
+          <div className="pro-stat-card card-purple">
+            <div className="pro-stat-icon-box box-purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </div>
+            <div className="pro-stat-content">
+              <span className="pro-stat-label">Wishlist</span>
+              <h2 className="pro-stat-value">06</h2>
+              <span className="pro-stat-hint hint-purple">Saved packages</span>
+            </div>
+            <div className="pro-stat-wave wave-purple" />
+          </div>
 
-                    <td>{booking.travellers}</td>
+          {/* Card 4: Total Spent */}
+          <div className="pro-stat-card card-green">
+            <div className="pro-stat-icon-box box-green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </div>
+            <div className="pro-stat-content">
+              <span className="pro-stat-label">Total Spent</span>
+              <h2 className="pro-stat-value">₹ 1,42,500</h2>
+              <span className="pro-stat-hint hint-green">Across all bookings</span>
+            </div>
+            <div className="pro-stat-wave wave-green" />
+          </div>
+        </section>
 
-                    <td>
-                      <span
-                        className={`status ${booking.status === "Confirmed"
-                          ? "confirmed"
-                          : booking.status === "Pending"
-                            ? "pending"
-                            : "completed"
-                          }`}
-                      >
-                        {booking.status}
-                      </span>
-                    </td>
+        {/* Main 2-Column Content Area */}
+        <div className="pro-main-grid">
+          {/* Left Column: My Recent Bookings */}
+          <section className="pro-panel pro-bookings-panel">
+            <div className="pro-panel-header">
+              <div className="pro-panel-title-group">
+                <div className="pro-panel-icon-pill icon-pill-pink">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </div>
+                <h3 className="pro-panel-title">My Recent Bookings</h3>
+              </div>
 
-                    <td>{booking.amount}</td>
+              <Link href="/user-dashboard/bookings" className="pro-panel-view-all">
+                View All →
+              </Link>
+            </div>
+
+            <div className="pro-table-responsive">
+              <table className="pro-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Package</th>
+                    <th>Travel Date</th>
+                    <th>Travellers</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Right side */}
-        <div className="right-column">
-          {/* Upcoming */}
-          <div className="panel upcoming-card">
-            <div className="panel-header">
-              <h3>Upcoming Trip</h3>
+                </thead>
+                <tbody>
+                  {recentBookings.map((b) => (
+                    <tr key={b.id}>
+                      <td className="td-booking-id">{b.id}</td>
+                      <td className="td-package">
+                        <div className="pro-package-cell">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={b.image}
+                            alt={b.packageName}
+                            className="pro-package-thumb"
+                          />
+                          <span className="pro-package-title">{b.packageName}</span>
+                        </div>
+                      </td>
+                      <td className="td-date">{b.date}</td>
+                      <td className="td-travellers">{b.travellers}</td>
+                      <td className="td-status">
+                        <span className={`pro-status-badge status-${b.status.toLowerCase()}`}>
+                          <span className="status-dot" />
+                          {b.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
+          </section>
 
-            <div className="upcoming-content">
-              <div className="trip-image"><img className="h-100 w-100 rounded-4" src="https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg" alt="kashmir paradise" /></div>
-
-              <div>
-                <h4>Kashmir Paradise</h4>
-
-                <p>12 May - 18 May 2026</p>
-
-                <span>2 Travellers</span>
-              </div>
-            </div>
-
-            <button className="trip-details-button">
-              View Trip Details
-            </button>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="panel">
-            <div className="panel-header">
-              <h3>Quick Actions</h3>
-            </div>
-
-            <div className="quick-actions">
-              <button className="quick red">
-                <span>✈</span>
-                Explore Trips
-              </button>
-
-              <button className="quick blue">
-                <span>♡</span>
-                Wishlist
-              </button>
-
-              <button className="quick purple">
-                <span>💬</span>
-                Get Support
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Recommended */}
-      <section className="panel recommendation-section">
-        <div className="panel-header">
-          <h3>Recommended For You</h3>
-
-          <button className="view-button">View All →</button>
-        </div>
-
-        <div className="recommendation-grid">
-          {recommendedTrips.map((trip) => (
-            <div key={trip.name} className="recommendation-card">
-              <div className="destination-image">
-                <img src={trip.img} alt={trip.name} />
-              </div>
-
-              <div className="recommendation-details ">
-                <h4 className="text-lg font-bold text-white">{trip.name}</h4>
-
-                <p className="text-white">{trip.duration}</p>
-
-                <div className="price-row">
-                  <strong>{trip.price}</strong>
-
-                  <button>View</button>
+          {/* Right Column: Upcoming Trip + Quick Actions */}
+          <div className="pro-right-column">
+            {/* Upcoming Trip Card */}
+            <section className="pro-panel pro-upcoming-panel">
+              <div className="pro-panel-header">
+                <div className="pro-panel-title-group">
+                  <span className="pro-panel-icon-symbol text-purple">✈</span>
+                  <h3 className="pro-panel-title">Upcoming Trip</h3>
                 </div>
               </div>
-            </div>
-          ))}
+
+              <div className="pro-upcoming-card-body">
+                <div className="pro-upcoming-img-wrapper">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=600&q=80"
+                    alt="Kashmir Paradise"
+                    className="pro-upcoming-hero-img"
+                  />
+                </div>
+
+                <div className="pro-upcoming-meta">
+                  <h4 className="pro-upcoming-name">Kashmir Paradise</h4>
+                  <div className="pro-upcoming-info-row">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    <span>12 May - 18 May 2026</span>
+                  </div>
+                  <div className="pro-upcoming-info-row">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>2 Travellers</span>
+                  </div>
+                </div>
+
+                <Link href="/packages/1" className="pro-btn-trip-details">
+                  View Trip Details →
+                </Link>
+              </div>
+            </section>
+
+            {/* Quick Actions Card */}
+            <section className="pro-panel pro-quick-actions-panel">
+              <div className="pro-panel-header">
+                <div className="pro-panel-title-group">
+                  <span className="pro-panel-icon-symbol text-red">⚡</span>
+                  <h3 className="pro-panel-title">Quick Actions</h3>
+                </div>
+              </div>
+
+              <div className="pro-quick-actions-btns">
+                <Link href="/packages" className="pro-quick-btn-gradient">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                  </svg>
+                  <span>Explore Trips →</span>
+                </Link>
+
+                <Link href="/user-dashboard/wishlist" className="pro-quick-btn-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                  <span>View Wishlist</span>
+                </Link>
+              </div>
+            </section>
+          </div>
         </div>
-      </section>
+      </div>
     </UserDashboardShell>
   );
 }
-

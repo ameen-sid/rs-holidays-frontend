@@ -1,0 +1,157 @@
+"use client";
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import {
+  AuthUser,
+  LoginPayload,
+  SignupPayload,
+  authApi,
+  getStoredToken,
+  getStoredUser,
+  setStoredToken,
+  setStoredUser,
+  clearStoredAuth,
+} from "../services/api";
+
+interface AuthContextType {
+  user: AuthUser | null;
+  token: string | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login: (payload: LoginPayload) => Promise<{ success: boolean; message: string; user?: AuthUser }>;
+  signup: (payload: SignupPayload) => Promise<{ success: boolean; message: string; data?: any }>;
+  logout: () => void;
+  verifyEmail: (token: string) => Promise<{ success: boolean; message: string }>;
+  refreshUser: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Initialize from localStorage on client mount
+  useEffect(() => {
+    try {
+      const storedToken = getStoredToken();
+      const storedUser = getStoredUser();
+
+      if (storedToken && storedUser) {
+        setToken(storedToken);
+        setUser(storedUser);
+      }
+    } catch (err) {
+      console.error("Error reading stored authentication:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const login = async (payload: LoginPayload) => {
+    setIsLoading(true);
+    try {
+      const res = await authApi.login(payload);
+      if (res.user && res.token) {
+        setUser(res.user);
+        setToken(res.token);
+        return {
+          success: true,
+          message: res.message || "Login successful!",
+          user: res.user,
+        };
+      }
+      return {
+        success: false,
+        message: res.message || "Failed to log in",
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.message || "Login failed. Please check your credentials.",
+      };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const signup = async (payload: SignupPayload) => {
+    setIsLoading(true);
+    try {
+      const res = await authApi.signup(payload);
+      return {
+        success: true,
+        message:
+          res.message ||
+          "Signup successful! Please check your email to verify your account.",
+        data: res.data,
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.message || "Registration failed. Please try again.",
+      };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    authApi.logout();
+    setUser(null);
+    setToken(null);
+    if (typeof window !== "undefined") {
+      window.location.href = "/";
+    }
+  };
+
+  const verifyEmail = async (tokenStr: string) => {
+    try {
+      const res = await authApi.verifyEmail(tokenStr);
+      return {
+        success: true,
+        message: res.message || "Email verified successfully!",
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.message || "Email verification failed or link has expired.",
+      };
+    }
+  };
+
+  const refreshUser = () => {
+    const updatedUser = getStoredUser();
+    const updatedToken = getStoredToken();
+    setUser(updatedUser);
+    setToken(updatedToken);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isLoading,
+        isAuthenticated: !!user && !!token,
+        login,
+        signup,
+        logout,
+        verifyEmail,
+        refreshUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}
+
