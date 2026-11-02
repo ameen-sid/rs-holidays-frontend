@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "../styles/navbar.css";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Modal, Toast } from "bootstrap";
 import CurrencySelector from "./currency-selector";
 import { useAuth } from "../context/AuthContext";
@@ -58,6 +59,7 @@ const groupTours = [
 ];
 
 const Navbar = () => {
+  const pathname = usePathname() || "";
   const { user, isAuthenticated, login, signup, logout } = useAuth();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -238,6 +240,49 @@ const Navbar = () => {
   const isAgent = user?.role === "AGENT" || user?.role === "ADMIN";
   const dashboardHref = isAgent ? "/agent-dashboard" : "/user-dashboard";
 
+  // Active path helpers
+  const isTopActive = (path: string) => {
+    if (!pathname) return false;
+    if (path === "/") return pathname === "/";
+    if (path === "/packages") {
+      return (
+        pathname === "/packages" ||
+        (pathname.startsWith("/packages/") &&
+          !pathname.includes("weekend") &&
+          !pathname.includes("romantic") &&
+          !pathname.includes("heritage"))
+      );
+    }
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  const isBottomActive = (path: string) => {
+    if (!pathname) return false;
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  const isDomesticActive = () => {
+    if (!pathname) return false;
+    return indiaTrips.some((trip) => {
+      const slug = trip.toLowerCase().replace(/\s+/g, "-");
+      return pathname.includes(slug);
+    });
+  };
+
+  const isInternationalActive = () => {
+    if (!pathname) return false;
+    return internationalTrips.some(
+      (trip) => pathname.toLowerCase().includes(trip.toLowerCase())
+    );
+  };
+
+  const isDivineActive = () => {
+    if (!pathname) return false;
+    return groupTours.some(
+      (trip) => pathname.toLowerCase().includes(trip.toLowerCase().replace(/\s+/g, "-"))
+    );
+  };
+
   return (
     <div className="w-100 font-sans position-relative">
       {/* Bootstrap Toast */}
@@ -261,128 +306,155 @@ const Navbar = () => {
       </div>
 
       {/* Top Bar Wrapper */}
-      <div className="bg-white border-bottom py-3 px-3 px-md-5">
+      <div className="navbar-top-wrapper py-2 py-lg-3 px-3 px-xl-4">
         {/* DESKTOP LAYOUT (Hidden on small screens < 992px) */}
-        <div className="d-none d-lg-flex align-items-center justify-content-between">
-          <div className="d-flex align-items-center">
-            <Link href="/" className="text-decoration-none">
+        <div className="navbar-top-inner d-none d-lg-flex align-items-center justify-content-between">
+          {/* Logo & Search Group */}
+          <div className="d-flex align-items-center gap-3 gap-xl-4 flex-shrink-0">
+            <Link href="/" className="text-decoration-none d-flex align-items-center">
               <img
                 src="/images/RS-logo.png"
                 alt="RS Holidays Logo"
-                className="logo-icon me-2"
+                className="logo-icon"
               />
             </Link>
-          </div>
 
-          <div
-            className="position-relative w-100"
-            style={{ maxWidth: "320px" }}
-          >
-            <input
-              type="text"
-              className="form-control rounded-pill pe-5 ps-3 border border-secondary shadow-none"
-              placeholder="Where do you want to go?"
-            />
-            <svg
-              className="position-absolute"
-              style={{
-                right: "15px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                width: "18px",
-                height: "18px",
-              }}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+            <div
+              className="position-relative"
+              style={{ width: "240px", maxWidth: "280px" }}
             >
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+              <input
+                type="text"
+                className="form-control nav-search-input rounded-pill pe-5 ps-3 border shadow-none"
+                placeholder="Where do you want to go?"
+                style={{ fontSize: "13.5px" }}
+              />
+              <svg
+                className="position-absolute text-muted"
+                style={{
+                  right: "14px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  width: "16px",
+                  height: "16px",
+                }}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
           </div>
 
-          <div className="d-flex flex-grow-1 align-items-center justify-content-between mx-4 px-3">
+          {/* Centered Desktop Nav Links with Controlled, Balanced Spacing */}
+          <nav className="navbar-top-links mx-3 mx-xl-4">
             <Link
               href="/packages"
-              className="text-decoration-none text-danger fw-bold nav-link-hover nav-top-text"
+              className={`nav-top-link ${isTopActive("/packages") ? "active" : ""}`}
             >
-              Packages 🎒
+              Packages
             </Link>
             <Link
               href="/last-minute-trips"
-              className="text-decoration-none text-dark fw-medium nav-link-hover nav-top-text"
+              className={`nav-top-link ${isTopActive("/last-minute-trips") ? "active" : ""}`}
             >
               Last Minute Trips
             </Link>
             <Link
               href="/luxury-packages"
-              onClick={closeMobileMenu}
-              className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
+              className={`nav-top-link ${isTopActive("/luxury-packages") ? "active" : ""}`}
             >
               Luxury Packages
             </Link>
             <Link
               href="/blogs"
-              className="text-decoration-none text-dark fw-medium nav-link-hover nav-top-text"
+              className={`nav-top-link ${isTopActive("/blogs") ? "active" : ""}`}
             >
               Blogs
             </Link>
             <Link
               href="/about-us"
-              className="text-decoration-none text-dark fw-medium nav-link-hover nav-top-text"
+              className={`nav-top-link ${isTopActive("/about-us") ? "active" : ""}`}
             >
               About Us
             </Link>
-          </div>
+          </nav>
 
-          <div className="d-flex align-items-center gap-3">
+          {/* User Auth / CTA Group */}
+          <div className="d-flex align-items-center gap-3 flex-shrink-0">
             {isAuthenticated && user ? (
               <div className="dropdown">
                 <button
-                  className="btn btn-outline-danger rounded-pill dropdown-toggle d-flex align-items-center gap-2 fw-semibold btn-sm px-3"
+                  className="user-nav-capsule"
                   type="button"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
                 >
-                  <span className="badge bg-danger rounded-circle p-1" style={{ width: 22, height: 22 }}>
+                  <div className="user-nav-avatar">
                     {user.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="text-truncate" style={{ maxWidth: 120 }}>{user.name}</span>
+                  </div>
+                  <span className="user-nav-name">{user.name}</span>
+                  <svg
+                    className="user-nav-chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
                 </button>
-                <ul className="dropdown-menu dropdown-menu-end shadow border-0 p-2 rounded-3">
-                  <li className="px-3 py-2 border-bottom mb-2">
-                    <div className="fw-bold text-dark">{user.name}</div>
+                <ul className="dropdown-menu dropdown-menu-end user-dropdown-menu">
+                  <li className="user-dropdown-header">
+                    <div className="d-flex align-items-center gap-2 mb-1">
+                      <div className="user-nav-avatar" style={{ width: 26, height: 26, fontSize: "11px" }}>
+                        {user.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="fw-bold text-dark text-truncate" style={{ maxWidth: 160 }}>
+                        {user.name}
+                      </div>
+                    </div>
                     <div className="small text-muted text-truncate">{user.email}</div>
-                    <span className="badge bg-secondary-subtle text-dark border mt-1 small">
-                      {user.role}
-                    </span>
+                    <div className="mt-1">
+                      <span className={`badge ${isAgent ? "bg-danger text-white" : "bg-secondary-subtle text-dark border"} small`}>
+                        {user.role === "ADMIN" ? "Administrator" : user.role === "AGENT" ? "Agent" : "Traveler"}
+                      </span>
+                    </div>
                   </li>
                   <li>
-                    <Link href={dashboardHref} className="dropdown-item rounded py-2">
-                      📊 Dashboard
+                    <Link href={dashboardHref} className="user-dropdown-item">
+                      <span>📊</span>
+                      <span>{isAgent ? "Admin / Agent Portal" : "My Dashboard"}</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/user-dashboard/profile" className="dropdown-item rounded py-2">
-                      👤 My Profile
+                    <Link href="/user-dashboard/profile" className="user-dropdown-item">
+                      <span>👤</span>
+                      <span>My Profile</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/user-dashboard/bookings" className="dropdown-item rounded py-2">
-                      🎒 My Bookings
+                    <Link href="/user-dashboard/bookings" className="user-dropdown-item">
+                      <span>🎒</span>
+                      <span>My Bookings</span>
                     </Link>
                   </li>
-                  <li><hr className="dropdown-divider" /></li>
+                  <li><hr className="dropdown-divider my-1" /></li>
                   <li>
                     <button
                       type="button"
                       onClick={logout}
-                      className="dropdown-item text-danger rounded py-2 fw-semibold"
+                      className="user-dropdown-item danger w-100 border-0 bg-transparent text-danger fw-semibold"
                     >
-                      🚪 Sign Out
+                      <span>🚪</span>
+                      <span>Sign Out</span>
                     </button>
                   </li>
                 </ul>
@@ -416,9 +488,12 @@ const Navbar = () => {
               {isAuthenticated && user ? (
                 <Link
                   href={dashboardHref}
-                  className="btn btn-outline-danger rounded-pill fw-semibold btn-sm px-3"
+                  className="user-nav-capsule text-decoration-none"
                 >
-                  Dashboard ({user.name.split(" ")[0]})
+                  <div className="user-nav-avatar" style={{ width: 24, height: 24, fontSize: "11px" }}>
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="user-nav-name">{user.name.split(" ")[0]}</span>
                 </Link>
               ) : (
                 <button
@@ -437,11 +512,11 @@ const Navbar = () => {
             <div className="position-relative flex-grow-1">
               <input
                 type="text"
-                className="form-control rounded-pill pe-5 ps-3 border shadow-none"
+                className="form-control nav-search-input rounded-pill pe-5 ps-3 border shadow-none"
                 placeholder="Where to?"
               />
               <svg
-                className="position-absolute"
+                className="position-absolute text-muted"
                 style={{
                   right: "15px",
                   top: "50%",
@@ -484,7 +559,7 @@ const Navbar = () => {
 
           {/* Mobile Collapse Menu for Top Links */}
           {mobileMenuOpen && (
-            <div className="d-flex flex-column gap-2 py-2 border-top">
+            <div className="d-flex flex-column gap-1 py-2 border-top">
               {isAuthenticated && (
                 <div className="p-2 mb-2 bg-light rounded-3 d-flex justify-content-between align-items-center">
                   <div>
@@ -502,37 +577,42 @@ const Navbar = () => {
               <Link
                 href="/packages"
                 onClick={closeMobileMenu}
-                className="text-decoration-none text-danger fw-bold nav-link-hover py-1 nav-top-text"
+                className={`nav-mobile-link ${isTopActive("/packages") ? "active" : ""}`}
               >
-                Packages 🎒
+                <span>Packages 🎒</span>
+                {isTopActive("/packages") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/last-minute-trips"
                 onClick={closeMobileMenu}
-                className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
+                className={`nav-mobile-link ${isTopActive("/last-minute-trips") ? "active" : ""}`}
               >
-                Last Minute Trips 📅
+                <span>Last Minute Trips 📅</span>
+                {isTopActive("/last-minute-trips") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/luxury-packages"
                 onClick={closeMobileMenu}
-                className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
+                className={`nav-mobile-link ${isTopActive("/luxury-packages") ? "active" : ""}`}
               >
-                Luxury Packages
+                <span>Luxury Packages ✨</span>
+                {isTopActive("/luxury-packages") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/blogs"
                 onClick={closeMobileMenu}
-                className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
+                className={`nav-mobile-link ${isTopActive("/blogs") ? "active" : ""}`}
               >
-                Blogs
+                <span>Blogs 📝</span>
+                {isTopActive("/blogs") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/about-us"
                 onClick={closeMobileMenu}
-                className="text-decoration-none text-dark fw-medium nav-link-hover py-1 nav-top-text"
+                className={`nav-mobile-link ${isTopActive("/about-us") ? "active" : ""}`}
               >
-                About Us
+                <span>About Us ℹ️</span>
+                {isTopActive("/about-us") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
             </div>
           )}
@@ -540,131 +620,131 @@ const Navbar = () => {
       </div>
 
       {/* Bottom Navigation */}
-      <div className="nav-bottom-bar py-3 px-3 px-md-5 text-white position-relative h-auto custom-scrollbar">
-        <ul
-          className="list-unstyled d-flex flex-wrap flex-lg-nowrap justify-content-center align-items-center gap-3 gap-md-4 mb-0 w-100"
-        >
-          {/* India Trips */}
-          <li
-            className="text-white fw-semibold z-2000"
-            style={{ cursor: "pointer" }}
-          >
-            <div className="dropdown nav-bottom-text">
-              <button
-                className="bg-transparent text-white fs-bold border-0 dropdown-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                Domestic Escapes
-              </button>
-              <ul
-                className="dropdown-menu bg-white shadow"
-                style={{ maxHeight: "360px", overflowY: "auto" }}
-              >
-                {indiaTrips.map((trip, index) => (
-                  <li
-                    key={index}
-                    className="px-3 py-2 text-dark small dropdown-item-hover rounded"
-                  >
-                    <Link
-                      href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
-                      className="text-decoration-none text-dark d-block"
-                    >
-                      {trip}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </li>
-          {/* International Trips */}
-          <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
-            <div className="dropdown nav-bottom-text">
-              <button
-                className="bg-transparent text-white fs-bold border-0 dropdown-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                International Trips
-              </button>
-              <ul className="dropdown-menu bg-white shadow">
-                {internationalTrips.map((trip, index) => (
-                  <li
-                    key={index}
-                    className="px-3 py-2 text-dark small dropdown-item-hover rounded"
-                  >
-                    <Link
-                      href={`/places/${trip}`}
-                      className="text-decoration-none text-dark d-block"
-                    >
-                      {trip}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </li>
-          {/* Group Tours */}
-          <li
-            className="text-white fw-semibold z-2000"
-            style={{ cursor: "pointer" }}
-          >
-            <div className="dropdown nav-bottom-text">
-              <button
-                className="bg-transparent text-white fs-bold border-0 dropdown-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                Divine Pathways
-              </button>
-              <ul className="dropdown-menu bg-white shadow">
-                {groupTours.map((trip, index) => (
-                  <li
-                    key={index}
-                    className="px-3 py-2 text-dark small dropdown-item-hover rounded"
-                  >
-                    <Link
-                      href={`/places/${trip}`}
-                      className="text-decoration-none text-dark d-block"
-                    >
-                      {trip}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </li>
-          {/* WEEKEND GETAWAYS */}
-          <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
-            <Link
-              href="/weekend-getaways"
-              className="text-white text-decoration-none nav-bottom-text"
+      <div className="nav-bottom-bar py-2 px-3 px-xl-4 text-white position-relative h-auto custom-scrollbar">
+        <div className="navbar-bottom-inner">
+          <ul className="list-unstyled d-flex flex-wrap flex-lg-nowrap justify-content-center align-items-center gap-2 gap-md-3 gap-lg-4 mb-0 w-100">
+            {/* India Trips / Domestic Escapes */}
+            <li
+              className="text-white fw-semibold z-2000"
+              style={{ cursor: "pointer" }}
             >
-              Weekend Getaways
-            </Link>
-          </li>
-          {/* ROMANTIC ESCAPES */}
-          <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
-            <Link
-              href="/romantic-escapes"
-              className="text-white text-decoration-none nav-bottom-text"
+              <div className="dropdown">
+                <button
+                  className={`nav-bottom-btn dropdown-toggle ${isDomesticActive() ? "active" : ""}`}
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Domestic Escapes
+                </button>
+                <ul
+                  className="dropdown-menu bg-white shadow nav-dropdown"
+                  style={{ maxHeight: "360px", overflowY: "auto" }}
+                >
+                  {indiaTrips.map((trip, index) => (
+                    <li
+                      key={index}
+                      className="px-3 py-2 text-dark small dropdown-item-hover rounded"
+                    >
+                      <Link
+                        href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
+                        className="text-decoration-none text-dark d-block"
+                      >
+                        {trip}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+            {/* International Trips */}
+            <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
+              <div className="dropdown">
+                <button
+                  className={`nav-bottom-btn dropdown-toggle ${isInternationalActive() ? "active" : ""}`}
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  International Trips
+                </button>
+                <ul className="dropdown-menu bg-white shadow nav-dropdown">
+                  {internationalTrips.map((trip, index) => (
+                    <li
+                      key={index}
+                      className="px-3 py-2 text-dark small dropdown-item-hover rounded"
+                    >
+                      <Link
+                        href={`/places/${trip}`}
+                        className="text-decoration-none text-dark d-block"
+                      >
+                        {trip}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+            {/* Group Tours */}
+            <li
+              className="text-white fw-semibold z-2000"
+              style={{ cursor: "pointer" }}
             >
-              Romantic Escapes
-            </Link>
-          </li>
-          {/* INDIA HERITAGE */}
-          <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
-            <Link
-              href="/india-heritage"
-              className="text-white text-decoration-none nav-bottom-text"
-            >
-              India Heritage
-            </Link>
-          </li>
-        </ul>
+              <div className="dropdown">
+                <button
+                  className={`nav-bottom-btn dropdown-toggle ${isDivineActive() ? "active" : ""}`}
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Divine Pathways
+                </button>
+                <ul className="dropdown-menu bg-white shadow nav-dropdown">
+                  {groupTours.map((trip, index) => (
+                    <li
+                      key={index}
+                      className="px-3 py-2 text-dark small dropdown-item-hover rounded"
+                    >
+                      <Link
+                        href={`/places/${trip}`}
+                        className="text-decoration-none text-dark d-block"
+                      >
+                        {trip}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+            {/* WEEKEND GETAWAYS */}
+            <li>
+              <Link
+                href="/weekend-getaways"
+                className={`nav-bottom-link-item ${isBottomActive("/weekend-getaways") ? "active" : ""}`}
+              >
+                Weekend Getaways
+              </Link>
+            </li>
+            {/* ROMANTIC ESCAPES */}
+            <li>
+              <Link
+                href="/romantic-escapes"
+                className={`nav-bottom-link-item ${isBottomActive("/romantic-escapes") ? "active" : ""}`}
+              >
+                Romantic Escapes
+              </Link>
+            </li>
+            {/* INDIA HERITAGE */}
+            <li>
+              <Link
+                href="/india-heritage"
+                className={`nav-bottom-link-item ${isBottomActive("/india-heritage") ? "active" : ""}`}
+              >
+                India Heritage
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
 
       {/* LOGIN / REGISTER MODAL */}

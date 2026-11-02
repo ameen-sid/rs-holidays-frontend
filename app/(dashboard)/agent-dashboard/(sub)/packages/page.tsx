@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { packagesApi, BackendPackage } from "@/src/services/api";
@@ -17,49 +17,92 @@ interface DisplayPackage {
   rating: number;
   img: string;
   tags: string[];
+  isLuxury?: boolean;
+  isLastMinute?: boolean;
+  isDomestic?: boolean;
+  isDevine?: boolean;
+  isRomantic?: boolean;
+  isHeritage?: boolean;
   raw?: BackendPackage;
 }
 
 const defaultMockPackages: DisplayPackage[] = [
-  { id: 1, name: "Kashmir Paradise", category: "Luxury", destination: "Srinagar, J&K", duration: "7D/6N", price: "₹ 62,000", sold: 24, available: true, rating: 4.9, img: "https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg", tags: ["Mountains", "Snow", "Luxury"] },
-  { id: 2, name: "Kerala Backwaters", category: "Nature", destination: "Alleppey, Kerala", duration: "5D/4N", price: "₹ 18,999", sold: 41, available: true, rating: 4.7, img: "https://i.pinimg.com/1200x/a9/c0/c4/a9c0c475a413fa7297d077329c90e0ae.jpg", tags: ["Houseboat", "Nature", "Ayurveda"] },
-  { id: 3, name: "Dubai Special", category: "International", destination: "Dubai, UAE", duration: "5D/4N", price: "₹ 39,999", sold: 18, available: true, rating: 4.9, img: "https://i.pinimg.com/736x/bb/70/dd/bb70dd9e6ce18a7123c6b79b088d2552.jpg", tags: ["Shopping", "Desert", "Skyline"] },
-  { id: 4, name: "Rajasthan Royale", category: "Heritage", destination: "Jaipur & Udaipur", duration: "6D/5N", price: "₹ 22,499", sold: 33, available: true, rating: 4.6, img: "https://i.pinimg.com/736x/c2/bf/ee/c2bfee34a3f78e946498c36fc8e31ca6.jpg", tags: ["Palaces", "Culture", "Cuisine"] },
-  { id: 5, name: "Bali Honeymoon", category: "Romantic", destination: "Bali, Indonesia", duration: "7D/6N", price: "₹ 45,999", sold: 29, available: false, rating: 4.8, img: "https://i.pinimg.com/736x/01/7c/b4/017cb4b9f99becc4d6bf2f1e12571eed.jpg", tags: ["Couples", "Spa", "Temples"] },
-  { id: 6, name: "Ladakh Adventure", category: "Adventure", destination: "Leh Ladakh, India", duration: "8D/7N", price: "₹ 28,999", sold: 15, available: true, rating: 4.8, img: "https://i.pinimg.com/736x/93/10/a7/9310a7f9aa8fb0014ec5eda6a84e5092.jpg", tags: ["Trekking", "Mountains", "Photography"] },
+  { id: 1, name: "Kashmir Paradise", category: "Luxury", destination: "Srinagar, J&K", duration: "7D/6N", price: "₹ 62,000", sold: 24, available: true, rating: 4.9, img: "https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg", tags: ["Mountains", "Snow", "Luxury"], isLuxury: true },
+  { id: 2, name: "Kerala Backwaters", category: "Domestic", destination: "Alleppey, Kerala", duration: "5D/4N", price: "₹ 18,999", sold: 41, available: true, rating: 4.7, img: "https://i.pinimg.com/1200x/a9/c0/c4/a9c0c475a413fa7297d077329c90e0ae.jpg", tags: ["Houseboat", "Nature"], isDomestic: true },
+  { id: 3, name: "Dubai Special", category: "International", destination: "Dubai, UAE", duration: "5D/4N", price: "₹ 39,999", sold: 18, available: true, rating: 4.9, img: "https://i.pinimg.com/736x/bb/70/dd/bb70dd9e6ce18a7123c6b79b088d2552.jpg", tags: ["Shopping", "Desert"], isLastMinute: true },
+  { id: 4, name: "Rajasthan Royale", category: "Heritage", destination: "Jaipur & Udaipur", duration: "6D/5N", price: "₹ 22,499", sold: 33, available: true, rating: 4.6, img: "https://i.pinimg.com/736x/c2/bf/ee/c2bfee34a3f78e946498c36fc8e31ca6.jpg", tags: ["Palaces", "Culture"], isHeritage: true },
+  { id: 5, name: "Bali Honeymoon", category: "Romantic", destination: "Bali, Indonesia", duration: "7D/6N", price: "₹ 45,999", sold: 29, available: false, rating: 4.8, img: "https://i.pinimg.com/736x/01/7c/b4/017cb4b9f99becc4d6bf2f1e12571eed.jpg", tags: ["Couples", "Spa"], isRomantic: true },
+  { id: 6, name: "Varanasi & Ayodhya", category: "Divine", destination: "Varanasi, UP", duration: "4D/3N", price: "₹ 14,500", sold: 15, available: true, rating: 4.8, img: "https://i.pinimg.com/736x/93/10/a7/9310a7f9aa8fb0014ec5eda6a84e5092.jpg", tags: ["Temples", "Ghats"], isDevine: true },
 ];
 
 const catColors: Record<string, { bg: string; color: string }> = {
   Luxury: { bg: "#f8f4ff", color: "#7c3aed" },
-  Nature: { bg: "#f3fff8", color: "#16a34a" },
+  Domestic: { bg: "#f3fff8", color: "#16a34a" },
   International: { bg: "#eff6ff", color: "#2563eb" },
   Heritage: { bg: "#fff6f8", color: "#f31858" },
   Romantic: { bg: "#fff0f5", color: "#db2777" },
-  Adventure: { bg: "#fffaf1", color: "#d97706" },
+  Divine: { bg: "#fffaf1", color: "#d97706" },
+  "Last Minute": { bg: "#fef2f2", color: "#dc2626" },
 };
 
 function backendToDisplay(pkg: BackendPackage): DisplayPackage {
+  const finalPrice = pkg.price ?? pkg.prices ?? 0;
+  const isAvailable = pkg.isActive && ((pkg.availableSeats ?? 10) > 0);
+
+  let category = "Domestic";
+  if (pkg.isLuxury) category = "Luxury";
+  else if (pkg.isRomantic) category = "Romantic";
+  else if (pkg.isDevine) category = "Divine";
+  else if (pkg.isHeritage) category = "Heritage";
+  else if (pkg.isLastMinute) category = "Last Minute";
+  else if (pkg.country && pkg.country.toLowerCase() !== "india") category = "International";
+
   return {
     id: pkg.id,
     name: pkg.packageName,
-    category: "Adventure",
+    category,
     destination: `${pkg.fromPlace} to ${pkg.toPlace}`,
     duration: pkg.totalDuration || `${pkg.totalDays}D/${pkg.totalNights}N`,
-    price: `₹ ${pkg.price.toLocaleString("en-IN")}`,
+    price: `₹ ${finalPrice.toLocaleString("en-IN")}`,
     sold: pkg.occupiedSeats || 0,
-    available: pkg.isActive && (pkg.availableSeats > 0),
+    available: isAvailable,
     rating: pkg.ratings || 4.8,
-    img: "https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg",
+    img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=60",
     tags: [pkg.toPlace, `${pkg.totalDays} Days`],
+    isLuxury: pkg.isLuxury,
+    isLastMinute: pkg.isLastMinute,
+    isDomestic: pkg.isDomestic,
+    isDevine: pkg.isDevine,
+    isRomantic: pkg.isRomantic,
+    isHeritage: pkg.isHeritage,
     raw: pkg,
   };
 }
+
+const CATEGORY_TABS = [
+  "All",
+  "Luxury",
+  "Domestic",
+  "International",
+  "Divine",
+  "Romantic",
+  "Heritage",
+  "Last Minute",
+];
 
 export default function AgentPackagesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [packages, setPackages] = useState<DisplayPackage[]>(defaultMockPackages);
   const [loading, setLoading] = useState<boolean>(true);
   const [actionMessage, setActionMessage] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedTab, setSelectedTab] = useState<string>("All");
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(6);
+  const [totalCount, setTotalCount] = useState<number>(6);
+  const [totalPages, setTotalPages] = useState<number>(1);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,42 +112,90 @@ export default function AgentPackagesPage() {
 
   // Form Fields
   const [formName, setFormName] = useState("");
-  const [formFrom, setFormFrom] = useState("");
-  const [formTo, setFormTo] = useState("");
+  const [formFrom, setFormFrom] = useState("Delhi");
+  const [formTo, setFormTo] = useState("Manali");
+  const [formState, setFormState] = useState("Himachal Pradesh");
+  const [formCountry, setFormCountry] = useState("India");
   const [formDays, setFormDays] = useState(5);
   const [formNights, setFormNights] = useState(4);
   const [formDuration, setFormDuration] = useState("5 Days / 4 Nights");
-  const [formPrice, setFormPrice] = useState(15000);
+  const [formPrice, setFormPrice] = useState(14999);
   const [formTotalSeats, setFormTotalSeats] = useState(30);
   const [formDesc, setFormDesc] = useState("");
   const [formIncluded, setFormIncluded] = useState("Hotels, Breakfast, Cab Transfers");
   const [formHighlights, setFormHighlights] = useState("Sightseeing, Trekking, Guided Tour");
-  const [formItinerary, setFormItinerary] = useState("Day 1: Arrival and check-in. Day 2: Guided sightseeing.");
-  const [formInclusions, setFormInclusions] = useState("Breakfast, Sightseeing transfers, Stay");
+  const [formItinerary, setFormItinerary] = useState("Day 1: Arrival. Day 2: Sightseeing.");
+  const [formInclusions, setFormInclusions] = useState("Breakfast, Transfers, Stay");
   const [formExclusions, setFormExclusions] = useState("Flight tickets, personal expenses");
   const [formImportant, setFormImportant] = useState("Valid Government photo ID required.");
   const [formActivities, setFormActivities] = useState("Sightseeing, Photography");
 
-  const loadPackages = async () => {
+  // Feature Toggles
+  const [formIsLuxury, setFormIsLuxury] = useState(false);
+  const [formIsDomestic, setFormIsDomestic] = useState(true);
+  const [formIsDevine, setFormIsDevine] = useState(false);
+  const [formIsRomantic, setFormIsRomantic] = useState(false);
+  const [formIsHeritage, setFormIsHeritage] = useState(false);
+  const [formIsLastMinute, setFormIsLastMinute] = useState(false);
+
+  const loadPackages = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await packagesApi.getAll();
+      const params: any = {
+        page: currentPage,
+        limit: pageSize,
+      };
+
+      if (searchQuery.trim()) {
+        params.search = searchQuery.trim();
+      }
+
+      if (selectedTab === "Luxury") params.isLuxury = true;
+      else if (selectedTab === "Domestic") params.isDomestic = true;
+      else if (selectedTab === "Divine") params.isDevine = true;
+      else if (selectedTab === "Romantic") params.isRomantic = true;
+      else if (selectedTab === "Heritage") params.isHeritage = true;
+      else if (selectedTab === "Last Minute") params.isLastMinute = true;
+
+      const res = await packagesApi.getAll(params);
+
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         setPackages(res.data.map(backendToDisplay));
+        if (res.pagination) {
+          setTotalCount(res.pagination.total);
+          setTotalPages(res.pagination.totalPages);
+        } else {
+          setTotalCount(res.data.length);
+          setTotalPages(1);
+        }
       } else {
-        // Fallback to sample packages
-        setPackages(defaultMockPackages);
+        // Filter local default packages
+        let filtered = defaultMockPackages;
+        if (selectedTab !== "All") {
+          filtered = filtered.filter((p) => p.category.toLowerCase() === selectedTab.toLowerCase());
+        }
+        if (searchQuery.trim()) {
+          filtered = filtered.filter((p) =>
+            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            p.destination.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+        setPackages(filtered);
+        setTotalCount(filtered.length);
+        setTotalPages(Math.max(1, Math.ceil(filtered.length / pageSize)));
       }
     } catch {
       setPackages(defaultMockPackages);
+      setTotalCount(defaultMockPackages.length);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, pageSize, searchQuery, selectedTab]);
 
   useEffect(() => {
     loadPackages();
-  }, []);
+  }, [loadPackages]);
 
   const openAddModal = () => {
     setEditingPackageId(null);
@@ -112,19 +203,27 @@ export default function AgentPackagesPage() {
     setFormName("");
     setFormFrom("Delhi");
     setFormTo("Manali");
+    setFormState("Himachal Pradesh");
+    setFormCountry("India");
     setFormDays(5);
     setFormNights(4);
     setFormDuration("5 Days / 4 Nights");
     setFormPrice(14999);
-    setFormTotalSeats(25);
+    setFormTotalSeats(30);
     setFormDesc("Experience the breathtaking mountain beauty and serene valleys.");
     setFormIncluded("Accommodation, Breakfast, Sightseeing Vehicle");
     setFormHighlights("Atal Tunnel, Solang Valley, Mall Road");
-    setFormItinerary("Day 1: Delhi to Manali overnight. Day 2: Local sightseeing. Day 3: Solang Valley adventure. Day 4: Return.");
+    setFormItinerary("Day 1: Departure. Day 2: Arrival & check-in. Day 3: Sightseeing. Day 4: Return.");
     setFormInclusions("Hotel stay, Breakfast, Transfers");
     setFormExclusions("Personal expenses, extra adventure tickets");
     setFormImportant("Carry warm jackets, valid ID proof.");
     setFormActivities("Trekking, Sightseeing, Photography");
+    setFormIsLuxury(false);
+    setFormIsDomestic(true);
+    setFormIsDevine(false);
+    setFormIsRomantic(false);
+    setFormIsHeritage(false);
+    setFormIsLastMinute(false);
     setIsModalOpen(true);
   };
 
@@ -134,26 +233,37 @@ export default function AgentPackagesPage() {
     setFormError("");
 
     if (pkg.raw) {
-      setFormName(pkg.raw.packageName);
-      setFormFrom(pkg.raw.fromPlace);
-      setFormTo(pkg.raw.toPlace);
-      setFormDays(pkg.raw.totalDays);
-      setFormNights(pkg.raw.totalNights);
-      setFormDuration(pkg.raw.totalDuration);
-      setFormPrice(pkg.raw.price);
-      setFormTotalSeats(pkg.raw.totalSeats);
-      setFormDesc(pkg.raw.packageDescription);
-      setFormIncluded(pkg.raw.includedInPackage);
-      setFormHighlights(pkg.raw.packageHighlights);
-      setFormItinerary(pkg.raw.itenary);
-      setFormInclusions(pkg.raw.inclusions);
-      setFormExclusions(pkg.raw.exclusions);
-      setFormImportant(pkg.raw.importantDetails);
-      setFormActivities(pkg.raw.activities);
+      const r = pkg.raw;
+      setFormName(r.packageName || "");
+      setFormFrom(r.fromPlace || "Delhi");
+      setFormTo(r.toPlace || "");
+      setFormState(r.state || "");
+      setFormCountry(r.country || "India");
+      setFormDays(r.totalDays || 5);
+      setFormNights(r.totalNights || 4);
+      setFormDuration(r.totalDuration || `${r.totalDays || 5} Days`);
+      setFormPrice(r.price ?? r.prices ?? 15000);
+      setFormTotalSeats(r.totalSeats || 30);
+      setFormDesc(r.packageDescription || r.overview || "");
+      setFormIncluded(r.includedInPackage || "");
+      setFormHighlights(r.packageHighlights || "");
+      setFormItinerary(r.itenary || r.itenaries || "");
+      setFormInclusions(r.inclusions || "");
+      setFormExclusions(r.exclusions || "");
+      setFormImportant(r.importantDetails || "");
+      setFormActivities(r.activities || "");
+      setFormIsLuxury(Boolean(r.isLuxury));
+      setFormIsDomestic(r.isDomestic ?? true);
+      setFormIsDevine(Boolean(r.isDevine));
+      setFormIsRomantic(Boolean(r.isRomantic));
+      setFormIsHeritage(Boolean(r.isHeritage));
+      setFormIsLastMinute(Boolean(r.isLastMinute));
     } else {
       setFormName(pkg.name);
       setFormFrom("Delhi");
       setFormTo(pkg.destination);
+      setFormState("India");
+      setFormCountry("India");
       setFormDays(5);
       setFormNights(4);
       setFormDuration(pkg.duration);
@@ -162,11 +272,17 @@ export default function AgentPackagesPage() {
       setFormDesc(`Tour package to ${pkg.destination}`);
       setFormIncluded("Transfers and Accommodation");
       setFormHighlights("Sightseeing");
-      setFormItinerary("Day 1: Arrival. Day 2: Tour.");
+      setFormItinerary("Day 1: Arrival. Day 2: Sightseeing.");
       setFormInclusions("Stays and meals as specified");
       setFormExclusions("Personal expenses");
       setFormImportant("ID required");
       setFormActivities("Sightseeing");
+      setFormIsLuxury(Boolean(pkg.isLuxury));
+      setFormIsDomestic(Boolean(pkg.isDomestic));
+      setFormIsDevine(Boolean(pkg.isDevine));
+      setFormIsRomantic(Boolean(pkg.isRomantic));
+      setFormIsHeritage(Boolean(pkg.isHeritage));
+      setFormIsLastMinute(Boolean(pkg.isLastMinute));
     }
 
     setIsModalOpen(true);
@@ -187,17 +303,22 @@ export default function AgentPackagesPage() {
       totalNights: Number(formNights),
       fromPlace: formFrom.trim(),
       toPlace: formTo.trim(),
+      state: formState.trim(),
+      country: formCountry.trim(),
       departureTime: departure,
       arrivalTime: arrival,
       totalDuration: formDuration.trim() || `${formDays} Days / ${formNights} Nights`,
       includedInPackage: formIncluded.trim(),
       packageDescription: formDesc.trim(),
+      overview: formDesc.trim(),
       activities: formActivities.trim(),
       packageHighlights: formHighlights.trim(),
       itenary: formItinerary.trim(),
+      itenaries: formItinerary.trim(),
       inclusions: formInclusions.trim(),
       exclusions: formExclusions.trim(),
       price: Number(formPrice),
+      prices: Number(formPrice),
       ratings: 4.8,
       importantDetails: formImportant.trim(),
       totalSeats: Number(formTotalSeats),
@@ -205,6 +326,12 @@ export default function AgentPackagesPage() {
       availableSeats: Number(formTotalSeats),
       packageVideo: "",
       isActive: true,
+      isLuxury: formIsLuxury,
+      isDomestic: formIsDomestic,
+      isDevine: formIsDevine,
+      isRomantic: formIsRomantic,
+      isHeritage: formIsHeritage,
+      isLastMinute: formIsLastMinute,
     };
 
     try {
@@ -240,19 +367,53 @@ export default function AgentPackagesPage() {
     }
   };
 
+  const handleToggleLastMinute = async (pkg: DisplayPackage) => {
+    if (typeof pkg.id !== "number") return;
+    try {
+      const nextVal = !pkg.isLastMinute;
+      await packagesApi.update(pkg.id, { isLastMinute: nextVal });
+      setActionMessage(`Updated ${pkg.name}: Last minute deal ${nextVal ? "enabled" : "disabled"}.`);
+      await loadPackages();
+    } catch (err: any) {
+      alert(err.message || "Failed to toggle status.");
+    }
+  };
+
+  const handleToggleLuxury = async (pkg: DisplayPackage) => {
+    if (typeof pkg.id !== "number") return;
+    try {
+      const nextVal = !pkg.isLuxury;
+      await packagesApi.update(pkg.id, { isLuxury: nextVal });
+      setActionMessage(`Updated ${pkg.name}: Luxury status ${nextVal ? "enabled" : "disabled"}.`);
+      await loadPackages();
+    } catch (err: any) {
+      alert(err.message || "Failed to toggle luxury.");
+    }
+  };
+
   return (
     <>
       <div className="agent-page-header">
         <div>
           <h1 className="page-title">Packages Management</h1>
-          <p className="page-subtitle">Create, browse, update, and manage your holiday packages directly connected to the backend API.</p>
+          <p className="page-subtitle">
+            Create, browse, filter, and manage tour packages with live backend API integration & pagination.
+          </p>
         </div>
         <div className="header-actions">
           <div className="view-toggle">
-            <button className={`view-toggle-btn ${view === "grid" ? "active" : ""}`} onClick={() => setView("grid")}>
+            <button
+              className={`view-toggle-btn ${view === "grid" ? "active" : ""}`}
+              onClick={() => setView("grid")}
+              title="Grid View"
+            >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
             </button>
-            <button className={`view-toggle-btn ${view === "list" ? "active" : ""}`} onClick={() => setView("list")}>
+            <button
+              className={`view-toggle-btn ${view === "list" ? "active" : ""}`}
+              onClick={() => setView("list")}
+              title="List View"
+            >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
             </button>
           </div>
@@ -270,310 +431,484 @@ export default function AgentPackagesPage() {
         </div>
       )}
 
-      {/* Stats */}
-      <div className="agent-sub-stats">
-        <div className="agent-sub-stat" style={{ background: "#f8f4ff", borderColor: "#e0d4ff" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#8b5cf6)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
-          </div>
-          <div><p className="agent-sub-label">Total Packages</p><h3 className="agent-sub-value">{packages.length}</h3><span className="agent-sub-note">{loading ? "Fetching..." : "Active catalogue"}</span></div>
+      {/* Filter Tabs & Search Bar */}
+      <div className="agent-filter-bar mb-4">
+        <div className="agent-filter-tabs d-flex flex-wrap gap-1">
+          {CATEGORY_TABS.map((tab) => (
+            <button
+              key={tab}
+              className={`agent-filter-tab ${selectedTab === tab ? "active" : ""}`}
+              onClick={() => {
+                setSelectedTab(tab);
+                setCurrentPage(1);
+              }}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
-        <div className="agent-sub-stat" style={{ background: "#f3fff8", borderColor: "#c8f0d8" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#16a34a,#22c55e)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>
-          </div>
-          <div><p className="agent-sub-label">Backend API</p><h3 className="agent-sub-value">Online</h3><span className="agent-sub-note">Ready for operations</span></div>
-        </div>
-        <div className="agent-sub-stat" style={{ background: "#fff6f8", borderColor: "#fde8ee" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#f31858,#ff5c7b)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
-          </div>
-          <div><p className="agent-sub-label">Top Rated</p><h3 className="agent-sub-value">4.8★</h3><span className="agent-sub-note">Avg across packages</span></div>
-        </div>
-        <div className="agent-sub-stat" style={{ background: "#fffaf1", borderColor: "#fde8b2" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#fbbf24)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
-          </div>
-          <div><p className="agent-sub-label">CRUD Status</p><h3 className="agent-sub-value">Integrated</h3><span className="agent-sub-note">Create, Read, Update, Delete</span></div>
+        <div className="agent-filter-right d-flex align-items-center gap-2">
+          <input
+            className="agent-search"
+            type="text"
+            placeholder="🔍 Search packages..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+          <select
+            className="agent-select"
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setCurrentPage(1);
+            }}
+          >
+            <option value={6}>6 / page</option>
+            <option value={12}>12 / page</option>
+            <option value={24}>24 / page</option>
+          </select>
         </div>
       </div>
+
+      {/* Loading state */}
+      {loading && (
+        <div className="text-center py-5">
+          <div className="spinner-border text-danger mb-2" role="status" />
+          <p className="text-muted small">Loading packages from API...</p>
+        </div>
+      )}
 
       {/* Packages Grid or List */}
-      <div className={`agent-packages-${view}`}>
-        {packages.map((pkg) => {
-          const cat = catColors[pkg.category] || { bg: "#f5f7fb", color: "#334155" };
-          return view === "grid" ? (
-            <div key={pkg.id} className="agent-pkg-card">
-              <div className="agent-pkg-img">
-                <img src={pkg.img} alt={pkg.name} />
-                <span className="agent-pkg-cat" style={{ background: cat.bg, color: cat.color }}>{pkg.category}</span>
-                {!pkg.available && <span className="agent-pkg-soldout">Sold Out</span>}
-              </div>
-              <div className="agent-pkg-body">
-                <h4 className="agent-pkg-name">{pkg.name}</h4>
-                <p className="agent-pkg-dest">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 4 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-                  {pkg.destination}
-                </p>
-                <div className="agent-pkg-meta-row">
-                  <span className="agent-pkg-duration">⏱ {pkg.duration}</span>
-                  <span className="agent-pkg-rating">⭐ {pkg.rating}</span>
+      {!loading && packages.length === 0 ? (
+        <div className="card text-center py-5 border-0 shadow-sm rounded-4">
+          <p className="text-muted fs-5 mb-3">No packages found for your search or filter criteria.</p>
+          <div>
+            <button
+              className="btn btn-danger rounded-pill px-4 btn-sm"
+              onClick={() => {
+                setSelectedTab("All");
+                setSearchQuery("");
+                setCurrentPage(1);
+              }}
+            >
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={`agent-packages-${view}`}>
+          {packages.map((pkg) => {
+            const cat = catColors[pkg.category] || { bg: "#f5f7fb", color: "#334155" };
+            return view === "grid" ? (
+              <div key={pkg.id} className="agent-pkg-card">
+                <div className="agent-pkg-img position-relative">
+                  <img src={pkg.img} alt={pkg.name} />
+                  <span className="agent-pkg-cat" style={{ background: cat.bg, color: cat.color }}>
+                    {pkg.category}
+                  </span>
+                  {pkg.isLastMinute && (
+                    <span className="badge bg-danger position-absolute top-0 end-0 m-2 rounded-pill shadow-sm">
+                      ⚡ Last Min
+                    </span>
+                  )}
+                  {!pkg.available && <span className="agent-pkg-soldout">Sold Out</span>}
                 </div>
-                <div className="agent-pkg-tags">
-                  {pkg.tags.map((t) => <span key={t} className="agent-pkg-tag">{t}</span>)}
-                </div>
-                <div className="agent-pkg-footer">
-                  <div>
+                <div className="agent-pkg-body">
+                  <h4 className="agent-pkg-name">{pkg.name}</h4>
+                  <p className="agent-pkg-dest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 4 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                    {pkg.destination}
+                  </p>
+                  <div className="agent-pkg-meta-row">
+                    <span className="agent-pkg-dur">{pkg.duration}</span>
                     <span className="agent-pkg-price">{pkg.price}</span>
-                    <span className="agent-pkg-sold"> · {pkg.sold} sold</span>
                   </div>
-                  <div className="agent-pkg-actions-row">
-                    <button className="agent-btn-sm" onClick={() => openEditModal(pkg)}>
-                      Edit
+                  <div className="agent-pkg-tags">
+                    {pkg.tags.map((t, idx) => (
+                      <span key={idx} className="agent-pkg-tag">{t}</span>
+                    ))}
+                  </div>
+
+                  <div className="d-flex align-items-center gap-1 mt-2 pt-2 border-top">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleLastMinute(pkg)}
+                      className={`btn btn-sm ${pkg.isLastMinute ? "btn-danger" : "btn-outline-secondary"} rounded-pill flex-grow-1 py-1`}
+                      style={{ fontSize: "11px" }}
+                      title="Toggle Last Minute Offer"
+                    >
+                      {pkg.isLastMinute ? "⚡ Last Minute" : "+ Last Minute"}
                     </button>
                     <button
-                      className="agent-btn-sm"
-                      style={{ color: "#dc2626", borderColor: "#fca5a5" }}
-                      onClick={() => handleDelete(pkg.id)}
+                      type="button"
+                      onClick={() => handleToggleLuxury(pkg)}
+                      className={`btn btn-sm ${pkg.isLuxury ? "btn-warning text-dark" : "btn-outline-secondary"} rounded-pill flex-grow-1 py-1`}
+                      style={{ fontSize: "11px" }}
+                      title="Toggle Luxury Status"
                     >
-                      Delete
+                      {pkg.isLuxury ? "★ Luxury" : "+ Luxury"}
                     </button>
+                  </div>
+
+                  <div className="agent-pkg-actions mt-2">
+                    <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
+                    <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
                   </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div key={pkg.id} className="agent-pkg-list-row">
-              <div className="agent-pkg-list-img"><img src={pkg.img} alt={pkg.name} /></div>
-              <div className="agent-pkg-list-info">
-                <h4 className="agent-pkg-name">{pkg.name}</h4>
-                <p className="agent-pkg-dest">{pkg.destination} · {pkg.duration}</p>
-                <div className="agent-pkg-tags" style={{ marginTop: 6 }}>
-                  {pkg.tags.map((t) => <span key={t} className="agent-pkg-tag">{t}</span>)}
+            ) : (
+              <div key={pkg.id} className="agent-pkg-list-row">
+                <div className="agent-pkg-list-img"><img src={pkg.img} alt={pkg.name} /></div>
+                <div className="agent-pkg-list-info">
+                  <div className="d-flex align-items-center gap-2">
+                    <h4 className="agent-pkg-name mb-0">{pkg.name}</h4>
+                    <span className="agent-pkg-cat" style={{ background: cat.bg, color: cat.color }}>{pkg.category}</span>
+                    {pkg.isLastMinute && <span className="badge bg-danger rounded-pill">Last Minute</span>}
+                  </div>
+                  <p className="agent-pkg-dest">{pkg.destination} • {pkg.duration}</p>
+                </div>
+                <div className="agent-pkg-list-price">
+                  <strong>{pkg.price}</strong>
+                  <span>{pkg.rating}★ rating</span>
+                </div>
+                <div className="agent-pkg-actions">
+                  <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
+                  <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
                 </div>
               </div>
-              <div className="agent-pkg-list-cat">
-                <span className="agent-pkg-cat" style={{ background: cat.bg, color: cat.color, position: "static" }}>{pkg.category}</span>
-              </div>
-              <div className="agent-pkg-list-stats">
-                <span className="agent-pkg-price">{pkg.price}</span>
-                <span className="agent-pkg-sold">{pkg.sold} sold · ⭐ {pkg.rating}</span>
-              </div>
-              <div className="agent-pkg-list-actions">
-                <button className="agent-btn-sm" onClick={() => openEditModal(pkg)}>
-                  Edit
-                </button>
-                <button
-                  className="agent-btn-sm"
-                  style={{ color: "#dc2626", borderColor: "#fca5a5" }}
-                  onClick={() => handleDelete(pkg.id)}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3 border-top bg-white p-3 rounded-4 shadow-sm">
+        <div className="small text-muted">
+          Showing <strong>{packages.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}</strong> to{" "}
+          <strong>{Math.min(currentPage * pageSize, totalCount)}</strong> of <strong>{totalCount}</strong> packages
+        </div>
+
+        <div className="d-flex align-items-center gap-2">
+          <button
+            className="btn btn-sm btn-outline-secondary rounded-pill px-3"
+            disabled={currentPage <= 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+          >
+            ← Previous
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+            <button
+              key={num}
+              onClick={() => setCurrentPage(num)}
+              className={`btn btn-sm rounded-circle ${currentPage === num ? "btn-danger fw-bold text-white" : "btn-light text-dark"}`}
+              style={{ width: 34, height: 34 }}
+            >
+              {num}
+            </button>
+          ))}
+
+          <button
+            className="btn btn-sm btn-outline-secondary rounded-pill px-3"
+            disabled={currentPage >= totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Next →
+          </button>
+        </div>
       </div>
 
-      {/* ADD / EDIT PACKAGE MODAL */}
+      {/* Modal for Add / Edit Package */}
       {isModalOpen && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50"
-          style={{ zIndex: 1050, backdropFilter: "blur(4px)" }}
+          className="modal fade show d-block"
+          style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)", zIndex: 10500 }}
+          tabIndex={-1}
         >
-          <div
-            className="bg-white rounded-4 shadow-lg p-4 w-100 mx-3"
-            style={{ maxWidth: "680px", maxHeight: "90vh", overflowY: "auto" }}
-          >
-            <div className="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
-              <h3 className="fw-bold mb-0 text-dark">
-                {editingPackageId ? "Edit Tour Package" : "Create New Tour Package"}
-              </h3>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={() => setIsModalOpen(false)}
-              ></button>
-            </div>
-
-            {formError && (
-              <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleFormSubmit}>
-              <div className="row g-3">
-                <div className="col-12">
-                  <label className="form-label small fw-bold text-dark mb-1">Package Name *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={formName}
-                    onChange={(e) => setFormName(e.target.value)}
-                    placeholder="e.g. Manali & Solang Valley Getaway"
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">From Location *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={formFrom}
-                    onChange={(e) => setFormFrom(e.target.value)}
-                    placeholder="e.g. Delhi"
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">To Destination *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={formTo}
-                    onChange={(e) => setFormTo(e.target.value)}
-                    placeholder="e.g. Manali, Himachal Pradesh"
-                  />
-                </div>
-
-                <div className="col-4">
-                  <label className="form-label small fw-bold text-dark mb-1">Total Days *</label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    className="form-control"
-                    value={formDays}
-                    onChange={(e) => setFormDays(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="col-4">
-                  <label className="form-label small fw-bold text-dark mb-1">Total Nights *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    className="form-control"
-                    value={formNights}
-                    onChange={(e) => setFormNights(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="col-4">
-                  <label className="form-label small fw-bold text-dark mb-1">Price (INR) *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    className="form-control"
-                    value={formPrice}
-                    onChange={(e) => setFormPrice(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">Total Seats *</label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    className="form-control"
-                    value={formTotalSeats}
-                    onChange={(e) => setFormTotalSeats(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">Duration Label</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={formDuration}
-                    onChange={(e) => setFormDuration(e.target.value)}
-                    placeholder="5 Days / 4 Nights"
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label small fw-bold text-dark mb-1">Package Description *</label>
-                  <textarea
-                    rows={2}
-                    required
-                    className="form-control"
-                    value={formDesc}
-                    onChange={(e) => setFormDesc(e.target.value)}
-                    placeholder="Brief description of this holiday package..."
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label small fw-bold text-dark mb-1">Package Highlights *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={formHighlights}
-                    onChange={(e) => setFormHighlights(e.target.value)}
-                    placeholder="Highlights separated by commas"
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label small fw-bold text-dark mb-1">Itinerary Details *</label>
-                  <textarea
-                    rows={2}
-                    required
-                    className="form-control"
-                    value={formItinerary}
-                    onChange={(e) => setFormItinerary(e.target.value)}
-                    placeholder="Day 1: Arrival... Day 2: Trek..."
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">Inclusions *</label>
-                  <textarea
-                    rows={2}
-                    required
-                    className="form-control"
-                    value={formInclusions}
-                    onChange={(e) => setFormInclusions(e.target.value)}
-                    placeholder="Hotels, Breakfast, Transport"
-                  />
-                </div>
-
-                <div className="col-6">
-                  <label className="form-label small fw-bold text-dark mb-1">Exclusions *</label>
-                  <textarea
-                    rows={2}
-                    required
-                    className="form-control"
-                    value={formExclusions}
-                    onChange={(e) => setFormExclusions(e.target.value)}
-                    placeholder="Flights, Personal expenses"
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label small fw-bold text-dark mb-1">Important Details *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={formImportant}
-                    onChange={(e) => setFormImportant(e.target.value)}
-                    placeholder="Important travel instructions..."
-                  />
-                </div>
+          <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div className="modal-content rounded-4 border-0 shadow-lg">
+              <div className="modal-header border-bottom py-3 px-4">
+                <h5 className="modal-title fw-bold text-dark">
+                  {editingPackageId ? "Edit Tour Package" : "Add New Tour Package"}
+                </h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setIsModalOpen(false)}
+                />
               </div>
 
-              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+              <div className="modal-body p-4">
+                {formError && (
+                  <div className="alert alert-danger py-2 px-3 mb-3 rounded-3 small">
+                    {formError}
+                  </div>
+                )}
+
+                <form id="pkgForm" onSubmit={handleFormSubmit}>
+                  <div className="row g-3">
+                    <div className="col-12 col-md-8">
+                      <label className="form-label small fw-semibold">Package Name *</label>
+                      <input
+                        type="text"
+                        required
+                        className="form-control"
+                        placeholder="e.g. Kashmir Paradise Luxury Getaway"
+                        value={formName}
+                        onChange={(e) => setFormName(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-4">
+                      <label className="form-label small fw-semibold">Package Price (₹) *</label>
+                      <input
+                        type="number"
+                        required
+                        min="0"
+                        className="form-control"
+                        value={formPrice}
+                        onChange={(e) => setFormPrice(Number(e.target.value))}
+                      />
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Departure City (From Place) *</label>
+                      <input
+                        type="text"
+                        required
+                        className="form-control"
+                        placeholder="e.g. Delhi, Mumbai"
+                        value={formFrom}
+                        onChange={(e) => setFormFrom(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Destination City (To Place) *</label>
+                      <input
+                        type="text"
+                        required
+                        className="form-control"
+                        placeholder="e.g. Srinagar, Manali, Bali"
+                        value={formTo}
+                        onChange={(e) => setFormTo(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">State / Region</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="e.g. Jammu & Kashmir"
+                        value={formState}
+                        onChange={(e) => setFormState(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Country</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="e.g. India"
+                        value={formCountry}
+                        onChange={(e) => setFormCountry(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-6 col-md-3">
+                      <label className="form-label small fw-semibold">Total Days</label>
+                      <input
+                        type="number"
+                        min="1"
+                        className="form-control"
+                        value={formDays}
+                        onChange={(e) => {
+                          const d = Number(e.target.value);
+                          setFormDays(d);
+                          setFormDuration(`${d} Days / ${formNights} Nights`);
+                        }}
+                      />
+                    </div>
+                    <div className="col-6 col-md-3">
+                      <label className="form-label small fw-semibold">Total Nights</label>
+                      <input
+                        type="number"
+                        min="0"
+                        className="form-control"
+                        value={formNights}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          setFormNights(n);
+                          setFormDuration(`${formDays} Days / ${n} Nights`);
+                        }}
+                      />
+                    </div>
+                    <div className="col-6 col-md-3">
+                      <label className="form-label small fw-semibold">Duration Text</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={formDuration}
+                        onChange={(e) => setFormDuration(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-6 col-md-3">
+                      <label className="form-label small fw-semibold">Total Seats</label>
+                      <input
+                        type="number"
+                        min="1"
+                        className="form-control"
+                        value={formTotalSeats}
+                        onChange={(e) => setFormTotalSeats(Number(e.target.value))}
+                      />
+                    </div>
+
+                    {/* Category Flags */}
+                    <div className="col-12">
+                      <label className="form-label small fw-semibold d-block">Special Category Badges</label>
+                      <div className="d-flex flex-wrap gap-3 p-3 bg-light rounded-3">
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkLuxury"
+                            className="form-check-input"
+                            checked={formIsLuxury}
+                            onChange={(e) => setFormIsLuxury(e.target.checked)}
+                          />
+                          <label htmlFor="checkLuxury" className="form-check-label small fw-semibold">
+                            ✨ Luxury Package
+                          </label>
+                        </div>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkDomestic"
+                            className="form-check-input"
+                            checked={formIsDomestic}
+                            onChange={(e) => setFormIsDomestic(e.target.checked)}
+                          />
+                          <label htmlFor="checkDomestic" className="form-check-label small fw-semibold">
+                            🇮🇳 Domestic Escape
+                          </label>
+                        </div>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkDivine"
+                            className="form-check-input"
+                            checked={formIsDevine}
+                            onChange={(e) => setFormIsDevine(e.target.checked)}
+                          />
+                          <label htmlFor="checkDivine" className="form-check-label small fw-semibold">
+                            🙏 Divine Pathway
+                          </label>
+                        </div>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkRomantic"
+                            className="form-check-input"
+                            checked={formIsRomantic}
+                            onChange={(e) => setFormIsRomantic(e.target.checked)}
+                          />
+                          <label htmlFor="checkRomantic" className="form-check-label small fw-semibold">
+                            💖 Romantic Escape
+                          </label>
+                        </div>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkHeritage"
+                            className="form-check-input"
+                            checked={formIsHeritage}
+                            onChange={(e) => setFormIsHeritage(e.target.checked)}
+                          />
+                          <label htmlFor="checkHeritage" className="form-check-label small fw-semibold">
+                            🏰 India Heritage
+                          </label>
+                        </div>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            id="checkLastMinute"
+                            className="form-check-input"
+                            checked={formIsLastMinute}
+                            onChange={(e) => setFormIsLastMinute(e.target.checked)}
+                          />
+                          <label htmlFor="checkLastMinute" className="form-check-label small fw-semibold text-danger">
+                            ⚡ Last Minute Offer
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="col-12">
+                      <label className="form-label small fw-semibold">Overview / Description</label>
+                      <textarea
+                        rows={2}
+                        className="form-control"
+                        value={formDesc}
+                        onChange={(e) => setFormDesc(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Activities (comma-separated)</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Sightseeing, Trekking, Photography"
+                        value={formActivities}
+                        onChange={(e) => setFormActivities(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Package Highlights</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Key landmarks and attractions"
+                        value={formHighlights}
+                        onChange={(e) => setFormHighlights(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-12">
+                      <label className="form-label small fw-semibold">Day-wise Itinerary</label>
+                      <textarea
+                        rows={3}
+                        className="form-control"
+                        placeholder="Day 1: Arrival. Day 2: Guided tour..."
+                        value={formItinerary}
+                        onChange={(e) => setFormItinerary(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Inclusions</label>
+                      <textarea
+                        rows={2}
+                        className="form-control"
+                        value={formInclusions}
+                        onChange={(e) => setFormInclusions(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <label className="form-label small fw-semibold">Exclusions</label>
+                      <textarea
+                        rows={2}
+                        className="form-control"
+                        value={formExclusions}
+                        onChange={(e) => setFormExclusions(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div className="modal-footer border-top py-3 px-4">
                 <button
                   type="button"
                   className="btn btn-outline-secondary rounded-pill px-4"
@@ -583,13 +918,14 @@ export default function AgentPackagesPage() {
                 </button>
                 <button
                   type="submit"
+                  form="pkgForm"
                   disabled={submitting}
-                  className="btn btn-danger rounded-pill px-4 fw-bold shadow-sm"
+                  className="btn btn-danger rounded-pill px-4 fw-semibold text-white"
                 >
-                  {submitting ? "Saving to Backend..." : editingPackageId ? "Save Changes" : "Create Package"}
+                  {submitting ? "Saving..." : editingPackageId ? "Update Package" : "Create Package"}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}

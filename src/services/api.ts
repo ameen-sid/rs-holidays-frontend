@@ -31,40 +31,96 @@ export interface LoginPayload {
 export interface BackendPackage {
   id: number;
   packageName: string;
-  totalDays: number;
-  totalNights: number;
+  state?: string;
+  country?: string;
   fromPlace: string;
   toPlace: string;
-  departureTime: string;
-  arrivalTime: string;
-  totalDuration: string;
-  includedInPackage: string;
-  packageDescription: string;
+  totalDays: number;
+  totalNights: number;
   activities: string;
-  packageHighlights: string;
+  ratings: number;
+  prices: number;
+  price: number;
+  overview?: string;
+  itenaries?: string;
   itenary: string;
   inclusions: string;
   exclusions: string;
-  price: number;
-  ratings: number;
+  otherInfo?: string | null;
   importantDetails: string;
+  ImportantDetails?: string;
+  isLuxury: boolean;
+  isluxury?: boolean;
+  isDomestic?: boolean;
+  isDevine?: boolean;
+  isRomantic?: boolean;
+  isHeritage?: boolean;
+  video?: string | null;
+  packageVideo: string;
+  departureTime?: string;
+  arrivalTime?: string;
+  totalDuration?: string;
+  includedInPackage?: string;
+  packageDescription: string;
+  packageHighlights: string;
   totalSeats: number;
   availableSeats: number;
   occupiedSeats: number;
-  packageVideo: string;
   category?: string;
   isLastMinute?: boolean;
-  isLuxury?: boolean;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  bookings?: BackendBooking[];
+}
+
+export interface BackendBooking {
+  id: number;
+  packageId: number;
+  package?: BackendPackage;
+  departureTime: string;
+  departurePlace: string;
+  arrivalTime: string;
+  arrivalPlace: string;
+  captianName: string;
+  vehicleNumber: string;
+  vehicleName: string;
+  totalSeats: number;
+  bookedSeats: number;
+  availableSeats?: number;
+  isWeekendTrip: boolean;
+  isLastMinute: boolean;
+  status: "OPEN" | "FAST_FILLING" | "FULL" | "COMPLETED" | "CANCELLED" | string;
+  tripPrice?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
+export interface BookingQueryParams {
+  packageId?: number;
+  isWeekendTrip?: boolean;
+  isLastMinute?: boolean;
+  status?: string;
+  search?: string;
+  fromDate?: string;
+  toDate?: string;
+  page?: number;
+  limit?: number;
+}
+
 export interface PackageQueryParams {
   search?: string;
+  state?: string;
+  country?: string;
+  fromPlace?: string;
+  toPlace?: string;
   category?: string;
   isLastMinute?: boolean;
   isLuxury?: boolean;
+  isDomestic?: boolean;
+  isDevine?: boolean;
+  isRomantic?: boolean;
+  isHeritage?: boolean;
   isActive?: boolean;
   page?: number;
   limit?: number;
@@ -326,8 +382,16 @@ export const packagesApi = {
 
     if (params?.search) searchParams.append("search", params.search);
     if (params?.category) searchParams.append("category", params.category);
+    if (params?.state) searchParams.append("state", params.state);
+    if (params?.country) searchParams.append("country", params.country);
+    if (params?.fromPlace) searchParams.append("fromPlace", params.fromPlace);
+    if (params?.toPlace) searchParams.append("toPlace", params.toPlace);
     if (params?.isLuxury !== undefined) searchParams.append("isLuxury", String(params.isLuxury));
     if (params?.isLastMinute !== undefined) searchParams.append("isLastMinute", String(params.isLastMinute));
+    if (params?.isDomestic !== undefined) searchParams.append("isDomestic", String(params.isDomestic));
+    if (params?.isDevine !== undefined) searchParams.append("isDevine", String(params.isDevine));
+    if (params?.isRomantic !== undefined) searchParams.append("isRomantic", String(params.isRomantic));
+    if (params?.isHeritage !== undefined) searchParams.append("isHeritage", String(params.isHeritage));
     if (params?.isActive !== undefined) searchParams.append("isActive", String(params.isActive));
     if (params?.page) searchParams.append("page", String(params.page));
     if (params?.limit) searchParams.append("limit", String(params.limit));
@@ -480,9 +544,117 @@ export const blogsApi = {
   },
 };
 
+/**
+ * Bookings API Service
+ * Handles scheduled trips / package departures
+ */
+export const bookingsApi = {
+  /**
+   * Get all bookings with optional filtering
+   */
+  async getAll(params?: BookingQueryParams): Promise<ApiResponse<BackendBooking[]>> {
+    const searchParams = new URLSearchParams();
+
+    if (params?.packageId) searchParams.append("packageId", String(params.packageId));
+    if (params?.isWeekendTrip !== undefined) searchParams.append("isWeekendTrip", String(params.isWeekendTrip));
+    if (params?.isLastMinute !== undefined) searchParams.append("isLastMinute", String(params.isLastMinute));
+    if (params?.status) searchParams.append("status", params.status);
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.fromDate) searchParams.append("fromDate", params.fromDate);
+    if (params?.toDate) searchParams.append("toDate", params.toDate);
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/bookings?${queryString}` : "/bookings";
+
+    return request<BackendBooking[]>(endpoint, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get a single booking by ID
+   */
+  async getById(id: number | string): Promise<ApiResponse<BackendBooking>> {
+    return request<BackendBooking>(`/bookings/${id}`, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Create a new booking / scheduled trip for a package
+   */
+  async create(data: Partial<BackendBooking>): Promise<ApiResponse<BackendBooking>> {
+    return request<BackendBooking>("/bookings", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update an existing booking by ID
+   */
+  async update(id: number | string, data: Partial<BackendBooking>): Promise<ApiResponse<BackendBooking>> {
+    return request<BackendBooking>(`/bookings/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Delete a booking by ID
+   */
+  async delete(id: number | string): Promise<ApiResponse<null>> {
+    return request<null>(`/bookings/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  /**
+   * Get weekend trips
+   */
+  async getWeekend(params?: BookingQueryParams): Promise<ApiResponse<BackendBooking[]>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+    const qs = searchParams.toString();
+    return request<BackendBooking[]>(qs ? `/bookings/weekend?${qs}` : "/bookings/weekend", {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get last-minute bookings
+   */
+  async getLastMinute(params?: BookingQueryParams): Promise<ApiResponse<BackendBooking[]>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+    const qs = searchParams.toString();
+    return request<BackendBooking[]>(qs ? `/bookings/last-minute?${qs}` : "/bookings/last-minute", {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Get bookings for a specific package ID
+   */
+  async getByPackage(packageId: number | string, params?: BookingQueryParams): Promise<ApiResponse<BackendBooking[]>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+    const qs = searchParams.toString();
+    return request<BackendBooking[]>(qs ? `/bookings/package/${packageId}?${qs}` : `/bookings/package/${packageId}`, {
+      method: "GET",
+    });
+  },
+};
+
 export default {
   auth: authApi,
   packages: packagesApi,
+  bookings: bookingsApi,
   blogs: blogsApi,
 };
 

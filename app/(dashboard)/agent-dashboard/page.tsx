@@ -1,27 +1,11 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import AgentDashboardShell from "@/src/components/AgentDashboardShell";
+import { packagesApi, bookingsApi, BackendBooking } from "@/src/services/api";
 
-const stats = [
-  {
-    title: "Total Bookings", value: "48", change: "+12%", note: "vs last month", cardClass: "stat-pink", iconClass: "icon-pink",
-    icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
-  },
-  {
-    title: "Pending Enquiries", value: "12", change: "+4%", note: "vs last month", cardClass: "stat-cream", iconClass: "icon-orange",
-    icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>),
-  },
-  {
-    title: "Active Packages", value: "28", change: "+7%", note: "vs last month", cardClass: "stat-purple", iconClass: "icon-purple",
-    icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
-  },
-  {
-    title: "Revenue", value: "₹ 8,42,000", change: "+18%", note: "vs last month", cardClass: "stat-green", iconClass: "icon-green",
-    icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>),
-  },
-];
-
-const bookings = [
+const defaultBookings = [
   { id: 1, client: "Rahul Sharma", packageName: "Kashmir Paradise", date: "12 May 2026", status: "Confirmed", amount: "₹ 62,000" },
   { id: 2, client: "Priya Mehta", packageName: "Bali Escape", date: "20 May 2026", status: "Pending", amount: "₹ 78,000" },
   { id: 3, client: "Amit Verma", packageName: "Manali-Leh-Srinagar", date: "05 Jun 2026", status: "Confirmed", amount: "₹ 49,500" },
@@ -34,30 +18,102 @@ const enquiries = [
   { initials: "V", initialsClass: "avatar-purple", name: "Vikram Malhotra", trip: "Kerala Backwaters", time: "1 day ago" },
 ];
 
-const quickActions = [
-  {
-    title: "New Booking", className: "action-red",
-    icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="12" y1="14" x2="12" y2="18" /><line x1="10" y1="16" x2="14" y2="16" /></svg>),
-  },
-  {
-    title: "Add Client", className: "action-blue",
-    icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><line x1="20" y1="8" x2="20" y2="14" /><line x1="17" y1="11" x2="23" y2="11" /></svg>),
-  },
-  {
-    title: "Generate Quote", className: "action-purple",
-    icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>),
-  },
-];
-
 export default function AgentDashboardClient() {
+  const [totalPackagesCount, setTotalPackagesCount] = useState<number>(28);
+  const [totalBookingsCount, setTotalBookingsCount] = useState<number>(48);
+  const [recentBookings, setRecentBookings] = useState<any[]>(defaultBookings);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const [pkgRes, bookRes] = await Promise.allSettled([
+          packagesApi.getAll({ limit: 1 }),
+          bookingsApi.getAll({ limit: 5 }),
+        ]);
+
+        if (pkgRes.status === "fulfilled" && pkgRes.value?.success) {
+          if (pkgRes.value.pagination?.total !== undefined) {
+            setTotalPackagesCount(pkgRes.value.pagination.total);
+          } else if (Array.isArray(pkgRes.value.data)) {
+            setTotalPackagesCount(pkgRes.value.data.length);
+          }
+        }
+
+        if (bookRes.status === "fulfilled" && bookRes.value?.success) {
+          if (bookRes.value.pagination?.total !== undefined) {
+            setTotalBookingsCount(bookRes.value.pagination.total);
+          }
+          if (Array.isArray(bookRes.value.data) && bookRes.value.data.length > 0) {
+            const mapped = bookRes.value.data.map((b: BackendBooking) => ({
+              id: b.id,
+              client: b.captianName ? `Trip Capt. ${b.captianName}` : "Traveler Group",
+              packageName: b.package?.packageName || `Package #${b.packageId}`,
+              date: b.departureTime ? new Date(b.departureTime).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Upcoming",
+              status: b.status === "OPEN" ? "Confirmed" : b.status === "FULL" ? "Confirmed" : "Pending",
+              amount: b.package?.price ? `₹ ${b.package.price.toLocaleString("en-IN")}` : "₹ 15,000",
+            }));
+            setRecentBookings(mapped);
+          }
+        }
+      } catch {
+        // Fallback gracefully
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchStats();
+  }, []);
+
+  const stats = [
+    {
+      title: "Total Bookings",
+      value: String(totalBookingsCount),
+      change: "+12%",
+      note: "vs last month",
+      cardClass: "stat-pink",
+      iconClass: "icon-pink",
+      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
+    },
+    {
+      title: "Pending Enquiries",
+      value: "12",
+      change: "+4%",
+      note: "vs last month",
+      cardClass: "stat-cream",
+      iconClass: "icon-orange",
+      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>),
+    },
+    {
+      title: "Active Packages",
+      value: String(totalPackagesCount),
+      change: "+7%",
+      note: "in live database",
+      cardClass: "stat-purple",
+      iconClass: "icon-purple",
+      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
+    },
+    {
+      title: "Revenue",
+      value: "₹ 8,42,000",
+      change: "+18%",
+      note: "vs last month",
+      cardClass: "stat-green",
+      iconClass: "icon-green",
+      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>),
+    },
+  ];
+
   return (
     <AgentDashboardShell>
       <div className="dashboard-header">
         <div>
-          <h1 className="page-title">Welcome Back, RS Holidays!</h1>
-          <p className="page-subtitle">Here&apos;s a quick look at your travel business today.</p>
+          <h1 className="page-title">Welcome to Admin & Agent Portal</h1>
+          <p className="page-subtitle">Manage holiday packages, scheduled departures, bookings, and traveler enquiries.</p>
         </div>
-        <div className="header-date">Thu, 8 Oct 2026</div>
+        <div className="header-date">
+          {new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+        </div>
       </div>
 
       {/* Stats */}
@@ -67,7 +123,7 @@ export default function AgentDashboardClient() {
             <div className={`stat-icon ${stat.iconClass}`}>{stat.icon}</div>
             <div className="stat-content">
               <p className="stat-title">{stat.title}</p>
-              <h3 className="stat-value">{stat.value}</h3>
+              <h3 className="stat-value">{isLoading ? "..." : stat.value}</h3>
               <p className="stat-change">
                 <span className="change-up">↑ {stat.change}</span>{" "}
                 <span className="change-note">{stat.note}</span>
@@ -81,15 +137,17 @@ export default function AgentDashboardClient() {
         {/* Left: Bookings Table */}
         <div className="panel">
           <div className="panel-header">
-            <h3>Recent Bookings</h3>
-            <button className="link-btn">View All →</button>
+            <h3>Recent Bookings & Departures</h3>
+            <Link href="/agent-dashboard/bookings" className="link-btn text-decoration-none">
+              View All →
+            </Link>
           </div>
           <div className="table-wrap">
             <table className="booking-table">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Client Name</th>
+                  <th>Client / Captain</th>
                   <th>Package</th>
                   <th>Travel Date</th>
                   <th>Status</th>
@@ -97,7 +155,7 @@ export default function AgentDashboardClient() {
                 </tr>
               </thead>
               <tbody>
-                {bookings.map((booking) => (
+                {recentBookings.map((booking) => (
                   <tr key={booking.id}>
                     <td>{booking.id}</td>
                     <td>{booking.client}</td>
@@ -142,12 +200,24 @@ export default function AgentDashboardClient() {
               <h3>Quick Actions</h3>
             </div>
             <div className="actions-grid">
-              {quickActions.map((action) => (
-                <button key={action.title} className={`action-btn ${action.className}`}>
-                  <span className="action-icon">{action.icon}</span>
-                  <span>{action.title}</span>
-                </button>
-              ))}
+              <Link
+                href="/agent-dashboard/packages"
+                className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+              >
+                <span>➕ Add Package</span>
+              </Link>
+              <Link
+                href="/agent-dashboard/bookings"
+                className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+              >
+                <span>🚌 Schedule Trip</span>
+              </Link>
+              <Link
+                href="/packages"
+                className="action-btn action-purple text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+              >
+                <span>🌍 View Public Site</span>
+              </Link>
             </div>
           </div>
         </div>

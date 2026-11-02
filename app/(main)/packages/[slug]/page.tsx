@@ -24,14 +24,15 @@ import { useCurrency } from "@/src/context/CurrencyContext";
 function mapBackendToPackageData(b: BackendPackage, originalSlug: string): PackageData {
   let itineraryList: any[] = [];
   try {
-    const parsed = JSON.parse(b.itenary);
+    const rawItenary = b.itenary || b.itenaries || "[]";
+    const parsed = JSON.parse(rawItenary);
     if (Array.isArray(parsed)) itineraryList = parsed;
   } catch {
     itineraryList = [
       {
         day: "Day 1",
         title: `${b.fromPlace} to ${b.toPlace}`,
-        description: b.itenary || b.packageDescription,
+        description: b.itenary || b.itenaries || b.packageDescription || b.overview || "",
       },
     ];
   }
