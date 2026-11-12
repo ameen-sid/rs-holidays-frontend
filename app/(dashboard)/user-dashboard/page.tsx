@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Plane, Zap } from "lucide-react";
 import UserDashboardShell from "@/src/components/UserDashboardSidebar";
 import { useAuth } from "@/src/context/AuthContext";
 
@@ -211,7 +212,7 @@ export default function UserDashboardClient() {
             <section className="pro-panel pro-upcoming-panel">
               <div className="pro-panel-header">
                 <div className="pro-panel-title-group">
-                  <span className="pro-panel-icon-symbol text-purple">✈</span>
+                  <span className="pro-panel-icon-symbol text-purple"><Plane size={20} /></span>
                   <h3 className="pro-panel-title">Upcoming Trip</h3>
                 </div>
               </div>
@@ -258,7 +259,7 @@ export default function UserDashboardClient() {
             <section className="pro-panel pro-quick-actions-panel">
               <div className="pro-panel-header">
                 <div className="pro-panel-title-group">
-                  <span className="pro-panel-icon-symbol text-red">⚡</span>
+                  <span className="pro-panel-icon-symbol text-red"><Zap size={20} /></span>
                   <h3 className="pro-panel-title">Quick Actions</h3>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { Check, Star } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { packagesApi, BackendPackage } from "@/src/services/api";
@@ -426,7 +427,7 @@ export default function AgentPackagesPage() {
 
       {actionMessage && (
         <div className="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-4 rounded-3 small">
-          <span>✓ {actionMessage}</span>
+          <span className="d-inline-flex align-items-center gap-1"><Check size={16} /> {actionMessage}</span>
           <button type="button" className="btn-close btn-sm" onClick={() => setActionMessage("")} />
         </div>
       )}
@@ -451,7 +452,7 @@ export default function AgentPackagesPage() {
           <input
             className="agent-search"
             type="text"
-            placeholder="🔍 Search packages..."
+            placeholder="Search packages..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -511,7 +512,7 @@ export default function AgentPackagesPage() {
                   </span>
                   {pkg.isLastMinute && (
                     <span className="badge bg-danger position-absolute top-0 end-0 m-2 rounded-pill shadow-sm">
-                      ⚡ Last Min
+                      Last Min
                     </span>
                   )}
                   {!pkg.available && <span className="agent-pkg-soldout">Sold Out</span>}
@@ -540,7 +541,7 @@ export default function AgentPackagesPage() {
                       style={{ fontSize: "11px" }}
                       title="Toggle Last Minute Offer"
                     >
-                      {pkg.isLastMinute ? "⚡ Last Minute" : "+ Last Minute"}
+                      {pkg.isLastMinute ? "Last Minute" : "+ Last Minute"}
                     </button>
                     <button
                       type="button"
@@ -549,7 +550,7 @@ export default function AgentPackagesPage() {
                       style={{ fontSize: "11px" }}
                       title="Toggle Luxury Status"
                     >
-                      {pkg.isLuxury ? "★ Luxury" : "+ Luxury"}
+                      {pkg.isLuxury ? "Luxury" : "+ Luxury"}
                     </button>
                   </div>
 
@@ -572,7 +573,7 @@ export default function AgentPackagesPage() {
                 </div>
                 <div className="agent-pkg-list-price">
                   <strong>{pkg.price}</strong>
-                  <span>{pkg.rating}★ rating</span>
+                  <span className="d-inline-flex align-items-center gap-1">{pkg.rating} <Star size={12} fill="currentColor" className="text-warning" /> rating</span>
                 </div>
                 <div className="agent-pkg-actions">
                   <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
@@ -778,7 +779,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsLuxury(e.target.checked)}
                           />
                           <label htmlFor="checkLuxury" className="form-check-label small fw-semibold">
-                            ✨ Luxury Package
+                            Luxury Package
                           </label>
                         </div>
                         <div className="form-check">
@@ -790,7 +791,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsDomestic(e.target.checked)}
                           />
                           <label htmlFor="checkDomestic" className="form-check-label small fw-semibold">
-                            🇮🇳 Domestic Escape
+                            Domestic Escape
                           </label>
                         </div>
                         <div className="form-check">
@@ -802,7 +803,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsDevine(e.target.checked)}
                           />
                           <label htmlFor="checkDivine" className="form-check-label small fw-semibold">
-                            🙏 Divine Pathway
+                            Divine Pathway
                           </label>
                         </div>
                         <div className="form-check">
@@ -814,7 +815,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsRomantic(e.target.checked)}
                           />
                           <label htmlFor="checkRomantic" className="form-check-label small fw-semibold">
-                            💖 Romantic Escape
+                            Romantic Escape
                           </label>
                         </div>
                         <div className="form-check">
@@ -826,7 +827,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsHeritage(e.target.checked)}
                           />
                           <label htmlFor="checkHeritage" className="form-check-label small fw-semibold">
-                            🏰 India Heritage
+                            India Heritage
                           </label>
                         </div>
                         <div className="form-check">
@@ -838,7 +839,7 @@ export default function AgentPackagesPage() {
                             onChange={(e) => setFormIsLastMinute(e.target.checked)}
                           />
                           <label htmlFor="checkLastMinute" className="form-check-label small fw-semibold text-danger">
-                            ⚡ Last Minute Offer
+                            Last Minute Offer
                           </label>
                         </div>
                       </div>

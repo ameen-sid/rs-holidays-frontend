@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
 import "@/src/styles/agent-dashboard.css";
 
@@ -227,8 +228,8 @@ export default function AgentDashboardShell({ children }: { children: React.Reac
         {/* Sidebar */}
         <aside className="sidebar">
           <div className="sidebar-top" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, padding: "18px 12px 0", flexShrink: 0 }}>
-            <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
-              {collapsed ? "☰" : "✕"}
+            <button className="collapse-btn d-flex align-items-center justify-content-center" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
+              {collapsed ? <Menu size={18} /> : <X size={18} />}
             </button>
             <div className="brand-wrap">
               <div className="brand-avatar">RS</div>

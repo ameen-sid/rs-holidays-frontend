@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import "@/src/styles/upcoming-trips.css";
 import "@/src/styles/last-minute-trips.css";
+import { packagesApi } from "@/src/services/api";
 
 interface LastMinuteTrip {
   id: number;
@@ -364,6 +365,33 @@ const LastMinuteTrips = () => {
   const [selectedType, setSelectedType] = useState("Trip Type");
   const [selectedDuration, setSelectedDuration] = useState("Duration");
   const [wishlist, setWishlist] = useState<Record<number, boolean>>({});
+  const [packagesList, setPackagesList] = useState<LastMinuteTrip[]>(tripPackages);
+
+  useEffect(() => {
+    packagesApi
+      .getAll({ isLastMinute: true })
+      .then((res) => {
+        if (res.data && res.data.length > 0) {
+          const mapped: LastMinuteTrip[] = res.data.map((b) => ({
+            id: b.id,
+            title: b.packageName,
+            location: `${b.toPlace || b.state || "India"}, ${b.country || "India"}`,
+            category: (b.country && b.country.toLowerCase() !== "india") ? "INTERNATIONAL" : "INDIA",
+            categoryType: (b.country && b.country.toLowerCase() !== "india") ? "international" : "india",
+            duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+            originalPrice: String(Math.round(Number(b.price || b.prices || 15000) * 1.3).toLocaleString("en-IN")),
+            price: String(Number(b.price || b.prices || 15000).toLocaleString("en-IN")),
+            departureWindow: "24-48h",
+            departureText: "Ready for Departure",
+            urgencyBadge: "⚡ Fast Filling",
+            urgencyColor: "orange",
+            image: "/images/bali.png",
+          }));
+          setPackagesList(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -420,7 +448,7 @@ const LastMinuteTrips = () => {
   };
 
   // Filter packages based on selections
-  const filteredPackages = tripPackages.filter((trip) => {
+  const filteredPackages = packagesList.filter((trip) => {
     if (selectedDestination !== "All Destinations") {
       if (
         !trip.location

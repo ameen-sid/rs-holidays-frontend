@@ -521,3 +521,20 @@
     font-size: 1.75rem;
   }
 }
+
+@media (min-width: 1400px) {
+  .trip-container {
+    max-width: 1360px;
+  }
+}
+@media (min-width: 1600px) {
+  .trip-container {
+    max-width: 1540px;
+  }
+}
+@media (min-width: 1800px) {
+  .trip-container {
+    max-width: 1720px;
+    padding: 0 2rem;
+  }
+}

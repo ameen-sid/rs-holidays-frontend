@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Plus, Calendar, Globe } from "lucide-react";
 import AgentDashboardShell from "@/src/components/AgentDashboardShell";
 import { packagesApi, bookingsApi, BackendBooking } from "@/src/services/api";
 
@@ -204,19 +205,19 @@ export default function AgentDashboardClient() {
                 href="/agent-dashboard/packages"
                 className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
               >
-                <span>➕ Add Package</span>
+                <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Add Package</span>
               </Link>
               <Link
                 href="/agent-dashboard/bookings"
                 className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
               >
-                <span>🚌 Schedule Trip</span>
+                <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Schedule Trip</span>
               </Link>
               <Link
                 href="/packages"
                 className="action-btn action-purple text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
               >
-                <span>🌍 View Public Site</span>
+                <span className="d-inline-flex align-items-center gap-1"><Globe size={16} /> View Public Site</span>
               </Link>
             </div>
           </div>

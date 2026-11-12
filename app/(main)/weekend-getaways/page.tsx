@@ -19,6 +19,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import "@/src/styles/weekend-getaways.css";
+import { packagesApi } from "@/src/services/api";
 
 export function WeekendGetaways() {
   const whyChooseItems = [
@@ -86,6 +87,31 @@ export function WeekendGetaways() {
       image: "/images/waterfall.png",
     },
   ];
+
+  const [escapesList, setEscapesList] = React.useState(popularEscapes);
+
+  React.useEffect(() => {
+    packagesApi
+      .getAll({ limit: 12 })
+      .then((res) => {
+        if (res.data && res.data.length > 0) {
+          const mapped = res.data.map((b) => ({
+            id: b.id,
+            title: `${b.packageName} (${b.toPlace || b.state})`,
+            rating: String(b.ratings || "4.8"),
+            reviews: "250+",
+            desc: b.activities || b.packageDescription || "Curated weekend getaway package.",
+            duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+            price: Number(b.price || b.prices || 7999).toLocaleString("en-IN"),
+            badge: b.isLuxury ? "Luxury Getaway" : "Weekend Escape",
+            badgeColor: b.isLuxury ? "indigo" : "pink",
+            image: "/images/himachal.png",
+          }));
+          setEscapesList(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   React.useEffect(() => {
     document.title = "Weekend Getaways from Delhi & Beyond | RS Holidays";
@@ -298,7 +324,7 @@ export function WeekendGetaways() {
 
         {/* 3 Destination Cards */}
         <div className="weekend-escapes-grid">
-          {popularEscapes.map((card) => (
+          {escapesList.map((card) => (
             <div key={card.id} className="weekend-escape-card">
               <div className="weekend-escape-img-box">
                 <img

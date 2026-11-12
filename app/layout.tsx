@@ -23,6 +23,9 @@ export const metadata: Metadata = {
     default: "RS Holidays",
     template: "%s | RS Holidays",
   },
+  icons: {
+    icon: '/images/RS-logo.png',
+  },
   description:
     "Plan your perfect vacation with RS Holidays. Explore curated holiday packages, trekking adventures, weekend getaways, and international trips across India and beyond.",
   keywords: [

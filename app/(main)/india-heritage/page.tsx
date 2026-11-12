@@ -23,6 +23,7 @@ import {
   Flame,
 } from "lucide-react";
 import "@/src/styles/india-heritage.css";
+import { packagesApi } from "@/src/services/api";
 
 // Interface for Heritage Tour Package
 export interface HeritageItem {
@@ -209,6 +210,35 @@ const heritageJourneys: HeritageItem[] = [
 ];
 
 export default function IndiaHeritagePage() {
+  const [journeysList, setJourneysList] = useState<HeritageItem[]>(heritageJourneys);
+
+  useEffect(() => {
+    packagesApi
+      .getAll({ isHeritage: true })
+      .then((res) => {
+        if (res.data && res.data.length > 0) {
+          const mapped: HeritageItem[] = res.data.map((b) => ({
+            id: String(b.id),
+            title: b.packageName,
+            location: `${b.toPlace || b.state || "India"}, ${b.country || "India"}`,
+            region: "Rajasthan",
+            category: "Royal Palaces & Forts",
+            dateBadge: "YEAR ROUND",
+            month: "ALL",
+            price: `₹${Number(b.price || b.prices || 24999).toLocaleString("en-IN")}`,
+            priceNum: Number(b.price || b.prices || 24999),
+            duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+            image: "/images/romantic-royal.jpg",
+            accentColor: "gold",
+            description: b.packageDescription || b.overview || "Explore royal palaces, historic forts and cultural heritage.",
+            highlights: [b.activities || "Palace tour", "Heritage walk", "Cultural show"],
+            inclusions: [b.includedInPackage || "5-Star Heritage Stay", "Breakfast & Dinner", "Chauffeur Guide"],
+          }));
+          setJourneysList(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [selectedMonth, setSelectedMonth] = useState("All");
@@ -241,7 +271,7 @@ export default function IndiaHeritagePage() {
   const months = ["All", "OCT", "NOV", "DEC", "JAN", "FEB", "MAR"];
 
   // Filtered list
-  const filteredJourneys = heritageJourneys.filter((item) => {
+  const filteredJourneys = journeysList.filter((item: HeritageItem) => {
     const matchCat = selectedCategory === "All" || item.category === selectedCategory;
     const matchRegion = selectedRegion === "All" || item.region === selectedRegion;
     const matchMonth = selectedMonth === "All" || item.month === selectedMonth;

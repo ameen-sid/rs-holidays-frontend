@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Save, Edit3, Camera, CheckCircle2, Star } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
 
@@ -15,7 +16,7 @@ export default function ProfilePage() {
           <p>Manage your personal information and preferences.</p>
         </div>
         <button className="explore-button" onClick={() => setEditMode(!editMode)}>
-          {editMode ? "💾 Save Changes" : "✏️ Edit Profile"}
+          {editMode ? <span className="d-inline-flex align-items-center gap-1"><Save size={15} /> Save Changes</span> : <span className="d-inline-flex align-items-center gap-1"><Edit3 size={15} /> Edit Profile</span>}
         </button>
       </section>
 
@@ -25,7 +26,7 @@ export default function ProfilePage() {
           <div className="panel profile-avatar-card">
             <div className="profile-avatar-wrap">
               <div className="profile-avatar-big">TP</div>
-              <div className="profile-avatar-badge">✓</div>
+              <div className="profile-avatar-badge d-flex align-items-center justify-content-center"><CheckCircle2 size={14} /></div>
             </div>
             <h3 className="profile-name">Traveller Pro</h3>
             <p className="profile-role">Premium Member</p>
@@ -42,11 +43,11 @@ export default function ProfilePage() {
               </div>
               <div className="pqs-divider" />
               <div className="pqs-item">
-                <span className="pqs-num">4.8★</span>
+                <span className="pqs-num d-inline-flex align-items-center gap-1">4.8 <Star size={12} fill="currentColor" /></span>
                 <span className="pqs-label">Rating</span>
               </div>
             </div>
-            <button className="btn-upload-photo">📷 Change Photo</button>
+            <button className="btn-upload-photo d-inline-flex align-items-center gap-1"><Camera size={14} /> Change Photo</button>
           </div>
 
           {/* Travel Preferences */}
@@ -68,7 +69,7 @@ export default function ProfilePage() {
           <div className="panel profile-section">
             <div className="panel-header">
               <h3>Personal Information</h3>
-              <span className="verified-badge">✓ Verified</span>
+              <span className="verified-badge d-inline-flex align-items-center gap-1"><CheckCircle2 size={13} /> Verified</span>
             </div>
             <div className="profile-form-grid">
               <div className="form-group">

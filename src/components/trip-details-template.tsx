@@ -14,7 +14,8 @@ import {
   ChevronDown,
   ChevronUp,
   PhoneCall,
-  ArrowLeft
+  ArrowLeft,
+  MapPin
 } from "lucide-react";
 import "../styles/trip-details.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
@@ -86,8 +87,8 @@ export default function TripDetailsTemplate({ slug = "bali", tripData }: TripDet
             <ArrowLeft size={16} />
             <span>Back to All Trips</span>
           </Link>
-          <span className="badge bg-rs-blue text-white rounded-pill px-3 py-2">
-            📍 {trip.location || pkg.state}
+          <span className="badge bg-rs-blue text-white rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
+            <MapPin size={14} /> {trip.location || pkg.state}
           </span>
         </div>
 

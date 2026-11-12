@@ -342,7 +342,7 @@ export default function PackagesPage() {
         ) : (
           <div className="row g-4">
             {filteredPackages.map((pkg) => (
-              <div key={pkg.id} className="col-12 col-md-6 col-lg-4">
+              <div key={pkg.id} className="col-12 col-md-6 col-lg-4 col-xxl-3">
                 <div className="card h-100 border-0 rounded-4 shadow-sm overflow-hidden package-card-hover transition-all">
                   <div className="position-relative">
                     <img

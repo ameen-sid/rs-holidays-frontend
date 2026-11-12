@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MessageSquare } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
 
@@ -55,7 +56,7 @@ export default function SupportPage() {
           <h1>Help &amp; Support</h1>
           <p>We&apos;re here to help you 24/7. Reach out anytime.</p>
         </div>
-        <button className="explore-button">💬 Live Chat</button>
+        <button className="explore-button d-inline-flex align-items-center gap-1"><MessageSquare size={16} /> Live Chat</button>
       </section>
 
       {/* Contact Cards */}

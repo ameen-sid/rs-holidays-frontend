@@ -1,41 +1,83 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import "@/src/styles/corporate-tour.css";
+import { packagesApi } from "@/src/services/api";
+
+interface LuxuryTourItem {
+  id?: number;
+  slug?: string;
+  title: string;
+  location: string;
+  duration: string;
+  price: string;
+  people: string;
+  image: string;
+}
+
+const DEFAULT_LUXURY_TOURS: LuxuryTourItem[] = [
+  {
+    id: 1,
+    title: "Royal Rajasthan Palace Retreat",
+    location: "Udaipur & Jaipur, India",
+    duration: "6 Days / 5 Nights",
+    price: "₹89,999",
+    people: "Private VIP",
+    image: "/images/udaipur-kumbhalgarh.png",
+  },
+  {
+    id: 2,
+    title: "Maldives Private Island & Water Villa",
+    location: "Maldives",
+    duration: "5 Days / 4 Nights",
+    price: "₹1,85,000",
+    people: "Exclusive Couple",
+    image: "/images/maldives.png",
+  },
+  {
+    id: 3,
+    title: "Kashmir Luxury Houseboat & Gulmarg Ski",
+    location: "Srinagar & Gulmarg, India",
+    duration: "5 Days / 4 Nights",
+    price: "₹64,999",
+    people: "Chauffeur Driven",
+    image: "/images/kashmir-paradise.png",
+  },
+  {
+    id: 4,
+    title: "Dubai Signature Sky & Desert Villa",
+    location: "Dubai, UAE",
+    duration: "5 Days / 4 Nights",
+    price: "₹1,25,000",
+    people: "VIP Concierge",
+    image: "/images/dubai.png",
+  },
+];
 
 const LuxuryPackages = () => {
-  const luxuryTours = [
-    {
-      title: "Royal Rajasthan Palace Retreat",
-      location: "Udaipur & Jaipur, India",
-      duration: "6 Days / 5 Nights",
-      price: "₹89,999",
-      people: "Private VIP",
-      image: "/images/udaipur-kumbhalgarh.png",
-    },
-    {
-      title: "Maldives Private Island & Water Villa",
-      location: "Maldives",
-      duration: "5 Days / 4 Nights",
-      price: "₹1,85,000",
-      people: "Exclusive Couple",
-      image: "/images/maldives.png",
-    },
-    {
-      title: "Kashmir Luxury Houseboat & Gulmarg Ski",
-      location: "Srinagar & Gulmarg, India",
-      duration: "5 Days / 4 Nights",
-      price: "₹64,999",
-      people: "Chauffeur Driven",
-      image: "/images/kashmir-paradise.png",
-    },
-    {
-      title: "Dubai Signature Sky & Desert Villa",
-      location: "Dubai, UAE",
-      duration: "5 Days / 4 Nights",
-      price: "₹1,25,000",
-      people: "VIP Concierge",
-      image: "/images/dubai.png",
-    },
-  ];
+  const [luxuryTours, setLuxuryTours] = useState<LuxuryTourItem[]>(DEFAULT_LUXURY_TOURS);
+
+  useEffect(() => {
+    packagesApi
+      .getAll({ isLuxury: true })
+      .then((res) => {
+        if (res.data && res.data.length > 0) {
+          const mapped: LuxuryTourItem[] = res.data.map((b) => ({
+            id: b.id,
+            slug: `${b.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${b.id}`,
+            title: b.packageName,
+            location: `${b.toPlace || b.state || "India"}, ${b.country || "India"}`,
+            duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+            price: `₹${Number(b.price ?? b.prices ?? 50000).toLocaleString("en-IN")}`,
+            people: b.activities || "Luxury VIP Tour",
+            image: "/images/udaipur-kumbhalgarh.png",
+          }));
+          setLuxuryTours(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const reasons = [
     {
@@ -222,7 +264,9 @@ const LuxuryPackages = () => {
               </h2>
             </div>
 
-            <button className="view-all-btn">View All Collections →</button>
+            <Link href="/packages?category=luxury" className="view-all-btn text-decoration-none">
+              View All Collections →
+            </Link>
           </div>
 
           <div className="row g-4">
@@ -258,10 +302,10 @@ const LuxuryPackages = () => {
                       <span>/ person</span>
                     </div>
 
-                    <button className="tour-btn">
+                    <Link href={tour.slug ? `/packages/${tour.slug}` : "/packages"} className="tour-btn text-decoration-none text-center">
                       Explore Package
                       <span>→</span>
-                    </button>
+                    </Link>
                   </div>
                 </article>
               </div>
@@ -297,10 +341,10 @@ const LuxuryPackages = () => {
                 couples, families and VIP groups.
               </p>
 
-              <button className="cta-btn">
+              <Link href="/packages" className="cta-btn text-decoration-none">
                 Request a Private Itinerary
                 <span>→</span>
-              </button>
+              </Link>
             </div>
 
             <div className="cta-images">
@@ -411,7 +455,9 @@ const LuxuryPackages = () => {
               proposal tailored exclusively for you.
             </p>
 
-            <button>Plan My Luxury Escape →</button>
+            <Link href="/packages" className="btn btn-danger text-decoration-none px-4 py-2 rounded-pill">
+              Plan My Luxury Escape →
+            </Link>
           </div>
         </div>
       </section>

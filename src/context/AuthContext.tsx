@@ -22,6 +22,7 @@ interface AuthContextType {
   signup: (payload: SignupPayload) => Promise<{ success: boolean; message: string; data?: any }>;
   logout: () => void;
   verifyEmail: (token: string) => Promise<{ success: boolean; message: string }>;
+  forgotPassword: (email: string) => Promise<{ success: boolean; message: string }>;
   refreshUser: () => void;
 }
 
@@ -121,6 +122,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const forgotPassword = async (email: string) => {
+    try {
+      const res = await authApi.forgotPassword(email);
+      return {
+        success: true,
+        message: res.message || "Password reset instructions have been sent to your email.",
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.message || "Unable to send reset email. Please try again.",
+      };
+    }
+  };
+
   const refreshUser = () => {
     const updatedUser = getStoredUser();
     const updatedToken = getStoredToken();
@@ -139,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signup,
         logout,
         verifyEmail,
+        forgotPassword,
         refreshUser,
       }}
     >

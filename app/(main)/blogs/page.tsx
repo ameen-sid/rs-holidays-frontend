@@ -1,128 +1,97 @@
 'use client'
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import "@/src/styles/blogs.css";
+import { blogsApi, BackendBlog } from "@/src/services/api";
 
-const blogPosts = [
-  {
-    id: 1,
-    category: "Destinations",
-    title: "10 Dream Destinations for Your Bucket List",
-    description:
-      "From iconic cities to peaceful escapes, discover places that deserve a spot on your travel list.",
-    image:
-      "https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1200&q=85",
-    date: "May 18, 2026",
-    readTime: "7 min read",
-    featured: true,
-  },
-  {
-    id: 2,
-    category: "Travel Tips",
-    title: "20 Travel Hacks That Will Save You Time & Money",
-    description:
-      "Simple and practical travel tips to make your next journey easier, smarter and more enjoyable.",
-    image:
-      "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=85",
-    date: "May 15, 2026",
-    readTime: "5 min read",
-  },
-  {
-    id: 3,
-    category: "Adventure",
-    title: "Trekking in the Himalayas: A Beginner's Guide",
-    description:
-      "Everything you should know before starting your first unforgettable Himalayan adventure.",
-    image:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85",
-    date: "May 12, 2026",
-    readTime: "6 min read",
-  },
-  {
-    id: 4,
-    category: "Family Trips",
-    title: "Best Family-Friendly Holiday Destinations in India",
-    description:
-      "Beautiful, safe and memorable destinations where the entire family can enjoy quality time.",
-    image:
-      "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=85",
-    date: "May 9, 2026",
-    readTime: "5 min read",
-  },
-  {
-    id: 5,
-    category: "Budget Travel",
-    title: "Maldives on a Budget: Plan Your Dream Vacation",
-    description:
-      "Enjoy crystal-clear water, beautiful beaches and island life without breaking your budget.",
-    image:
-      "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=85",
-    date: "May 6, 2026",
-    readTime: "5 min read",
-  },
-  {
-    id: 6,
-    category: "Adventure",
-    title: "Cappadocia: Where Earth Meets the Sky",
-    description:
-      "Hot-air balloons, dramatic valleys and unforgettable landscapes make Cappadocia truly special.",
-    image:
-      "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=85",
-    date: "May 3, 2026",
-    readTime: "6 min read",
-  },
-  {
-    id: 7,
-    category: "Weekend Getaways",
-    title: "7 Stunning Weekend Road Trips From Delhi",
-    description:
-      "Escape the city with these refreshing road trips perfect for a quick weekend adventure.",
-    image:
-      "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=85",
-    date: "Apr 29, 2026",
-    readTime: "4 min read",
-  },
-  {
-    id: 8,
-    category: "Destinations",
-    title: "Bali Beyond Beaches: Culture, Nature & Hidden Gems",
-    description:
-      "Explore a different side of Bali through peaceful temples, rice fields and local experiences.",
-    image:
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85",
-    date: "Apr 26, 2026",
-    readTime: "7 min read",
-  },
-];
+// Helper to parse images JSON string
+function parseImages(raw?: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.filter(Boolean);
+  } catch {/* not json */}
+  // fallback: comma-separated
+  return raw.split(",").map(s => s.trim()).filter(Boolean);
+}
 
-const categories = [
-  "All",
-  "Destinations",
-  "Travel Tips",
-  "Adventure",
-  "Family Trips",
-  "Budget Travel",
-  "Weekend Getaways",
-];
+// Format date nicely
+function formatDate(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  try {
+    return new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  } catch {
+    return dateStr;
+  }
+}
+
+// Estimate read time from description length
+function estimateReadTime(description?: string): string {
+  if (!description) return "2 min read";
+  const words = description.trim().split(/\s+/).length;
+  const mins = Math.max(1, Math.round(words / 200));
+  return `${mins} min read`;
+}
+
+const ALL_CATEGORY = "All";
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=85";
 
 const Blogs = () => {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [posts, setPosts] = useState<BackendBlog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const LIMIT = 12;
 
-  const featuredPost = blogPosts.find((post) => post.featured)!;
+  // Fetch from API
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, any> = {
+          status: "PUBLISHED",
+          limit: LIMIT,
+          page,
+        };
+        if (search.trim()) params.search = search.trim();
+        if (activeCategory !== ALL_CATEGORY) params.category = activeCategory;
 
-  const filteredPosts = useMemo(() => {
-    return blogPosts.filter((post) => {
-      const categoryMatch =
-        activeCategory === "All" || post.category === activeCategory;
+        const res = await blogsApi.getAll(params);
+        if (!cancelled) {
+          setPosts(Array.isArray(res.data) ? res.data : []);
+          if (res.pagination) setTotalPages(res.pagination.totalPages || 1);
+        }
+      } catch (err: any) {
+        if (!cancelled) setError(err.message || "Failed to load blog posts");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [activeCategory, search, page]);
 
-      const searchMatch =
-        post.title.toLowerCase().includes(search.toLowerCase()) ||
-        post.description.toLowerCase().includes(search.toLowerCase()) ||
-        post.category.toLowerCase().includes(search.toLowerCase());
+  // Collect categories dynamically
+  const categories = useMemo(() => {
+    const cats = new Set(posts.map(p => p.category).filter(Boolean));
+    return [ALL_CATEGORY, ...Array.from(cats)];
+  }, [posts]);
 
-      return categoryMatch && searchMatch;
-    });
-  }, [activeCategory, search]);
+  const featuredPost = posts.find(p => p.featured) ?? posts[0];
+  const listPosts = posts.filter(p => p !== featuredPost);
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val);
+    setPage(1);
+  };
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setPage(1);
+  };
 
   return (
     <main className="blogs-page">
@@ -164,15 +133,15 @@ const Blogs = () => {
 
               <div className="blogs-hero-stats">
                 <div>
-                  <strong>100+</strong>
+                  <strong>{posts.length > 0 ? `${posts.length}+` : "100+"}</strong>
                   <span>Travel Stories</span>
                 </div>
 
                 <div className="blogs-stat-divider"></div>
 
                 <div>
-                  <strong>25+</strong>
-                  <span>Destinations</span>
+                  <strong>{categories.length > 1 ? `${categories.length - 1}+` : "25+"}</strong>
+                  <span>Categories</span>
                 </div>
 
                 <div className="blogs-stat-divider"></div>
@@ -187,8 +156,8 @@ const Blogs = () => {
             <div className="col-lg-7">
               <div className="blogs-featured-hero">
                 <img
-                  src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1400&q=90"
-                  alt="Featured travel adventure story and trek guide - RS Holidays"
+                  src={featuredPost?.image || FALLBACK_IMAGE}
+                  alt={featuredPost?.title || "Featured travel story - RS Holidays"}
                 />
 
                 <div className="blogs-featured-badge">
@@ -196,27 +165,25 @@ const Blogs = () => {
                   Featured Story
                 </div>
 
-                <div className="blogs-featured-overlay">
-                  <span className="blogs-post-category">
-                    ROAD TRIP STORIES
-                  </span>
+                {featuredPost && (
+                  <div className="blogs-featured-overlay">
+                    <span className="blogs-post-category">
+                      {featuredPost.category?.toUpperCase() || "TRAVEL STORY"}
+                    </span>
 
-                  <h2>
-                    Chase Roads.
-                    <br />
-                    Collect Memories.
-                  </h2>
+                    <h2>{featuredPost.title}</h2>
 
-                  <p>
-                    Discover unforgettable routes, hidden destinations and
-                    experiences worth travelling for.
-                  </p>
+                    <p>
+                      {featuredPost.description?.slice(0, 120)}
+                      {(featuredPost.description?.length ?? 0) > 120 ? "..." : ""}
+                    </p>
 
-                  <a href="/" onClick={(e) => e.preventDefault()}>
-                    Read Story
-                    <span>↗</span>
-                  </a>
-                </div>
+                    <a href={`/blogs/${featuredPost.slug}`}>
+                      Read Story
+                      <span>↗</span>
+                    </a>
+                  </div>
+                )}
 
                 <div className="blogs-flight-path">
                   <span>✈</span>
@@ -256,14 +223,14 @@ const Blogs = () => {
                     className="form-control"
                     placeholder="Search destinations, travel tips, adventures..."
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                   />
 
                   {search && (
                     <button
                       type="button"
                       className="blogs-search-clear"
-                      onClick={() => setSearch("")}
+                      onClick={() => handleSearchChange("")}
                     >
                       ×
                     </button>
@@ -283,9 +250,8 @@ const Blogs = () => {
               <button
                 key={category}
                 type="button"
-                className={`blogs-category-btn ${activeCategory === category ? "active" : ""
-                  }`}
-                onClick={() => setActiveCategory(category)}
+                className={`blogs-category-btn ${activeCategory === category ? "active" : ""}`}
+                onClick={() => handleCategoryChange(category)}
               >
                 {category === "All" && <span>▦</span>}
                 {category === "Destinations" && <span>⌖</span>}
@@ -294,7 +260,11 @@ const Blogs = () => {
                 {category === "Family Trips" && <span>♧</span>}
                 {category === "Budget Travel" && <span>₹</span>}
                 {category === "Weekend Getaways" && <span>◫</span>}
-
+                {category === "Destination Guide" && <span>⌖</span>}
+                {category === "Heritage & Culture" && <span>🏛</span>}
+                {category === "Luxury Travel" && <span>✦</span>}
+                {category === "Honeymoon" && <span>♥</span>}
+                {category === "Solo Travel" && <span>🧭</span>}
                 {category === "All" ? "All Stories" : category}
               </button>
             ))}
@@ -302,8 +272,8 @@ const Blogs = () => {
         </div>
       </section>
 
-      {/* ================= FEATURED ARTICLES ================= */}
-      {activeCategory === "All" && !search && (
+      {/* ================= FEATURED ARTICLES (only on All / no search) ================= */}
+      {activeCategory === ALL_CATEGORY && !search && !loading && posts.length > 0 && (
         <section className="blogs-featured-section">
           <div className="container">
             <div className="blogs-section-heading">
@@ -318,44 +288,47 @@ const Blogs = () => {
             </div>
 
             <div className="row g-4">
-              <div className="col-lg-7">
-                <article className="blogs-main-feature">
-                  <div className="blogs-main-feature-image">
-                    <img
-                      src={featuredPost.image}
-                      alt={`${featuredPost.title} - RS Holidays Travel Blog`}
-                    />
+              {featuredPost && (
+                <div className="col-lg-7">
+                  <article className="blogs-main-feature">
+                    <div className="blogs-main-feature-image">
+                      <img
+                        src={featuredPost.image || FALLBACK_IMAGE}
+                        alt={`${featuredPost.title} - RS Holidays Travel Blog`}
+                        onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK_IMAGE; }}
+                      />
 
-                    <span className="blogs-editor-badge">
-                      Editor&apos;s Pick
-                    </span>
-                  </div>
-
-                  <div className="blogs-main-feature-content">
-                    <div className="blogs-card-meta">
-                      <span>{featuredPost.category}</span>
-                      <span>•</span>
-                      <span>{featuredPost.readTime}</span>
+                      <span className="blogs-editor-badge">
+                        Editor&apos;s Pick
+                      </span>
                     </div>
 
-                    <h3>{featuredPost.title}</h3>
+                    <div className="blogs-main-feature-content">
+                      <div className="blogs-card-meta">
+                        <span>{featuredPost.category}</span>
+                        <span>•</span>
+                        <span>{estimateReadTime(featuredPost.description)}</span>
+                      </div>
 
-                    <p>{featuredPost.description}</p>
+                      <h3>{featuredPost.title}</h3>
 
-                    <div className="blogs-feature-bottom">
-                      <span>{featuredPost.date}</span>
+                      <p>{featuredPost.description?.slice(0, 200)}{(featuredPost.description?.length ?? 0) > 200 ? "..." : ""}</p>
 
-                      <button type="button" aria-label="Read article">
-                        →
-                      </button>
+                      <div className="blogs-feature-bottom">
+                        <span>{formatDate(featuredPost.publishedAt || featuredPost.createdAt)}</span>
+
+                        <a href={`/blogs/${featuredPost.slug}`} aria-label="Read article">
+                          →
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              </div>
+                  </article>
+                </div>
+              )}
 
               <div className="col-lg-5">
                 <div className="blogs-feature-list">
-                  {blogPosts.slice(1, 4).map((post, index) => (
+                  {listPosts.slice(0, 3).map((post, index) => (
                     <article className="blogs-feature-list-item" key={post.id}>
                       <div className="blogs-feature-number">
                         0{index + 1}
@@ -363,9 +336,10 @@ const Blogs = () => {
 
                       <div className="blogs-list-thumbnail">
                         <img
-                          src={post.image}
+                          src={post.image || FALLBACK_IMAGE}
                           alt={`${post.title} - ${post.category}`}
                           loading="lazy"
+                          onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK_IMAGE; }}
                         />
                       </div>
 
@@ -375,7 +349,7 @@ const Blogs = () => {
                         <h4>{post.title}</h4>
 
                         <div>
-                          {post.readTime} · {post.date}
+                          {estimateReadTime(post.description)} · {formatDate(post.publishedAt || post.createdAt)}
                         </div>
                       </div>
                     </article>
@@ -393,7 +367,7 @@ const Blogs = () => {
           <div className="blogs-section-heading">
             <div>
               <span className="blogs-small-label">
-                {activeCategory === "All"
+                {activeCategory === ALL_CATEGORY
                   ? "LATEST FROM THE JOURNAL"
                   : activeCategory.toUpperCase()}
               </span>
@@ -401,28 +375,62 @@ const Blogs = () => {
               <h2>
                 {search
                   ? "Search Results"
-                  : activeCategory === "All"
+                  : activeCategory === ALL_CATEGORY
                     ? "Latest Travel Stories"
                     : `${activeCategory} Stories`}
               </h2>
             </div>
 
             <div className="blogs-result-count">
-              {filteredPosts.length}{" "}
-              {filteredPosts.length === 1 ? "article" : "articles"}
+              {loading ? "Loading..." : `${posts.length} ${posts.length === 1 ? "article" : "articles"}`}
             </div>
           </div>
 
-          {filteredPosts.length > 0 ? (
+          {/* Error state */}
+          {error && (
+            <div className="alert alert-warning text-center rounded-3 py-4">
+              <div style={{ fontSize: "2rem" }}>⚠️</div>
+              <h5 className="mt-2">Could not load blog posts</h5>
+              <p className="text-muted small mb-3">{error}</p>
+              <button
+                className="blogs-primary-btn border-0"
+                onClick={() => setPage(1)}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Loading skeleton */}
+          {loading && !error && (
             <div className="row g-4">
-              {filteredPosts.map((post, index) => (
+              {[1, 2, 3, 4, 5, 6].map(i => (
+                <div className="col-md-6 col-xl-4" key={i}>
+                  <div className="blogs-article-card h-100 placeholder-glow">
+                    <div className="blogs-card-image placeholder" style={{ height: "200px", background: "#f1f5f9", borderRadius: "12px 12px 0 0" }} />
+                    <div className="blogs-card-body">
+                      <span className="placeholder col-4 mb-2 d-block" style={{ height: "16px", background: "#e2e8f0" }} />
+                      <span className="placeholder col-8 mb-2 d-block" style={{ height: "20px", background: "#e2e8f0" }} />
+                      <span className="placeholder col-12 d-block" style={{ height: "16px", background: "#e2e8f0" }} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Posts grid */}
+          {!loading && !error && posts.length > 0 && (
+            <div className="row g-4">
+              {posts.map((post, index) => (
                 <div className="col-md-6 col-xl-4" key={post.id}>
                   <article className="blogs-article-card h-100">
                     <div className="blogs-card-image">
                       <img
-                        src={post.image}
+                        src={post.image || FALLBACK_IMAGE}
                         alt={`${post.title} - ${post.category} Travel Story`}
                         loading="lazy"
+                        onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK_IMAGE; }}
                       />
 
                       <span className="blogs-image-category">
@@ -436,19 +444,29 @@ const Blogs = () => {
 
                     <div className="blogs-card-body">
                       <div className="blogs-card-meta">
-                        <span>{post.readTime}</span>
+                        <span>{estimateReadTime(post.description)}</span>
                         <span>•</span>
-                        <span>{post.date}</span>
+                        <span>{formatDate(post.publishedAt || post.createdAt)}</span>
                       </div>
 
                       <h3>{post.title}</h3>
 
-                      <p>{post.description}</p>
+                      <p>
+                        {post.description?.slice(0, 140)}
+                        {(post.description?.length ?? 0) > 140 ? "..." : ""}
+                      </p>
+
+                      {post.author && (
+                        <div className="d-flex align-items-center gap-2 mb-2" style={{ fontSize: "0.8rem", color: "#64748b" }}>
+                          <span>✍️</span>
+                          <span>{post.author}</span>
+                          {post.destination && <><span>·</span><span>📍 {post.destination}</span></>}
+                        </div>
+                      )}
 
                       <a
-                        href="/"
+                        href={`/blogs/${post.slug}`}
                         className="blogs-read-link"
-                        onClick={(e) => e.preventDefault()}
                       >
                         Read Article
                         <span>→</span>
@@ -458,25 +476,61 @@ const Blogs = () => {
                 </div>
               ))}
             </div>
-          ) : (
+          )}
+
+          {/* Empty state */}
+          {!loading && !error && posts.length === 0 && (
             <div className="blogs-no-results">
               <div className="blogs-no-results-icon">✈</div>
 
               <h3>No stories found</h3>
 
               <p>
-                Try another keyword or explore a different travel category.
+                {search
+                  ? `No blog posts matching "${search}".`
+                  : activeCategory !== ALL_CATEGORY
+                    ? `No posts in the "${activeCategory}" category yet.`
+                    : "No blog posts published yet. Check back soon!"}
               </p>
 
               <button
                 type="button"
                 className="blogs-primary-btn border-0"
                 onClick={() => {
-                  setSearch("");
-                  setActiveCategory("All");
+                  handleSearchChange("");
+                  handleCategoryChange(ALL_CATEGORY);
                 }}
               >
                 Show All Stories
+              </button>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {!loading && !error && totalPages > 1 && (
+            <div className="d-flex justify-content-center align-items-center gap-2 mt-5 flex-wrap">
+              <button
+                className="blogs-category-btn"
+                disabled={page <= 1}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+              >
+                ← Previous
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                <button
+                  key={p}
+                  className={`blogs-category-btn ${page === p ? "active" : ""}`}
+                  onClick={() => setPage(p)}
+                >
+                  {p}
+                </button>
+              ))}
+              <button
+                className="blogs-category-btn"
+                disabled={page >= totalPages}
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              >
+                Next →
               </button>
             </div>
           )}

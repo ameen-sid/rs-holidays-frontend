@@ -382,3 +382,27 @@
   background: #fff1f2;
   color: #e11d48;
 }
+
+/* ── Wide screen scaling (1600px & 1800px+) ── */
+@media (min-width: 1600px) {
+  .navbar-top-inner,
+  .navbar-bottom-inner {
+    max-width: 1540px;
+  }
+  .navbar-top-links {
+    gap: 3.25rem;
+  }
+}
+
+@media (min-width: 1800px) {
+  .navbar-top-inner,
+  .navbar-bottom-inner {
+    max-width: 1720px;
+  }
+  .navbar-top-links {
+    gap: 4rem;
+  }
+  .nav-search-input {
+    min-width: 280px;
+  }
+}

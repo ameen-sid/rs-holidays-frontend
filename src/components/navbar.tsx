@@ -4,6 +4,7 @@ import "../styles/navbar.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Modal, Toast } from "bootstrap";
+import { LayoutDashboard, User, Briefcase, LogOut, Package, Zap, Sparkles, BookOpen, Info } from "lucide-react";
 import CurrencySelector from "./currency-selector";
 import { useAuth } from "../context/AuthContext";
 
@@ -429,20 +430,20 @@ const Navbar = () => {
                     </div>
                   </li>
                   <li>
-                    <Link href={dashboardHref} className="user-dropdown-item">
-                      <span>📊</span>
+                    <Link href={dashboardHref} className="user-dropdown-item d-flex align-items-center gap-2">
+                      <LayoutDashboard size={16} className="text-primary" />
                       <span>{isAgent ? "Admin / Agent Portal" : "My Dashboard"}</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/user-dashboard/profile" className="user-dropdown-item">
-                      <span>👤</span>
+                    <Link href="/user-dashboard/profile" className="user-dropdown-item d-flex align-items-center gap-2">
+                      <User size={16} className="text-secondary" />
                       <span>My Profile</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/user-dashboard/bookings" className="user-dropdown-item">
-                      <span>🎒</span>
+                    <Link href="/user-dashboard/bookings" className="user-dropdown-item d-flex align-items-center gap-2">
+                      <Briefcase size={16} className="text-success" />
                       <span>My Bookings</span>
                     </Link>
                   </li>
@@ -451,22 +452,21 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={logout}
-                      className="user-dropdown-item danger w-100 border-0 bg-transparent text-danger fw-semibold"
+                      className="user-dropdown-item danger w-100 border-0 bg-transparent text-danger fw-semibold d-flex align-items-center gap-2"
                     >
-                      <span>🚪</span>
+                      <LogOut size={16} />
                       <span>Sign Out</span>
                     </button>
                   </li>
                 </ul>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={openModal}
-                className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
+              <Link
+                href="/login"
+                className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white text-decoration-none"
               >
                 Get Started
-              </button>
+              </Link>
             )}
           </div>
         </div>
@@ -496,13 +496,12 @@ const Navbar = () => {
                   <span className="user-nav-name">{user.name.split(" ")[0]}</span>
                 </Link>
               ) : (
-                <button
-                  type="button"
-                  onClick={openModal}
-                  className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white"
+                <Link
+                  href="/login"
+                  className="btn nav-cta-btn rounded-pill d-flex align-items-center gap-2 fw-semibold btn-sm px-3 text-nowrap text-white text-decoration-none"
                 >
                   Get Started
-                </button>
+                </Link>
               )}
             </div>
           </div>
@@ -577,41 +576,56 @@ const Navbar = () => {
               <Link
                 href="/packages"
                 onClick={closeMobileMenu}
-                className={`nav-mobile-link ${isTopActive("/packages") ? "active" : ""}`}
+                className={`nav-mobile-link d-flex align-items-center justify-content-between ${isTopActive("/packages") ? "active" : ""}`}
               >
-                <span>Packages 🎒</span>
+                <span className="d-flex align-items-center gap-2">
+                  <Package size={16} />
+                  <span>Packages</span>
+                </span>
                 {isTopActive("/packages") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/last-minute-trips"
                 onClick={closeMobileMenu}
-                className={`nav-mobile-link ${isTopActive("/last-minute-trips") ? "active" : ""}`}
+                className={`nav-mobile-link d-flex align-items-center justify-content-between ${isTopActive("/last-minute-trips") ? "active" : ""}`}
               >
-                <span>Last Minute Trips 📅</span>
+                <span className="d-flex align-items-center gap-2">
+                  <Zap size={16} />
+                  <span>Last Minute Trips</span>
+                </span>
                 {isTopActive("/last-minute-trips") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/luxury-packages"
                 onClick={closeMobileMenu}
-                className={`nav-mobile-link ${isTopActive("/luxury-packages") ? "active" : ""}`}
+                className={`nav-mobile-link d-flex align-items-center justify-content-between ${isTopActive("/luxury-packages") ? "active" : ""}`}
               >
-                <span>Luxury Packages ✨</span>
+                <span className="d-flex align-items-center gap-2">
+                  <Sparkles size={16} />
+                  <span>Luxury Packages</span>
+                </span>
                 {isTopActive("/luxury-packages") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/blogs"
                 onClick={closeMobileMenu}
-                className={`nav-mobile-link ${isTopActive("/blogs") ? "active" : ""}`}
+                className={`nav-mobile-link d-flex align-items-center justify-content-between ${isTopActive("/blogs") ? "active" : ""}`}
               >
-                <span>Blogs 📝</span>
+                <span className="d-flex align-items-center gap-2">
+                  <BookOpen size={16} />
+                  <span>Blogs</span>
+                </span>
                 {isTopActive("/blogs") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
               <Link
                 href="/about-us"
                 onClick={closeMobileMenu}
-                className={`nav-mobile-link ${isTopActive("/about-us") ? "active" : ""}`}
+                className={`nav-mobile-link d-flex align-items-center justify-content-between ${isTopActive("/about-us") ? "active" : ""}`}
               >
-                <span>About Us ℹ️</span>
+                <span className="d-flex align-items-center gap-2">
+                  <Info size={16} />
+                  <span>About Us</span>
+                </span>
                 {isTopActive("/about-us") && <span className="badge bg-danger rounded-pill">Active</span>}
               </Link>
             </div>
@@ -904,13 +918,28 @@ const Navbar = () => {
                   Password *
                 </label>
                 <input
-                  className="mb-4 form-control rounded-3"
+                  className="mb-2 form-control rounded-3"
                   placeholder="Enter your password"
                   type="password"
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                 />
+
+                <div className="d-flex justify-content-end mb-3">
+                  <Link
+                    href="/login?tab=forgot"
+                    onClick={() => {
+                      if (bsModalInstance.current) {
+                        bsModalInstance.current.hide();
+                      }
+                    }}
+                    className="text-decoration-none text-danger fw-semibold small"
+                    style={{ fontSize: "0.85rem" }}
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
 
                 <button
                   type="submit"

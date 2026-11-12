@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Heart,
@@ -26,6 +26,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import "@/src/styles/romantic-escapes.css";
+import { packagesApi } from "@/src/services/api";
 
 interface PackageItem {
   id: number;
@@ -213,6 +214,28 @@ const testimonialsData = [
 export default function RomanticEscapes() {
   const [activeTab, setActiveTab] = useState<"stays" | "packages" | "experiences" | "honeymoon">("stays");
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [packagesList, setPackagesList] = useState<PackageItem[]>(packagesData);
+
+  useEffect(() => {
+    packagesApi
+      .getAll({ isRomantic: true })
+      .then((res) => {
+        if (res.data && res.data.length > 0) {
+          const mapped: PackageItem[] = res.data.map((b) => ({
+            id: b.id,
+            title: b.packageName,
+            country: b.country || (b.isDomestic ? "India" : "International"),
+            tagline: b.activities || "Romantic moments crafted together",
+            price: `₹${Number(b.price || b.prices || 89999).toLocaleString("en-IN")}`,
+            priceNum: Number(b.price || b.prices || 89999),
+            category: (b.country && b.country.toLowerCase() !== "india") ? "international" : "beach",
+            image: "/images/romantic-hero.jpg",
+          }));
+          setPackagesList(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [wishlist, setWishlist] = useState<Set<number>>(new Set());
   const [testimonialIdx, setTestimonialIdx] = useState(0);
 
@@ -230,7 +253,7 @@ export default function RomanticEscapes() {
     });
   };
 
-  const filteredPackages = packagesData.filter((pkg) => {
+  const filteredPackages = packagesList.filter((pkg: PackageItem) => {
     if (activeFilter === "all") return true;
     if (activeFilter === "india") return pkg.country.toLowerCase() === "india";
     return pkg.category === activeFilter;

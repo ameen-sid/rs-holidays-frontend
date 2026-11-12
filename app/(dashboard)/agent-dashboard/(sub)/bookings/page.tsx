@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { Check, Bus, MapPin, Calendar, Truck } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { bookingsApi, packagesApi, BackendBooking, BackendPackage } from "@/src/services/api";
@@ -245,7 +246,7 @@ export default function AgentBookingsPage() {
 
       {actionMessage && (
         <div className="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-4 rounded-3 small">
-          <span>✓ {actionMessage}</span>
+          <span className="d-inline-flex align-items-center gap-1"><Check size={16} /> {actionMessage}</span>
           <button type="button" className="btn-close btn-sm" onClick={() => setActionMessage("")} />
         </div>
       )}
@@ -298,7 +299,7 @@ export default function AgentBookingsPage() {
           <input
             className="agent-search"
             type="text"
-            placeholder="🔍 Search by vehicle, place..."
+            placeholder="Search by vehicle, place..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -356,9 +357,7 @@ export default function AgentBookingsPage() {
                       background: "linear-gradient(135deg, #e30613 0%, #fa5252 100%)",
                       flexShrink: 0,
                     }}
-                  >
-                    🚌
-                  </div>
+                  ><Bus size={18} className="text-primary" /></div>
                   <div>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
                       <h5 className="fw-bold text-dark mb-0">
@@ -374,17 +373,17 @@ export default function AgentBookingsPage() {
                       )}
                       {b.isLastMinute && (
                         <span className="badge bg-danger rounded-pill" style={{ fontSize: "11px" }}>
-                          ⚡ Last Minute Deal
+                          Last Minute Deal
                         </span>
                       )}
                     </div>
                     <div className="small text-muted mt-1">
-                      <span>📍 {b.departurePlace} → {b.arrivalPlace}</span>
+                      <span className="d-inline-flex align-items-center gap-1"><MapPin size={13} className="text-danger" /> {b.departurePlace} → {b.arrivalPlace}</span>
                       <span className="mx-2">•</span>
-                      <span>🗓️ Departure: {departureFormatted}</span>
+                      <span className="d-inline-flex align-items-center gap-1"><Calendar size={13} className="text-muted" /> Departure: {departureFormatted}</span>
                     </div>
                     <div className="small text-secondary mt-1">
-                      <span>🚐 {b.vehicleName} ({b.vehicleNumber})</span>
+                      <span className="d-inline-flex align-items-center gap-1"><Truck size={13} className="text-muted" /> {b.vehicleName} ({b.vehicleNumber})</span>
                       <span className="mx-2">•</span>
                       <span>Captain: <strong>{b.captianName}</strong></span>
                     </div>
@@ -414,10 +413,10 @@ export default function AgentBookingsPage() {
                       Status
                     </button>
                     <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "OPEN")}>🟢 Set OPEN</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FAST_FILLING")}>🟠 Set FAST FILLING</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FULL")}>🔴 Set FULL</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "COMPLETED")}>🟣 Set COMPLETED</button></li>
+                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "OPEN")}>Set OPEN</button></li>
+                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FAST_FILLING")}>Set FAST FILLING</button></li>
+                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FULL")}>Set FULL</button></li>
+                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "COMPLETED")}>Set COMPLETED</button></li>
                       <li><button className="dropdown-item small text-danger" onClick={() => handleQuickStatusChange(b, "CANCELLED")}>⚪ Set CANCELLED</button></li>
                     </ul>
                   </div>
@@ -620,11 +619,11 @@ export default function AgentBookingsPage() {
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value)}
                       >
-                        <option value="OPEN">🟢 OPEN</option>
-                        <option value="FAST_FILLING">🟠 FAST FILLING</option>
-                        <option value="FULL">🔴 FULL</option>
-                        <option value="COMPLETED">🟣 COMPLETED</option>
-                        <option value="CANCELLED">⚪ CANCELLED</option>
+                        <option value="OPEN">OPEN</option>
+                        <option value="FAST_FILLING">FAST FILLING</option>
+                        <option value="FULL">FULL</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="CANCELLED">CANCELLED</option>
                       </select>
                     </div>
 
@@ -639,7 +638,7 @@ export default function AgentBookingsPage() {
                             onChange={(e) => setFormIsWeekend(e.target.checked)}
                           />
                           <label htmlFor="checkWeekend" className="form-check-label small fw-semibold">
-                            🏖️ Mark as Weekend Trip
+                            Mark as Weekend Trip
                           </label>
                         </div>
                         <div className="form-check">
@@ -651,7 +650,7 @@ export default function AgentBookingsPage() {
                             onChange={(e) => setFormIsLastMinute(e.target.checked)}
                           />
                           <label htmlFor="checkLastMinBooking" className="form-check-label small fw-semibold text-danger">
-                            ⚡ Mark as Last Minute Departure
+                            Mark as Last Minute Departure
                           </label>
                         </div>
                       </div>

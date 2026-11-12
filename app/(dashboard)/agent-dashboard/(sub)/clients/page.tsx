@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MapPin, ClipboardList, IndianRupee, X } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 
@@ -77,7 +78,7 @@ export default function AgentClientsPage() {
             <button key={f} className={`agent-filter-tab ${activeFilter === f ? "active" : ""}`} onClick={() => setActiveFilter(f)}>{f}</button>
           ))}
         </div>
-        <input className="agent-search" type="text" placeholder="🔍 Search clients…" />
+        <input className="agent-search" type="text" placeholder="Search clients..." />
       </div>
 
       {/* Client Cards + Detail Panel */}
@@ -93,9 +94,9 @@ export default function AgentClientsPage() {
                 </div>
                 <p className="client-email">{client.email}</p>
                 <div className="client-meta-row">
-                  <span>📍 {client.city}</span>
-                  <span>📋 {client.bookings} bookings</span>
-                  <span>💰 {client.totalSpent}</span>
+                  <span className="d-inline-flex align-items-center gap-1"><MapPin size={13} className="text-danger" /> {client.city}</span>
+                  <span className="d-inline-flex align-items-center gap-1"><ClipboardList size={13} className="text-primary" /> {client.bookings} bookings</span>
+                  <span className="d-inline-flex align-items-center gap-1"><IndianRupee size={13} className="text-success" /> {client.totalSpent}</span>
                 </div>
               </div>
               <div className="client-actions">
@@ -114,7 +115,7 @@ export default function AgentClientsPage() {
                 <h3 className="client-detail-name">{selectedClient.name}</h3>
                 <span className={`client-status-badge ${selectedClient.status === "VIP" ? "cs-vip" : selectedClient.status === "Active" ? "cs-active" : "cs-new"}`}>{selectedClient.status} Client</span>
               </div>
-              <button className="client-close-btn" onClick={() => setSelected(null)}>✕</button>
+              <button className="client-close-btn d-flex align-items-center justify-content-center" onClick={() => setSelected(null)}><X size={16} /></button>
             </div>
 
             <div className="client-detail-body">

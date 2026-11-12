@@ -126,7 +126,7 @@ export default function BookingsPage() {
           </button>
         ))}
         <div style={{ marginLeft: "auto" }}>
-          <input className="booking-search" type="text" placeholder="🔍  Search bookings…" />
+          <input className="booking-search" type="text" placeholder="Search bookings..." />
         </div>
       </div>
 

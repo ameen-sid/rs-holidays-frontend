@@ -445,7 +445,7 @@ function TripsMap() {
     setSelectedLocation(location);
 
     setMapStatus(
-      `📍 ${location.name}, ${location.state}, ${location.country}`
+      `${location.name}, ${location.state}, ${location.country}`
     );
 
     zoomToLocation(location);
@@ -1070,8 +1070,8 @@ function TripsMap() {
                 {selectedLocation.name}
               </h2>
 
-              <div className="location-line">
-                📍{" "}
+              <div className="location-line d-flex align-items-center gap-1">
+                <i className="bi bi-geo-alt-fill text-danger me-1" />
                 {[
                   selectedLocation.city,
                   selectedLocation.state,
@@ -1084,19 +1084,19 @@ function TripsMap() {
               <div className="chips">
 
                 <span className="chip">
-                  🏛️{" "}
+                  <i className="bi bi-building me-1" />
                   {selectedLocation.type ||
                     "Destination"}
                 </span>
 
                 <span className="chip">
-                  🌿{" "}
+                  <i className="bi bi-tree me-1" />
                   {selectedLocation.environment ||
                     "Environment not added"}
                 </span>
 
                 <span className="chip">
-                  ✨{" "}
+                  <i className="bi bi-stars me-1" />
                   {selectedLocation.bestFor ||
                     "General travel"}
                 </span>
@@ -1135,7 +1135,7 @@ function TripsMap() {
                         className="highlight"
                         key={item}
                       >
-                        ✓ {item}
+                        <i className="bi bi-check2 text-success me-1" /> {item}
                       </div>
                     )
                   )
@@ -1181,7 +1181,7 @@ function TripsMap() {
                   )
                 ) : (
                   <div className="photo">
-                    📷
+                    <i className="bi bi-camera text-muted" style={{ fontSize: "1.5rem" }} />
                   </div>
                 )}
 

@@ -132,6 +132,7 @@ export interface BackendBlog {
   slug: string;
   description: string;
   image?: string | null;
+  images?: string | null;   // JSON-encoded string array of extra gallery images
   category: string;
   destination?: string | null;
   author: string;
@@ -345,6 +346,36 @@ export const authApi = {
     return request<null>("/auth/verify-email", {
       method: "POST",
       body: JSON.stringify({ token }),
+    });
+  },
+
+  /**
+   * Request password reset link via email
+   */
+  async forgotPassword(email: string): Promise<ApiResponse<null>> {
+    return request<null>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  /**
+   * Verify password reset token
+   */
+  async verifyResetToken(token: string): Promise<ApiResponse<{ valid: boolean; email: string; name: string }>> {
+    const encoded = encodeURIComponent(token);
+    return request<{ valid: boolean; email: string; name: string }>(`/auth/verify-reset-token?token=${encoded}`, {
+      method: "GET",
+    });
+  },
+
+  /**
+   * Reset password with token
+   */
+  async resetPassword(payload: { token: string; newPassword: string; confirmPassword: string }): Promise<ApiResponse<null>> {
+    return request<null>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 

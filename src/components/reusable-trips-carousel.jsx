@@ -214,7 +214,7 @@ const ReusableTripsCarousel = ({
             CONTROLS
         ===================================== */}
 
-          <div className="trips-controls w-100 d-flex justify-content-between mt-5">
+          <div className="trips-controls">
             <button
               type="button"
               className="trip-control-btn"
