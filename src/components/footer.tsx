@@ -40,7 +40,11 @@ const indiaTrips = [
 ];
 
 const specialTrips = [
-  "Community Trips", "Honeymoon Trips", "Corporate Trips", "Weekend Getaways"
+  "Community Trips", "Honeymoon Trips", "Corporate Trips", "Weekend Getaways", "Backpacking Trips"
+];
+
+const divineTrips = [
+  "Chardham Yatra", "Kailash Mansarovar", "Jyotirlinga Darshan"
 ];
 
 const quickLinks = [
@@ -116,12 +120,24 @@ const Footer = () => {
           {/* RS Holidays Special */}
           <div className="col-6 col-lg-2">
             <h5 className="fs-6 fw-bold mb-3 text-white text-uppercase tracking-wider">
-              RS Holidays Special
+              Special Escapes
             </h5>
             <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
               {specialTrips.map((trip) => (
                 <li key={trip}>
-                  <a href="#" className="footer-link text-decoration-none">
+                  <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
+                    {trip}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h5 className="fs-6 fw-bold mt-3 mb-2 text-white text-uppercase tracking-wider">
+              Divine Pathways
+            </h5>
+            <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+              {divineTrips.map((trip) => (
+                <li key={trip}>
+                  <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
                     {trip}
                   </a>
                 </li>

@@ -144,7 +144,12 @@ export default function PackagesPage() {
           Boolean(pkg.isDevine) ||
           pkg.title.toLowerCase().includes("temple") ||
           pkg.title.toLowerCase().includes("kashi") ||
-          pkg.title.toLowerCase().includes("varanasi")
+          pkg.title.toLowerCase().includes("varanasi") ||
+          pkg.title.toLowerCase().includes("chardham") ||
+          pkg.title.toLowerCase().includes("kailash") ||
+          pkg.title.toLowerCase().includes("jyotirlinga") ||
+          pkg.title.toLowerCase().includes("yatra") ||
+          pkg.title.toLowerCase().includes("darshan")
         );
       }
       if (selectedCategory === "romantic") {

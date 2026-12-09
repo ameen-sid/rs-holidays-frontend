@@ -21,7 +21,15 @@ const internationalTrips = [
   "Malaysia",
 ];
 
-const indiaTrips = [
+const domesticCategories = [
+  "Community Trips",
+  "Honeymoon Trips",
+  "Corporate Trips",
+  "Weekend Getaways",
+  "Backpacking Trips",
+];
+
+const indiaDestinations = [
   "Kheerganga Trek",
   "Jispa Getaway",
   "Manali-Leh-Srinagar",
@@ -51,12 +59,12 @@ const indiaTrips = [
   "Meghalaya Backpacking",
 ];
 
-const groupTours = [
-  "Community Trips",
-  "Honeymoon Trips",
-  "Corporate Trips",
-  "Weekend Getaways",
-  "Backpacking Trips",
+const indiaTrips = [...domesticCategories, ...indiaDestinations];
+
+const divineTrips = [
+  "Chardham Yatra",
+  "Kailash Mansarovar",
+  "Jyotirlinga Darshan",
 ];
 
 const Navbar = () => {
@@ -279,7 +287,7 @@ const Navbar = () => {
 
   const isDivineActive = () => {
     if (!pathname) return false;
-    return groupTours.some(
+    return divineTrips.some(
       (trip) => pathname.toLowerCase().includes(trip.toLowerCase().replace(/\s+/g, "-"))
     );
   };
@@ -354,6 +362,12 @@ const Navbar = () => {
 
           {/* Centered Desktop Nav Links with Controlled, Balanced Spacing */}
           <nav className="navbar-top-links mx-3 mx-xl-4">
+            <Link
+              href="/"
+              className={`nav-top-link ${isTopActive("/") ? "active" : ""}`}
+            >
+              Home
+            </Link>
             <Link
               href="/packages"
               className={`nav-top-link ${isTopActive("/packages") ? "active" : ""}`}
@@ -655,19 +669,23 @@ const Navbar = () => {
                   className="dropdown-menu bg-white shadow nav-dropdown"
                   style={{ maxHeight: "360px", overflowY: "auto" }}
                 >
-                  {indiaTrips.map((trip, index) => (
+                  <li className="dropdown-header text-uppercase text-danger fw-bold small px-3 pt-2 pb-1">
+                    Special Categories
+                  </li>
+                  {domesticCategories.map((trip, index) => (
                     <li
-                      key={index}
+                      key={`cat-${index}`}
                       className="px-3 py-2 text-dark small dropdown-item-hover rounded"
                     >
                       <Link
                         href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
-                        className="text-decoration-none text-dark d-block"
+                        className="text-decoration-none text-dark d-block fw-semibold"
                       >
                         {trip}
                       </Link>
                     </li>
                   ))}
+
                 </ul>
               </div>
             </li>
@@ -699,7 +717,7 @@ const Navbar = () => {
                 </ul>
               </div>
             </li>
-            {/* Group Tours */}
+            {/* Divine Pathways */}
             <li
               className="text-white fw-semibold z-2000"
               style={{ cursor: "pointer" }}
@@ -714,14 +732,14 @@ const Navbar = () => {
                   Divine Pathways
                 </button>
                 <ul className="dropdown-menu bg-white shadow nav-dropdown">
-                  {groupTours.map((trip, index) => (
+                  {divineTrips.map((trip, index) => (
                     <li
                       key={index}
                       className="px-3 py-2 text-dark small dropdown-item-hover rounded"
                     >
                       <Link
-                        href={`/places/${trip}`}
-                        className="text-decoration-none text-dark d-block"
+                        href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
+                        className="text-decoration-none text-dark d-block fw-semibold"
                       >
                         {trip}
                       </Link>

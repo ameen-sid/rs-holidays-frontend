@@ -19,6 +19,12 @@ export interface PackageData {
   bestFor: string;
   itinerary: ItineraryDay[];
   importantDetails: string[];
+  isDevine?: boolean;
+  isDomestic?: boolean;
+  isLuxury?: boolean;
+  isRomantic?: boolean;
+  isHeritage?: boolean;
+  isLastMinute?: boolean;
 }
 
 export const ALL_PACKAGES: PackageData[] = [
@@ -771,6 +777,251 @@ export const ALL_PACKAGES: PackageData[] = [
       "Cherrapunji is one of the wettest places on Earth — rain gear recommended.",
       "Best time: October to April for clearest views.",
       "5 nights accommodation on sharing basis."
+    ]
+  },
+  {
+    id: 101,
+    slug: "chardham-yatra",
+    title: "Chardham Yatra",
+    fullName: "Sacred Uttarakhand Chardham Yatra (Yamunotri, Gangotri, Kedarnath & Badrinath)",
+    state: "Uttarakhand",
+    duration: "10 Days / 9 Nights (Haridwar to Haridwar)",
+    price: "32,999",
+    image: "/images/chopta-deoriatal-trek.png",
+    video: "/videos/waterfall.mp4",
+    rating: "4.95",
+    reviews: "520+",
+    bestFor: "Pilgrimage, Spiritual Awakening, Himalayan Sacred Shrines",
+    isDevine: true,
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 1", title: "Haridwar to Barkot", description: "Scenic drive via Mussoorie & Kempty Falls to Barkot with views of Bandarpoonch peaks." },
+      { day: "Day 2", title: "Barkot - Yamunotri Dham - Barkot", description: "Trek 6 km from Janki Chatti to Yamunotri Temple; holy dip in Surya Kund and Divya Shila darshan." },
+      { day: "Day 3", title: "Barkot to Uttarkashi", description: "Drive along Bhagirathi river, visit ancient Kashi Vishwanath Temple in Uttarkashi." },
+      { day: "Day 4", title: "Uttarkashi - Gangotri Dham - Uttarkashi", description: "Drive to Gangotri Dham via Harsil valley; holy dip in Bhagirathi & Gangotri temple darshan." },
+      { day: "Day 5", title: "Uttarkashi to Guptkashi / Sitapur", description: "Drive along Mandakini river with views of snow-clad peaks; prepare for Kedarnath yatra." },
+      { day: "Day 6", title: "Sonprayag to Kedarnath Dham", description: "16 km holy trek or helicopter ride to sacred Kedarnath Temple; evening Aarti & night stay." },
+      { day: "Day 7", title: "Kedarnath Darshan to Pipalkoti", description: "Morning darshan of Lord Kedarnath; trek down to Gaurikund and drive to Pipalkoti." },
+      { day: "Day 8", title: "Pipalkoti to Badrinath Dham", description: "Visit Joshimath, drive to Badrinath; dip in Tapt Kund, evening Aarti at Badrinarayan temple." },
+      { day: "Day 9", title: "Badrinath to Rudraprayag", description: "Explore Mana Village (Vyas Gufa, Bhim Pul, Saraswati river); drive to Rudraprayag Sangam." },
+      { day: "Day 10", title: "Rudraprayag to Haridwar", description: "Drive via Devprayag Sangam & Rishikesh Laxman Jhula; tour concludes at Haridwar." }
+    ],
+    importantDetails: [
+      "Biometric registration for Chardham Yatra is mandatory for all pilgrims.",
+      "High altitude yatra: carry warm thermals, rain ponchos, walking sticks, and personal medication.",
+      "Best time: May to June & September to November.",
+      "9 nights deluxe hotel & camp accommodation on twin/triple sharing with pure vegetarian meals included.",
+      "Transfers in comfortable AC tempo traveler / SUV with verified mountain drivers."
+    ]
+  },
+  {
+    id: 102,
+    slug: "kailash-mansarovar",
+    title: "Kailash Mansarovar",
+    fullName: "Mount Kailash & Holy Lake Mansarovar Spiritual Pilgrimage Yatra",
+    state: "Tibet / Nepal Border",
+    duration: "14 Days / 13 Nights (Kathmandu to Kathmandu)",
+    price: "1,65,000",
+    image: "/images/zanskar-expedition.png",
+    video: "/videos/ladakh.mp4",
+    rating: "4.98",
+    reviews: "310+",
+    bestFor: "Ultimate Spiritual Odyssey, Holy Dip, Kailash Parikrama (Kora)",
+    isDevine: true,
+    isDomestic: false,
+    itinerary: [
+      { day: "Day 1", title: "Kathmandu Arrival & Briefing", description: "Arrival, check-in, orientation briefing and evening darshan at Pashupatinath Temple." },
+      { day: "Day 2", title: "Kathmandu to Nepalgunj", description: "Flight to Nepalgunj, transfer to hotel and final gear preparation." },
+      { day: "Day 3", title: "Nepalgunj - Simikot - Hilsa to Taklakot", description: "Scenic flights and helicopter transfer to Hilsa border; cross into Tibet and drive to Taklakot." },
+      { day: "Day 4", title: "Taklakot Acclimatization", description: "Rest day for body acclimatization to high Tibet plateau elevation (3,900m)." },
+      { day: "Day 5", title: "Taklakot to Holy Lake Mansarovar", description: "Drive to sacred Lake Mansarovar (4,590m); first darshan of Mount Kailash, holy snan and puja." },
+      { day: "Day 6", title: "Mansarovar to Darchen", description: "Hawan & holy dip at Mansarovar, drive to Darchen (basecamp of Mount Kailash Kora)." },
+      { day: "Day 7", title: "Kora Day 1: Darchen to Dirapuk (12 km)", description: "Trek to Dirapuk monastery facing the dramatic North Face of sacred Mount Kailash." },
+      { day: "Day 8", title: "Kora Day 2: Dirapuk across Dolma La Pass (22 km)", description: "Cross the challenging Dolma La Pass (5,630m), visit sacred Gauri Kund, trek to Zuthulphuk." },
+      { day: "Day 9", title: "Kora Day 3: Zuthulphuk to Darchen & Taklakot", description: "Short 8 km trek completing the holy Kailash circumambulation; drive back to Taklakot." },
+      { day: "Day 10", title: "Taklakot to Hilsa, Simikot & Nepalgunj", description: "Cross border back into Nepal, helicopter to Simikot and connecting flight to Nepalgunj." },
+      { day: "Day 11", title: "Nepalgunj to Kathmandu", description: "Flight back to Kathmandu; certificate distribution ceremony and celebration dinner." },
+      { day: "Day 12", title: "Kathmandu Departure", description: "Transfer to Tribhuvan International Airport for journey home." }
+    ],
+    importantDetails: [
+      "Valid passport with minimum 6 months validity required for Tibet Group Visa.",
+      "High altitude medical fitness certificate is compulsory.",
+      "Includes Tibetan guides, Nepali Sherpa support staff, and dedicated Indian Maharaj cook team.",
+      "Oxygen cylinders, PAC chamber, and medical first-aid kit carried throughout the yatra.",
+      "Best time: May to September during full moon dates."
+    ]
+  },
+  {
+    id: 103,
+    slug: "jyotirlinga-darshan",
+    title: "Jyotirlinga Darshan",
+    fullName: "Divya Jyotirlinga Darshan Circuit (Mahakaleshwar, Omkareshwar, Somnath & Nageshwar)",
+    state: "Madhya Pradesh & Gujarat",
+    duration: "7 Days / 6 Nights (Indore to Ahmedabad)",
+    price: "24,999",
+    image: "/images/himachal-explorer.png",
+    video: "/videos/banner-video.mp4",
+    rating: "4.92",
+    reviews: "440+",
+    bestFor: "Shiva Pilgrimage, Bhasma Aarti, Seashore Temple, Sacred Corridor",
+    isDevine: true,
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 1", title: "Indore Arrival to Ujjain", description: "Pick up from Indore airport/station; drive to holy city Ujjain and visit Mahakal Lok Corridor." },
+      { day: "Day 2", title: "Mahakaleshwar Bhasma Aarti & Omkareshwar", description: "Witness auspicious early morning Bhasma Aarti at Mahakaleshwar Jyotirlinga; drive to Omkareshwar." },
+      { day: "Day 3", title: "Omkareshwar to Indore & Transfer to Gujarat", description: "Darshan at Omkareshwar & Mamleshwar Jyotirlinga, Narmada boat ride; train/flight to Rajkot/Dwarka." },
+      { day: "Day 4", title: "Dwarka Darshan & Aarti", description: "Visit Dwarkadhish Jagat Mandir, Gomti Ghat, and attend the grand evening Sandhya Aarti." },
+      { day: "Day 5", title: "Nageshwar Jyotirlinga & Bet Dwarka", description: "Darshan of Nageshwar Jyotirlinga (one of 12 sacred shrines), visit Bet Dwarka and Rukmini Temple." },
+      { day: "Day 6", title: "Somnath Jyotirlinga Darshan", description: "Drive to Prabhas Patan; darshan at iconic Somnath Temple by the Arabian Sea, light & sound show." },
+      { day: "Day 7", title: "Somnath to Ahmedabad Departure", description: "Visit Bhalka Tirth and Triveni Sangam; drive to Ahmedabad for flight/train departure." }
+    ],
+    importantDetails: [
+      "VIP Darshan and Bhasma Aarti slot coordination included.",
+      "Strict traditional dress code required for sanctum sanctorum entry (Dhoti/Kurta for men, Saree/Suit for women).",
+      "Pure vegetarian satvik breakfast and dinner provided every day.",
+      "Air-conditioned luxury coach / sedan transfers with dedicated tour escort.",
+      "Govt ID proof (Aadhaar / Voter ID) mandatory for temple security clearances."
+    ]
+  },
+  {
+    id: 104,
+    slug: "community-trips",
+    title: "Community Trips",
+    fullName: "RS Holidays Group Community Adventure Tour",
+    state: "All India Special",
+    duration: "6 Days / 5 Nights",
+    price: "16,499",
+    image: "/images/kheerganga-trek.png",
+    video: "/videos/waterfall.mp4",
+    rating: "4.9",
+    reviews: "260+",
+    bestFor: "Solo Travelers, Group Fun, Networking, Bonfire & Music",
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 1", title: "Meet & Greet", description: "Welcome icebreaker session, group briefing, and evening bonfire with acoustic music." },
+      { day: "Day 2", title: "Scenic Exploration", description: "Guided exploration of local valleys, hidden trails, and vibrant community cafe culture." },
+      { day: "Day 3", title: "Adventure Activities", description: "Group rafting, trekking, and thrilling outdoor sports led by certified trip leaders." },
+      { day: "Day 4", title: "Cultural Exchange", description: "Local village experience, traditional cooking session, and group photography tour." },
+      { day: "Day 5", title: "Gala Night & Camping", description: "Special farewell gala night under the stars with barbecue, games, and memories." },
+      { day: "Day 6", title: "Departure", description: "Group photo session and departure with lifelong friendships made." }
+    ],
+    importantDetails: [
+      "Curated specially for like-minded travelers and solo explorers.",
+      "Includes dedicated RS Holidays trip captain for seamless group coordination.",
+      "Stays in premium community hostels, boutique resorts, or Swiss camps.",
+      "Meals, transfers, and activities as per itinerary included."
+    ]
+  },
+  {
+    id: 105,
+    slug: "honeymoon-trips",
+    title: "Honeymoon Trips",
+    fullName: "Romantic Bliss Honeymoon Escape Package",
+    state: "Himachal & Kashmir Special",
+    duration: "6 Days / 5 Nights",
+    price: "34,999",
+    image: "/images/kashmir.png",
+    video: "/videos/waterfall.mp4",
+    rating: "4.96",
+    reviews: "380+",
+    bestFor: "Newlyweds, Couples, Candlelight Dinner, Scenic Vistas",
+    isDomestic: true,
+    isRomantic: true,
+    itinerary: [
+      { day: "Day 1", title: "Romantic Welcome", description: "Private airport/station pickup with flower bouquet and luxury resort check-in; honeymoon cake cutting." },
+      { day: "Day 2", title: "Scenic Valley Sightseeing", description: "Private cab tour to breathtaking valley viewpoints, apple orchards, and couple photography spots." },
+      { day: "Day 3", title: "Adventure & Leisure", description: "Cable car ride to snow points, followed by romantic couple spa relaxation session." },
+      { day: "Day 4", title: "Candlelight Dinner Under the Stars", description: "Special curated multi-course candlelight dinner with custom decor, music, and wine." },
+      { day: "Day 5", title: "Private Lake Cruise / Shikara Ride", description: "Sunset shikara ride or serene lake walk followed by boutique souvenir shopping." },
+      { day: "Day 6", title: "Sweet Departure", description: "Leisure breakfast and private drop-off for flight/train with unforgettable memories." }
+    ],
+    importantDetails: [
+      "Private AC luxury sedan exclusively for the couple throughout the trip.",
+      "Flower bed decoration and complimentary champagne/wine included on Day 1.",
+      "4-star and 5-star mountain/beachfront romantic resort options.",
+      "Special couple photoshoot session included."
+    ]
+  },
+  {
+    id: 106,
+    slug: "corporate-trips",
+    title: "Corporate Trips",
+    fullName: "Corporate Offsite Retreat & Team Building Expedition",
+    state: "Goa / Jim Corbett / Rishikesh",
+    duration: "4 Days / 3 Nights",
+    price: "18,999",
+    image: "/images/corporate-tour.png",
+    video: "/videos/banner-video.mp4",
+    rating: "4.88",
+    reviews: "150+ Companies",
+    bestFor: "Team Building, Corporate Offsites, Strategy Sessions, Leadership Retreats",
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 1", title: "Corporate Welcome & Conference", description: "Smooth check-in, welcome refreshments, afternoon keynote/conference room setup, and icebreakers." },
+      { day: "Day 2", title: "Team Building Outdoor Challenges", description: "Structured team-building activities, problem-solving races, and adrenaline-fueled challenges." },
+      { day: "Day 3", title: "Leadership Workshop & Cocktail Gala", description: "Morning strategy brainstorm followed by evening cocktail networking gala with DJ & awards." },
+      { day: "Day 4", title: "Wellness & Departure", description: "Morning sunrise yoga / nature walk, team brunch, and return transfer." }
+    ],
+    importantDetails: [
+      "Full AV-equipped conference banquet halls available on request.",
+      "Customizable team challenges managed by professional corporate facilitators.",
+      "GST billing and dedicated corporate travel relationship manager provided.",
+      "Accommodates groups from 20 to 500+ professionals comfortably."
+    ]
+  },
+  {
+    id: 107,
+    slug: "weekend-getaways",
+    title: "Weekend Getaways",
+    fullName: "Quick Weekend Rejuvenation Escape",
+    state: "Himachal & Uttarakhand Special",
+    duration: "3 Days / 2 Nights",
+    price: "7,999",
+    image: "/images/jispa-getaway.png",
+    video: "/videos/waterfall.mp4",
+    rating: "4.85",
+    reviews: "410+",
+    bestFor: "Short Breaks, Quick Escapes, City Detox, Scenic Mountains",
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 0", title: "Friday Night Departure", description: "Overnight comfortable AC coach journey from Delhi NCR." },
+      { day: "Day 1", title: "Saturday Morning Arrival", description: "Check-in at scenic hill retreat, cafe breakfast, afternoon trail walk and sunset viewpoint." },
+      { day: "Day 2", title: "Sunday Adventure & Relaxation", description: "Short trek or river chill session, local handicrafts shopping, and evening departure back to city." },
+      { day: "Day 3", title: "Monday Early Morning Return", description: "Reach back in time fresh for the workweek." }
+    ],
+    importantDetails: [
+      "Zero leave required: timed perfectly around Friday night to Monday morning.",
+      "Stay in boutique hill resorts with mountain view balconies.",
+      "All transfers, breakfast, and guided sightseeing included."
+    ]
+  },
+  {
+    id: 108,
+    slug: "backpacking-trips",
+    title: "Backpacking Trips",
+    fullName: "Thrill-Seekers Himalayan Backpacking Odyssey",
+    state: "Himachal & Ladakh",
+    duration: "7 Days / 6 Nights",
+    price: "15,499",
+    image: "/images/himachal.png",
+    video: "/videos/ladakh.mp4",
+    rating: "4.93",
+    reviews: "320+",
+    bestFor: "Backpackers, Offbeat Trails, Homestays, Budget Explorers",
+    isDomestic: true,
+    itinerary: [
+      { day: "Day 1", title: "Base Camp Arrival", description: "Meet fellow backpackers, gear check, and orientation over local mountain tea." },
+      { day: "Day 2", title: "Offbeat Valley Trek", description: "Hike along glacial streams and pine forests to untouched mountain villages." },
+      { day: "Day 3", title: "High Pass Crossing", description: "Cross high Himalayan passes with breathtaking 360-degree panoramic snow views." },
+      { day: "Day 4", title: "Traditional Homestay Experience", description: "Live with local Himalayan families, taste authentic cuisine, and learn regional folklore." },
+      { day: "Day 5", title: "Wilderness River Camp", description: "Camp beside pristine rivers with stargazing and outdoor campfire storytelling." },
+      { day: "Day 6", title: "Downhill Hike & Celebration", description: "Trek back down to town, celebratory feast with the squad." },
+      { day: "Day 7", title: "Departure", description: "Trip ends with unforgettable backpacking memories." }
+    ],
+    importantDetails: [
+      "Designed for young adventurers and budget travelers.",
+      "Includes mountain guides, homestay stays, and camping equipment (tents/sleeping bags).",
+      "Moderate physical fitness recommended for daily hiking stretches."
     ]
   }
 ];
