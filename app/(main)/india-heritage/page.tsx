@@ -16,7 +16,7 @@ import {
   X,
   Search,
   Filter,
-  ChevronRight,
+  ChevronRight, ChevronLeft, ScrollText, Ticket, Car,
   Hotel,
   Award,
   Crown,
@@ -514,7 +514,7 @@ export default function IndiaHeritagePage() {
                 aria-label="Previous Heritage Tours"
                 style={{ position: "static", transform: "none" }}
               >
-                ❮
+                <ChevronLeft size={18} />
               </button>
               <button
                 type="button"
@@ -523,7 +523,7 @@ export default function IndiaHeritagePage() {
                 aria-label="Next Heritage Tours"
                 style={{ position: "static", transform: "none" }}
               >
-                ❯
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
@@ -549,7 +549,7 @@ export default function IndiaHeritagePage() {
                     </div>
 
                     <div className="events-card-action-icon red">
-                      👑
+                      <Crown size={18} />
                     </div>
                   </div>
 
@@ -711,7 +711,7 @@ export default function IndiaHeritagePage() {
           <div className="row g-4">
             <div className="col-md-6 col-lg-3">
               <div className="events-why-card">
-                <div className="events-why-icon-wrap">🏰</div>
+                <div className="events-why-icon-wrap"><Landmark size={26} /></div>
                 <h4>Palace &amp; Haveli Stays</h4>
                 <p>
                   Stay in authentic restored royal palaces and luxury boutique havelis steeped in authentic regal history.
@@ -721,7 +721,7 @@ export default function IndiaHeritagePage() {
 
             <div className="col-md-6 col-lg-3">
               <div className="events-why-card">
-                <div className="events-why-icon-wrap">📜</div>
+                <div className="events-why-icon-wrap"><ScrollText size={26} /></div>
                 <h4>Historian Storytellers</h4>
                 <p>
                   Govt.-certified cultural storytellers and archaeologists reveal hidden architecture tales and folklore.
@@ -731,7 +731,7 @@ export default function IndiaHeritagePage() {
 
             <div className="col-md-6 col-lg-3">
               <div className="events-why-card">
-                <div className="events-why-icon-wrap">🎟️</div>
+                <div className="events-why-icon-wrap"><Ticket size={26} /></div>
                 <h4>VIP Entry &amp; Aarti Passes</h4>
                 <p>
                   Skip long public queues with priority monument access, private boat seating, and special temple passes.
@@ -741,7 +741,7 @@ export default function IndiaHeritagePage() {
 
             <div className="col-md-6 col-lg-3">
               <div className="events-why-card">
-                <div className="events-why-icon-wrap">🚗</div>
+                <div className="events-why-icon-wrap"><Car size={26} /></div>
                 <h4>Chauffeured Luxury</h4>
                 <p>
                   Impeccable AC luxury vehicle transfers, punctual airport escorts, and 24/7 on-ground concierge care.
@@ -792,7 +792,7 @@ export default function IndiaHeritagePage() {
               onClick={() => setActiveModalItem(null)}
               aria-label="Close Modal"
             >
-              ✕
+              <X size={18} />
             </button>
 
             <div className="position-relative" style={{ height: "250px" }}>
@@ -819,7 +819,7 @@ export default function IndiaHeritagePage() {
                 </span>
                 <h3 className="fw-bold m-0 fs-3 font-serif">{activeModalItem.title}</h3>
                 <small className="opacity-75">
-                  📍 {activeModalItem.location} • ◷ {activeModalItem.duration}
+                  <span className="d-inline-flex align-items-center gap-1"><MapPin size={13} /> {activeModalItem.location}</span> • <span className="d-inline-flex align-items-center gap-1"><Clock size={13} /> {activeModalItem.duration}</span>
                 </small>
               </div>
             </div>
@@ -903,7 +903,7 @@ export default function IndiaHeritagePage() {
                 </>
               ) : (
                 <div className="text-center py-5">
-                  <div className="display-4 mb-3">🎉</div>
+                  <div className="d-inline-flex text-success mb-3"><CheckCircle2 size={54} strokeWidth={1.8} /></div>
                   <h4 className="fw-bold text-dark mb-2">
                     Inquiry Received Successfully!
                   </h4>

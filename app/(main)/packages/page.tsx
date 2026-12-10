@@ -73,14 +73,14 @@ function mapBackendToPackageData(b: BackendPackage): ExtendedPackageData {
 
 const CATEGORY_FILTERS = [
   { id: "all", label: "All Packages", icon: Compass },
-  { id: "lastmin", label: "⚡ Last Minute", icon: Zap },
-  { id: "domestic", label: "🇮🇳 Domestic Escapes", icon: MapPin },
-  { id: "international", label: "✈️ International Trips", icon: Globe },
-  { id: "luxury", label: "✨ Luxury Packages", icon: Sparkles },
-  { id: "devine", label: "🙏 Divine Pathways", icon: Shield },
-  { id: "weekend", label: "🏖️ Weekend Getaways", icon: Calendar },
-  { id: "romantic", label: "💖 Romantic Escapes", icon: Heart },
-  { id: "heritage", label: "🏰 India Heritage", icon: Compass },
+  { id: "lastmin", label: "Last Minute", icon: Zap },
+  { id: "domestic", label: "Domestic Escapes", icon: MapPin },
+  { id: "international", label: "International Trips", icon: Globe },
+  { id: "luxury", label: "Luxury Packages", icon: Sparkles },
+  { id: "devine", label: "Divine Pathways", icon: Shield },
+  { id: "weekend", label: "Weekend Getaways", icon: Calendar },
+  { id: "romantic", label: "Romantic Escapes", icon: Heart },
+  { id: "heritage", label: "India Heritage", icon: Compass },
 ];
 
 export default function PackagesPage() {
@@ -211,16 +211,14 @@ export default function PackagesPage() {
         <div className="bg-rs-gradient rounded-4 p-4 p-md-5 text-white mb-5 shadow-lg position-relative overflow-hidden">
           <div className="position-relative z-2">
             <div className="d-flex align-items-center gap-2 mb-3 flex-wrap">
-              <span className="badge bg-white text-danger fw-bold text-uppercase px-3 py-2 rounded-pill shadow-sm">
-                ✦ TOUR PACKAGES & EXPEDITIONS ✦
+              <span className="badge bg-white text-danger fw-bold text-uppercase px-3 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-2">
+                <Sparkles size={14} /> TOUR PACKAGES &amp; EXPEDITIONS
               </span>
             </div>
             <h1 className="fw-bold display-5 mb-3">
-              Handcrafted Indian & Global <span className="fst-italic text-warning">Holiday Packages</span>
+              Indian & Global <span className="fst-italic text-warning">Holiday Packages</span>
             </h1>
-            <p className="fs-6 text-white-50 max-w-700">
-              Explore detailed day-wise itineraries, high-altitude treks, cultural expeditions, last-minute deals, and luxury getaways.
-            </p>
+
           </div>
         </div>
 
@@ -247,11 +245,10 @@ export default function PackagesPage() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`btn rounded-pill px-3 py-2 text-nowrap d-inline-flex align-items-center gap-2 transition-all ${
-                    isSelected
-                      ? "btn-danger fw-bold shadow-sm"
-                      : "btn-outline-secondary border-0 bg-light text-dark hover-light"
-                  }`}
+                  className={`btn rounded-pill px-3 py-2 text-nowrap d-inline-flex align-items-center gap-2 transition-all ${isSelected
+                    ? "btn-danger fw-bold shadow-sm"
+                    : "btn-outline-secondary border-0 bg-light text-dark hover-light"
+                    }`}
                   style={{ fontSize: "13.5px" }}
                 >
                   <Icon size={15} />
@@ -265,7 +262,7 @@ export default function PackagesPage() {
         {/* =========================================
             STATE FILTERS & SEARCH
         ========================================= */}
-        <div className="bg-white rounded-4 p-3 p-md-4 shadow-sm mb-5">
+        {/* <div className="bg-white rounded-4 p-3 p-md-4 shadow-sm mb-5">
           <div className="row g-3 align-items-center mb-3">
             <div className="col-12 col-md-6">
               <div className="d-flex align-items-center gap-2">
@@ -294,25 +291,23 @@ export default function PackagesPage() {
             </div>
           </div>
 
-          {/* State Filter Pills */}
           <div className="d-flex flex-wrap gap-2 pt-2 border-top">
             {states.map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setSelectedState(st)}
-                className={`btn rounded-pill px-3 py-1 text-nowrap transition-all ${
-                  selectedState === st
-                    ? "btn-danger fw-bold shadow-sm"
-                    : "btn-outline-secondary border-0 bg-light text-dark"
-                }`}
+                className={`btn rounded-pill px-3 py-1 text-nowrap transition-all ${selectedState === st
+                  ? "btn-danger fw-bold shadow-sm"
+                  : "btn-outline-secondary border-0 bg-light text-dark"
+                  }`}
                 style={{ fontSize: "13px" }}
               >
                 {st === "All" ? `All Regions` : st}
               </button>
             ))}
           </div>
-        </div>
+        </div> */}
 
         {/* =========================================
             PACKAGES GRID
@@ -346,68 +341,91 @@ export default function PackagesPage() {
           </div>
         ) : (
           <div className="row g-4">
-            {filteredPackages.map((pkg) => (
-              <div key={pkg.id} className="col-12 col-md-6 col-lg-4 col-xxl-3">
-                <div className="card h-100 border-0 rounded-4 shadow-sm overflow-hidden package-card-hover transition-all">
-                  <div className="position-relative">
-                    <img
-                      src={pkg.image}
-                      alt={pkg.title}
-                      className="card-img-top object-fit-cover"
-                      style={{ height: "230px" }}
-                    />
-                    <div className="position-absolute top-0 end-0 m-3 d-flex flex-column gap-1 align-items-end">
-                      <span className="badge bg-white text-dark shadow-sm px-3 py-2 rounded-pill fw-bold">
-                        ★ {pkg.rating}
-                      </span>
-                      {pkg.isLastMinute && (
-                        <span className="badge bg-danger text-white shadow-sm px-2 py-1 rounded-pill small fw-bold">
-                          ⚡ Last Minute
-                        </span>
-                      )}
-                      {pkg.isLuxury && (
-                        <span className="badge bg-warning text-dark shadow-sm px-2 py-1 rounded-pill small fw-bold">
-                          ★ Luxury
-                        </span>
-                      )}
-                    </div>
-                    <div className="position-absolute bottom-0 start-0 m-3">
-                      <span className="badge bg-dark bg-opacity-75 text-white px-3 py-1 rounded-pill">
-                        {pkg.state}
-                      </span>
-                    </div>
-                  </div>
+            {filteredPackages.map((pkg) => {
+              const shortDuration = pkg.duration ? pkg.duration.split("(")[0].trim() : "";
+              const waveGradId = `pkg-wave-grad-${pkg.id}`;
+              return (
+                <div key={pkg.id} className="col-12 col-md-6 col-lg-4 col-xxl-3">
+                  <Link
+                    href={`/packages/${pkg.slug}`}
+                    className="pkg-wave-card text-decoration-none d-flex flex-column h-100"
+                  >
+                    <div className="pkg-wave-media">
+                      <img
+                        src={pkg.image}
+                        alt={pkg.title}
+                        className="pkg-wave-img"
+                        loading="lazy"
+                      />
 
-                  <div className="card-body p-4 d-flex flex-column justify-content-between">
-                    <div>
-                      <h5 className="fw-bold text-dark mb-2 line-clamp-1">{pkg.title}</h5>
-                      <p className="text-muted small mb-3 line-clamp-2">{pkg.bestFor}</p>
-
-                      <div className="d-flex align-items-center gap-3 text-secondary small mb-3">
-                        <div className="d-flex align-items-center gap-1">
-                          <Clock size={15} className="text-danger" />
-                          <span>{pkg.duration}</span>
-                        </div>
+                      {/* Top-right rating pill */}
+                      <div className="pkg-wave-rating">
+                        <svg
+                          className="pkg-wave-star"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z" />
+                        </svg>
+                        <span>{pkg.rating}</span>
                       </div>
-                    </div>
 
-                    <div className="pt-3 border-top d-flex align-items-center justify-content-between">
-                      <div>
-                        <span className="text-muted extra-small d-block">Starting from</span>
-                        <span className="fw-bold fs-5 text-danger">{formatPrice(Number(pkg.price))}</span>
-                      </div>
-                      <Link
-                        href={`/packages/${pkg.slug}`}
-                        className="btn btn-outline-danger rounded-pill px-3 btn-sm d-flex align-items-center gap-1 fw-semibold hover-fill"
+                      {/* Signature S-curve wave divider with red-to-blue gradient edge */}
+                      <svg
+                        className="pkg-wave-divider"
+                        viewBox="0 0 400 56"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
                       >
-                        <span>View Details</span>
-                        <ArrowRight size={14} />
-                      </Link>
+                        <defs>
+                          <linearGradient id={waveGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#e30613" />
+                            <stop offset="55%" stopColor="#b01552" />
+                            <stop offset="100%" stopColor="#2e3192" />
+                          </linearGradient>
+                        </defs>
+                        {/* White wave base */}
+                        <path
+                          d="M0,30 C85,3 175,23 265,40 C320,50 365,47 400,35 L400,60 L0,60 Z"
+                          fill="#ffffff"
+                        />
+                        {/* Gradient ribbon strictly along the top curve (never reaches bottom seam) */}
+                        <path
+                          d="M0,24 C85,-4 175,18 265,36 C320,47 365,44 400,32 L400,37 C365,49 320,52 265,42 C175,25 85,5 0,32 Z"
+                          fill={`url(#${waveGradId})`}
+                        />
+                      </svg>
                     </div>
-                  </div>
+
+                    <div className="pkg-wave-body d-flex flex-column flex-grow-1 justify-content-between">
+                      <div>
+                        <div className="pkg-wave-location">
+                          <svg
+                            className="pkg-wave-pin"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                          </svg>
+                          <span className="pkg-wave-state">{pkg.state}</span>
+                        </div>
+
+                        <h5 className="pkg-wave-title">{pkg.title}</h5>
+                      </div>
+
+                      <div className="pkg-wave-footer">
+                        <Calendar size={18} strokeWidth={2} className="pkg-wave-cal-icon" />
+                        <span className="pkg-wave-duration">{shortDuration}</span>
+                      </div>
+                    </div>
+
+                    <div className="pkg-wave-bottom-bar" aria-hidden="true" />
+                  </Link>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

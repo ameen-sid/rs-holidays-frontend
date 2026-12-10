@@ -708,6 +708,7 @@ body {
     font-size: 16px;
   }
 }
+
 /* =====================================================
    GLOBAL RESPONSIVENESS & 1800px+ WIDESCREEN ENHANCEMENT
    Ensures all frontend pages utilize modern widescreen
@@ -716,12 +717,14 @@ body {
 ===================================================== */
 
 @media (min-width: 1400px) {
+
   .container,
   .container-lg,
   .container-xl,
   .container-xxl {
     max-width: 1360px;
   }
+
   .trips-controls {
     max-width: 1420px;
     padding: 0 20px;
@@ -729,12 +732,14 @@ body {
 }
 
 @media (min-width: 1600px) {
+
   .container,
   .container-lg,
   .container-xl,
   .container-xxl {
     max-width: 1540px !important;
   }
+
   .trips-controls {
     max-width: 1560px;
     padding: 0 28px;
@@ -742,6 +747,7 @@ body {
 }
 
 @media (min-width: 1800px) {
+
   .container,
   .container-lg,
   .container-xl,
@@ -845,11 +851,13 @@ body {
     padding: 0 16px;
     pointer-events: auto;
   }
+
   .trip-control-btn {
     width: 40px;
     height: 40px;
     font-size: 17px;
   }
+
   .rs-wide-container {
     padding-left: 1rem;
     padding-right: 1rem;

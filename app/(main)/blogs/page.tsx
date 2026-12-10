@@ -1,5 +1,21 @@
 'use client'
 import React, { useMemo, useState, useEffect } from "react";
+import {
+  Sparkles,
+  ArrowUpRight,
+  Plane,
+  LayoutGrid,
+  MapPin,
+  Mountain,
+  Users,
+  Wallet,
+  Calendar,
+  Landmark,
+  Heart,
+  Compass,
+  AlertTriangle,
+  PenLine,
+} from "lucide-react";
 import "@/src/styles/blogs.css";
 import { blogsApi, BackendBlog } from "@/src/services/api";
 
@@ -9,7 +25,7 @@ function parseImages(raw?: string | null): string[] {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed.filter(Boolean);
-  } catch {/* not json */}
+  } catch {/* not json */ }
   // fallback: comma-separated
   return raw.split(",").map(s => s.trim()).filter(Boolean);
 }
@@ -126,7 +142,7 @@ const Blogs = () => {
                 </a>
 
                 <div className="blogs-weekly-note">
-                  <span className="blogs-note-icon">✦</span>
+                  <span className="blogs-note-icon"><Sparkles size={15} /></span>
                   New stories every week
                 </div>
               </div>
@@ -180,13 +196,13 @@ const Blogs = () => {
 
                     <a href={`/blogs/${featuredPost.slug}`}>
                       Read Story
-                      <span>↗</span>
+                      <ArrowUpRight size={16} />
                     </a>
                   </div>
                 )}
 
                 <div className="blogs-flight-path">
-                  <span>✈</span>
+                  <Plane size={18} />
                 </div>
               </div>
             </div>
@@ -253,18 +269,18 @@ const Blogs = () => {
                 className={`blogs-category-btn ${activeCategory === category ? "active" : ""}`}
                 onClick={() => handleCategoryChange(category)}
               >
-                {category === "All" && <span>▦</span>}
-                {category === "Destinations" && <span>⌖</span>}
-                {category === "Travel Tips" && <span>✦</span>}
-                {category === "Adventure" && <span>△</span>}
-                {category === "Family Trips" && <span>♧</span>}
-                {category === "Budget Travel" && <span>₹</span>}
-                {category === "Weekend Getaways" && <span>◫</span>}
-                {category === "Destination Guide" && <span>⌖</span>}
-                {category === "Heritage & Culture" && <span>🏛</span>}
-                {category === "Luxury Travel" && <span>✦</span>}
-                {category === "Honeymoon" && <span>♥</span>}
-                {category === "Solo Travel" && <span>🧭</span>}
+                {category === "All" && <LayoutGrid size={14} />}
+                {category === "Destinations" && <MapPin size={14} />}
+                {category === "Travel Tips" && <Sparkles size={14} />}
+                {category === "Adventure" && <Mountain size={14} />}
+                {category === "Family Trips" && <Users size={14} />}
+                {category === "Budget Travel" && <Wallet size={14} />}
+                {category === "Weekend Getaways" && <Calendar size={14} />}
+                {category === "Destination Guide" && <MapPin size={14} />}
+                {category === "Heritage & Culture" && <Landmark size={14} />}
+                {category === "Luxury Travel" && <Sparkles size={14} />}
+                {category === "Honeymoon" && <Heart size={14} />}
+                {category === "Solo Travel" && <Compass size={14} />}
                 {category === "All" ? "All Stories" : category}
               </button>
             ))}
@@ -389,7 +405,7 @@ const Blogs = () => {
           {/* Error state */}
           {error && (
             <div className="alert alert-warning text-center rounded-3 py-4">
-              <div style={{ fontSize: "2rem" }}>⚠️</div>
+              <div className="d-inline-flex text-warning mb-1"><AlertTriangle size={34} /></div>
               <h5 className="mt-2">Could not load blog posts</h5>
               <p className="text-muted small mb-3">{error}</p>
               <button
@@ -458,9 +474,16 @@ const Blogs = () => {
 
                       {post.author && (
                         <div className="d-flex align-items-center gap-2 mb-2" style={{ fontSize: "0.8rem", color: "#64748b" }}>
-                          <span>✍️</span>
+                          <PenLine size={13} />
                           <span>{post.author}</span>
-                          {post.destination && <><span>·</span><span>📍 {post.destination}</span></>}
+                          {post.destination && (
+                            <>
+                              <span>·</span>
+                              <span className="d-inline-flex align-items-center gap-1">
+                                <MapPin size={13} /> {post.destination}
+                              </span>
+                            </>
+                          )}
                         </div>
                       )}
 
@@ -481,7 +504,7 @@ const Blogs = () => {
           {/* Empty state */}
           {!loading && !error && posts.length === 0 && (
             <div className="blogs-no-results">
-              <div className="blogs-no-results-icon">✈</div>
+              <div className="blogs-no-results-icon"><Plane size={34} /></div>
 
               <h3>No stories found</h3>
 
@@ -542,7 +565,7 @@ const Blogs = () => {
         <div className="container">
           <div className="blogs-newsletter">
             <div className="blogs-newsletter-decoration blogs-deco-left">
-              ✈
+              <Plane size={38} />
             </div>
 
             <div className="blogs-newsletter-content">
@@ -577,7 +600,6 @@ const Blogs = () => {
                 </button>
               </div>
 
-              <small>No spam. Just travel inspiration.</small>
             </form>
 
             <div className="blogs-newsletter-decoration blogs-deco-right">

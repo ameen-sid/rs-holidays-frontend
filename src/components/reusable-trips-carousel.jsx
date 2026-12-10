@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../../src/styles/reusable-trips-carousel.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
@@ -142,7 +143,7 @@ const ReusableTripsCarousel = ({
         <div className="trips-carousel">
           {trips.map((trip, index) => {
             const position = getPosition(index);
-            const isVisible = Math.abs(position) <= 3;
+            const isVisible = Math.abs(position) <= 2;
 
             if (!isVisible) return null;
 
@@ -161,52 +162,54 @@ const ReusableTripsCarousel = ({
                   }
                 }}
               >
-                {/* IMAGE */}
-
                 <div className="trip-image-wrapper">
-                  <Link href={`/packages/${pkgSlug}`}>
+                  <Link href={`/packages/${pkgSlug}`} className="trip-image-link">
                     <img
                       src={trip.image}
                       alt={`${trip.title || "Holiday Tour"} - ${trip.state ? `${trip.state} Package` : "RS Holidays"}`}
                       loading="lazy"
                     />
                   </Link>
-                </div>
 
-                {/* INFORMATION */}
-
-                {(trip.number || trip.title || trip.state || trip.price) && (
-                  <div className="trip-info">
-                    {trip.state && (
-                      <div className="mb-1">
+                  {(trip.state || trip.title || trip.number) && (
+                    <div className="trip-card-sheet">
+                      {trip.state && (
                         <Link
                           href={stateDestinationUrl}
-                          className="badge bg-rs-gradient text-white rounded-pill px-2 py-1 text-decoration-none shadow-sm d-inline-block hover-scale"
-                          style={{ fontSize: "11px" }}
+                          className="trip-sheet-location"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          {trip.state}
+                          <svg
+                            className="trip-sheet-pin"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                          </svg>
+                          <span className="trip-sheet-state-text">
+                            {trip.state}
+                          </span>
                         </Link>
-                      </div>
-                    )}
+                      )}
 
-                    {trip.number && (
-                      <div className="trip-number">{trip.number}</div>
-                    )}
+                      {trip.number && (
+                        <div className="trip-number">{trip.number}</div>
+                      )}
 
-                    {trip.title && (
-                      <Link
-                        href={`/packages/${pkgSlug}`}
-                        className="trip-title fw-bold text-decoration-none text-dark d-block mb-1"
-                      >
-                        {trip.title}
-                      </Link>
-                    )}
+                      {trip.title && (
+                        <Link
+                          href={`/packages/${pkgSlug}`}
+                          className="trip-sheet-title"
+                        >
+                          {trip.title}
+                        </Link>
+                      )}
 
-                    {/* <div className="d-inline-block badge bg-danger text-white fw-bold px-2 py-1 rounded-pill shadow-sm">
-                      {formatPrice(trip.price || 999)}
-                    </div> */}
-                  </div>
-                )}
+                      <span className="trip-sheet-accent" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -221,7 +224,7 @@ const ReusableTripsCarousel = ({
               onClick={prevSlide}
               aria-label="Previous trip"
             >
-              ←
+              <ChevronLeft size={22} strokeWidth={2.75} />
             </button>
 
             <button
@@ -230,7 +233,7 @@ const ReusableTripsCarousel = ({
               onClick={nextSlide}
               aria-label="Next trip"
             >
-              →
+              <ChevronRight size={22} strokeWidth={2.75} />
             </button>
           </div>
         </div>

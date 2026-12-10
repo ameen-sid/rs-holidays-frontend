@@ -58,11 +58,9 @@
 
   border-radius: 20px;
 
-  background: linear-gradient(
-    90deg,
-    #e30613 0%,
-    #2e3192 100%
-  );
+  background: linear-gradient(90deg,
+      #e30613 0%,
+      #2e3192 100%);
 }
 
 .why-choose-heading p {
@@ -181,11 +179,9 @@
   color: #e30613;
 
   background:
-    linear-gradient(
-      145deg,
+    linear-gradient(145deg,
       rgba(227, 6, 19, 0.09),
-      rgba(255, 255, 255, 0.9)
-    );
+      rgba(255, 255, 255, 0.9));
 
   box-shadow:
     0 10px 28px rgba(227, 6, 19, 0.08);
@@ -195,11 +191,9 @@
   color: #2e3192;
 
   background:
-    linear-gradient(
-      145deg,
+    linear-gradient(145deg,
       rgba(46, 49, 146, 0.09),
-      rgba(255, 255, 255, 0.9)
-    );
+      rgba(255, 255, 255, 0.9));
 
   box-shadow:
     0 10px 28px rgba(46, 49, 146, 0.08);
@@ -259,19 +253,15 @@
 }
 
 .why-line-red {
-  background: linear-gradient(
-    90deg,
-    #e30613,
-    #2e3192
-  );
+  background: linear-gradient(90deg,
+      #e30613,
+      #2e3192);
 }
 
 .why-line-blue {
-  background: linear-gradient(
-    90deg,
-    #2e3192,
-    #e30613
-  );
+  background: linear-gradient(90deg,
+      #2e3192,
+      #e30613);
 }
 
 
@@ -311,11 +301,9 @@
   width: 0;
   height: 3px;
 
-  background: linear-gradient(
-    90deg,
-    #e30613,
-    #2e3192
-  );
+  background: linear-gradient(90deg,
+      #e30613,
+      #2e3192);
 
   transform: translateX(-50%);
 
@@ -340,7 +328,7 @@
 
 @media (max-width: 767px) {
   .why-choose-section {
-    padding: 65px 0;
+    padding: 50px 0;
   }
 
   .why-choose-heading {
@@ -351,9 +339,7 @@
     min-height: 350px;
 
     padding:
-      40px
-      25px
-      30px;
+      40px 25px 30px;
   }
 
   .why-card-icon {

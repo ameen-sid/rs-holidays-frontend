@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
 
@@ -174,7 +175,9 @@ export default function BookingsPage() {
                   <button className="btn-outline-sm btn-danger-sm">Cancel</button>
                 )}
                 {b.status === "Completed" && (
-                  <button className="btn-outline-sm btn-review-sm">⭐ Write Review</button>
+                  <button className="btn-outline-sm btn-review-sm d-inline-flex align-items-center gap-1">
+                    <Star size={14} fill="currentColor" /> Write Review
+                  </button>
                 )}
               </div>
             </div>

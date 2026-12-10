@@ -1055,3 +1055,374 @@
     gap: 14px;
   }
 }
+
+/* =====================================================
+   MY PROFILE PAGE — CLEAN REDESIGN
+   (No top mountains or bottom waves)
+===================================================== */
+
+.prof-page {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.prof-header {
+  margin-bottom: 24px;
+}
+
+.prof-title {
+  margin: 0 0 6px;
+  color: #111240;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.prof-subtitle {
+  margin: 0;
+  color: #525870;
+  font-size: 14px;
+}
+
+.prof-header-bar {
+  width: 104px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e11d48 0%, #6b21a8 65%, transparent 100%);
+  margin-top: 12px;
+}
+
+.prof-grid {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.prof-card {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #eef0f6;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.045);
+}
+
+/* Left Avatar Card */
+.prof-avatar-card {
+  padding: 30px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.prof-avatar-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.prof-avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e11d48 0%, #9b1b6e 55%, #5b21b6 100%);
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(155, 27, 110, 0.25);
+}
+
+.prof-verified-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prof-name {
+  margin: 0 0 8px;
+  color: #111240;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.prof-member-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fce7ee;
+  color: #b8144a;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.prof-since {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.prof-stats-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 20px;
+  padding: 16px 6px 0;
+  border-top: 1px solid #f1f3f8;
+}
+
+.prof-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.prof-stat-val {
+  color: #111240;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.prof-stat-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.prof-stat-lbl {
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.prof-stat-sep {
+  width: 1px;
+  height: 28px;
+  background: #edf0f6;
+}
+
+.prof-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid #c9bce8;
+  background: #ffffff;
+  color: #3b2680;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.prof-outline-pill:hover {
+  border-color: #c8104f;
+  color: #c8104f;
+  background: #fff7f9;
+}
+
+.prof-outline-pill--active {
+  background: linear-gradient(90deg, #e11d48 0%, #6b21a8 100%);
+  border-color: transparent;
+  color: #ffffff !important;
+}
+
+.prof-photo-btn {
+  padding: 9px 24px;
+}
+
+/* Right Column */
+.prof-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.prof-info-card {
+  padding: 24px 26px;
+}
+
+.prof-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.prof-card-head--compact {
+  margin-bottom: 16px;
+}
+
+.prof-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prof-head-bar {
+  width: 2.5px;
+  height: 20px;
+  border-radius: 999px;
+  background: #c8102e;
+  flex-shrink: 0;
+}
+
+.prof-head-icon {
+  color: #c8104f;
+  flex-shrink: 0;
+}
+
+.prof-card-title {
+  margin: 0;
+  color: #111240;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.prof-card-title--sm {
+  font-size: 15.5px;
+}
+
+/* Soft Field Tiles */
+.prof-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.prof-field-tile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #f6f7fb;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.prof-field-tile--editing {
+  background: #ffffff;
+  border-color: #d6cbe9;
+}
+
+.prof-field-icon {
+  color: #3f4463;
+  flex-shrink: 0;
+}
+
+.prof-field-content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.prof-field-label {
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.prof-field-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #111240;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Bottom 2-Card Row */
+.prof-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+}
+
+.prof-sub-card {
+  padding: 22px 24px;
+}
+
+.prof-passport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.prof-pref-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.prof-pref-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #f1f3f9;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: default;
+  transition: all 0.2s ease;
+}
+
+.prof-pref-pill--active {
+  background: #fce7ee;
+  color: #9f1239;
+}
+
+.prof-pref-pill--editable {
+  cursor: pointer;
+}
+
+.prof-pref-pill--editable:hover {
+  border-color: #c8104f;
+}
+
+@media (max-width: 1080px) {
+  .prof-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prof-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .prof-fields-grid,
+  .prof-passport-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prof-info-card,
+  .prof-sub-card {
+    padding: 18px;
+  }
+}

@@ -7,7 +7,7 @@
 .dashboard-shell {
     display: flex;
     min-height: 100vh;
-    margin-left: 250px;
+    margin-left: 215px;
     transition: margin-left 0.25s ease;
 }
 
@@ -16,7 +16,7 @@
 }
 
 .sidebar {
-    width: 250px;
+    width: 215px;
     background: #ffffff;
     border-right: 1px solid #e9edf5;
     transition: width 0.25s ease;

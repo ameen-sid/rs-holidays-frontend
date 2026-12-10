@@ -291,7 +291,7 @@ export default function RomanticEscapes() {
               <span className="highlight-red">Escapes</span>
             </h1>
             <span className="romantic-hero-script">
-              Collect Moments Together ♡
+              Collect Moments Together <Heart size={18} className="d-inline-block text-danger ms-1" />
             </span>
             <p className="romantic-hero-desc">
               Discover breathtaking destinations, intimate stays and
@@ -317,7 +317,7 @@ export default function RomanticEscapes() {
 
           {/* Floating Aesthetic Accents on Right */}
           <div className="romantic-floating-quote-box">
-            <span className="romantic-floating-script">Better Together ♡</span>
+            <span className="romantic-floating-script">Better Together <Heart size={16} className="d-inline-block text-danger ms-1" /></span>
           </div>
           <div className="romantic-floating-quote-bottom">
             <span className="romantic-floating-quote-text">
@@ -532,7 +532,7 @@ export default function RomanticEscapes() {
 
           <div className="romantic-categories-doodle d-none d-lg-block">
             Different Destinations <br />
-            Same Love ♡
+            Same Love <Heart size={16} className="d-inline-block text-danger ms-1" />
           </div>
 
           {/* 6 Category Items */}
@@ -692,7 +692,7 @@ export default function RomanticEscapes() {
           <div className="romantic-cta-doodle d-none d-lg-block">
             <span>
               Good Company <br />
-              Brighter Destinations ♡
+              Brighter Destinations <Heart size={16} className="d-inline-block text-danger ms-1" />
             </span>
           </div>
         </div>

@@ -272,6 +272,14 @@ const Navbar = () => {
 
   const isDomesticActive = () => {
     if (!pathname) return false;
+    if (
+      pathname === "/romantic-escapes" ||
+      pathname.startsWith("/romantic-escapes/") ||
+      pathname === "/weekend-getaways" ||
+      pathname.startsWith("/weekend-getaways/")
+    ) {
+      return true;
+    }
     return indiaTrips.some((trip) => {
       const slug = trip.toLowerCase().replace(/\s+/g, "-");
       return pathname.includes(slug);
@@ -678,7 +686,13 @@ const Navbar = () => {
                       className="px-3 py-2 text-dark small dropdown-item-hover rounded"
                     >
                       <Link
-                        href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
+                        href={
+                          trip === "Honeymoon Trips"
+                            ? "/romantic-escapes"
+                            : trip === "Weekend Getaways"
+                              ? "/weekend-getaways"
+                              : `/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`
+                        }
                         className="text-decoration-none text-dark d-block fw-semibold"
                       >
                         {trip}
@@ -747,24 +761,6 @@ const Navbar = () => {
                   ))}
                 </ul>
               </div>
-            </li>
-            {/* WEEKEND GETAWAYS */}
-            <li>
-              <Link
-                href="/weekend-getaways"
-                className={`nav-bottom-link-item ${isBottomActive("/weekend-getaways") ? "active" : ""}`}
-              >
-                Weekend Getaways
-              </Link>
-            </li>
-            {/* ROMANTIC ESCAPES */}
-            <li>
-              <Link
-                href="/romantic-escapes"
-                className={`nav-bottom-link-item ${isBottomActive("/romantic-escapes") ? "active" : ""}`}
-              >
-                Romantic Escapes
-              </Link>
             </li>
             {/* INDIA HERITAGE */}
             <li>

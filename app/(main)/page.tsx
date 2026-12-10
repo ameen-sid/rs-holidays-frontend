@@ -63,33 +63,37 @@ const Home = () => {
   ];
 
   const internationalTrips: trips[] = [
-    { id: 1, title: "Bali", price: "45,800", image: "/images/bali.png" },
+    { id: 1, title: "Bali", state: "Indonesia", price: "45,800", image: "/images/bali.png" },
     {
       id: 2,
       title: "New Zealand",
+      state: "Oceania",
       price: "89,999",
       image: "/images/newzealand.png",
     },
-    { id: 3, title: "Dubai", price: "54,499", image: "/images/dubai.png" },
+    { id: 3, title: "Dubai", state: "UAE", price: "54,499", image: "/images/dubai.png" },
     {
       id: 4,
       title: "Thailand",
+      state: "Southeast Asia",
       price: "32,499",
       image: "/images/thailand.png",
     },
     {
       id: 5,
       title: "Maldives",
+      state: "Indian Ocean",
       price: "79,499",
       image: "/images/maldives.png",
     },
     {
       id: 6,
       title: "Singapore",
+      state: "Southeast Asia",
       price: "49,999",
       image: "/images/singapore.png",
     },
-    { id: 7, title: "Vietnam", price: "38,499", image: "/images/vietnam.png" },
+    { id: 7, title: "Vietnam", state: "Southeast Asia", price: "38,499", image: "/images/vietnam.png" },
   ];
 
   return (

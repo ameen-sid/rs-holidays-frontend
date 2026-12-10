@@ -779,3 +779,155 @@
 
   background: #fff;
 }
+
+/* =====================================================
+   PACKAGES LISTING WAVE CARD
+===================================================== */
+
+.pkg-wave-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  transition: transform 0.32s ease, box-shadow 0.32s ease;
+}
+
+.pkg-wave-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+}
+
+.pkg-wave-media {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.pkg-wave-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.pkg-wave-card:hover .pkg-wave-img {
+  transform: scale(1.06);
+}
+
+.pkg-wave-rating {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111240;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+}
+
+.pkg-wave-star {
+  width: 15px;
+  height: 15px;
+  color: #e30613;
+  flex-shrink: 0;
+}
+
+.pkg-wave-divider {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -2px;
+  width: calc(100% + 2px);
+  height: 45px;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pkg-wave-body {
+  position: relative;
+  z-index: 3;
+  margin-top: -2px;
+  padding: 8px 22px 22px;
+  background: #ffffff;
+}
+
+.pkg-wave-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-bottom: 10px;
+}
+
+.pkg-wave-pin {
+  width: 18px;
+  height: 18px;
+  color: #c8102e;
+  flex-shrink: 0;
+}
+
+.pkg-wave-state {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  background: linear-gradient(90deg, #d61f3c 0%, #3b2d85 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pkg-wave-title {
+  margin: 0 0 18px;
+  color: #111240;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pkg-wave-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.pkg-wave-cal-icon {
+  color: #c8102e;
+  flex-shrink: 0;
+}
+
+.pkg-wave-duration {
+  color: #2b2d52;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pkg-wave-bottom-bar {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #e30613 0%, #b01552 48%, #2e3192 100%);
+}

@@ -1,3 +1,4 @@
+import { Map, ShieldCheck, Luggage, Heart } from "lucide-react";
 import "../../src/styles/why-chpose-us.css";
 
 function WhyChooseUs() {
@@ -8,7 +9,7 @@ function WhyChooseUs() {
       description:
         "Carefully designed itineraries created by experienced travel professionals for smooth and memorable journeys.",
       bgImg: "/images/sauceBg1.png",
-      icon: "bi-map",
+      Icon: Map,
       theme: "red",
     },
     {
@@ -17,7 +18,7 @@ function WhyChooseUs() {
       description:
         "Reliable guidance and dedicated support before, during and after your journey.",
       bgImg: "/images/sauceBg2.png",
-      icon: "bi-shield-check",
+      Icon: ShieldCheck,
       theme: "blue",
     },
     {
@@ -26,7 +27,7 @@ function WhyChooseUs() {
       description:
         "Handpicked destinations and meaningful experiences designed to make every trip special.",
       bgImg: "/images/sauceBg3.png",
-      icon: "bi-suitcase-lg",
+      Icon: Luggage,
       theme: "red",
     },
     {
@@ -35,7 +36,7 @@ function WhyChooseUs() {
       description:
         "Travel with people, stories and experiences that become memories you will always cherish.",
       bgImg: "/images/sauceBg4.png",
-      icon: "bi-heart",
+      Icon: Heart,
       theme: "blue",
     },
   ];
@@ -59,39 +60,35 @@ function WhyChooseUs() {
 
         {/* Cards */}
         <div className="row g-4 justify-content-center">
-          {reasonsForChoosingUs.map((reason) => (
-            <div
-              className="col-xl-3 col-lg-6 col-md-6 col-sm-12"
-              key={reason.id}
-            >
+          {reasonsForChoosingUs.map((reason) => {
+            const IconComponent = reason.Icon;
+            return (
               <div
-                className="source-card-inner"
-                // style={{
-                //   backgroundImage: `url("${reason.bgImg}")`,
-                // }}
+                className="col-xl-3 col-lg-6 col-md-6 col-sm-12"
+                key={reason.id}
               >
-                {/* icon */}
-                <div
-                  className={`why-card-icon ${
-                    reason.theme === "red"
-                      ? "why-icon-red"
-                      : "why-icon-blue"
-                  }`}
-                >
-                  <i className={`bi ${reason.icon}`}></i>
+                <div className="source-card-inner">
+                  {/* icon */}
+                  <div
+                    className={`why-card-icon ${
+                      reason.theme === "red"
+                        ? "why-icon-red"
+                        : "why-icon-blue"
+                    }`}
+                  >
+                    <IconComponent size={36} strokeWidth={1.9} aria-hidden="true" />
+                  </div>
+
+                  {/* content */}
+                  <div className="why-card-content">
+                    <h3>{reason.heading}</h3>
+
+                    <p>{reason.description}</p>
+                  </div>
                 </div>
-
-                {/* content */}
-                <div className="why-card-content">
-                  <h3>{reason.heading}</h3>
-
-                  <p>{reason.description}</p>
-
-                </div>
-
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

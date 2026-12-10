@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ALL_PACKAGES, PackageData } from "@/src/data/packagesData";
-import { ArrowLeft, Clock, Star, MapPin, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock, Star, MapPin, ArrowRight, Sparkles, Film } from "lucide-react";
 import "@/src/styles/upcoming-trips.css";
 
 export default function StatePackagesPage() {
@@ -78,8 +78,8 @@ export default function StatePackagesPage() {
           />
 
           <div className="position-relative z-2 p-4 p-md-5 text-white d-flex flex-column justify-content-center h-100" style={{ minHeight: "320px" }}>
-            <span className="badge bg-danger rounded-pill px-3 py-2 text-uppercase mb-3 align-self-start fw-bold">
-              📍 STATE DESTINATION
+            <span className="badge bg-danger rounded-pill px-3 py-2 text-uppercase mb-3 align-self-start fw-bold d-inline-flex align-items-center gap-1">
+              <MapPin size={14} /> STATE DESTINATION
             </span>
             <h1 className="fw-bold display-4 mb-2 text-white">{formattedState}</h1>
             <p className="fs-6 text-white-50 mb-0" style={{ maxWidth: "600px" }}>
@@ -114,17 +114,17 @@ export default function StatePackagesPage() {
                       className="w-100 h-100 object-fit-cover"
                     />
                     <div className="position-absolute top-0 start-0 m-3 d-flex gap-2">
-                      <span className="badge bg-rs-gradient text-white px-3 py-2 rounded-pill shadow-sm">
-                        📍 {pkg.state}
+                      <span className="badge bg-rs-gradient text-white px-3 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-1">
+                        <MapPin size={13} /> {pkg.state}
                       </span>
                       {pkg.video && (
-                        <span className="badge bg-dark bg-opacity-75 text-white px-2 py-2 rounded-pill shadow-sm">
-                          🎬 Video Tour
+                        <span className="badge bg-dark bg-opacity-75 text-white px-2 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-1">
+                          <Film size={13} /> Video Tour
                         </span>
                       )}
                     </div>
-                    <span className="badge bg-dark bg-opacity-75 text-white position-absolute bottom-0 end-0 m-3 px-3 py-1 rounded-pill small">
-                      ★ {pkg.rating} ({pkg.reviews})
+                    <span className="badge bg-dark bg-opacity-75 text-white position-absolute bottom-0 end-0 m-3 px-3 py-1 rounded-pill small d-inline-flex align-items-center gap-1">
+                      <Star size={12} fill="currentColor" className="text-warning" /> {pkg.rating} ({pkg.reviews})
                     </span>
                   </div>
 

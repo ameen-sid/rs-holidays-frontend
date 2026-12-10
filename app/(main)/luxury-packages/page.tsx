@@ -2,6 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import {
+  Gem,
+  Wine,
+  ConciergeBell,
+  Sparkles,
+  Plane,
+  MapPin,
+  Users,
+  Clock,
+  Building2,
+  ChevronDown,
+} from "lucide-react";
 import "@/src/styles/corporate-tour.css";
 import { packagesApi } from "@/src/services/api";
 
@@ -76,27 +88,27 @@ const LuxuryPackages = () => {
           setLuxuryTours(mapped);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const reasons = [
     {
-      icon: "💎",
+      icon: <Gem size={26} />,
       title: "5-Star & Heritage Stays",
       text: "Handpicked luxury resorts, royal palaces, private villas, and bespoke suites offering unmatched comfort.",
     },
     {
-      icon: "🥂",
+      icon: <Wine size={26} />,
       title: "Curated Bespoke Itineraries",
       text: "Every moment customized to your taste—from private yacht charters to exclusive candlelit dining under the stars.",
     },
     {
-      icon: "🛎️",
+      icon: <ConciergeBell size={26} />,
       title: "Dedicated Personal Concierge",
       text: "Enjoy seamless 24/7 VIP assistance, private luxury transfers, and expedited airport check-ins.",
     },
     {
-      icon: "✨",
+      icon: <Sparkles size={26} />,
       title: "Exclusive Privilege & Privacy",
       text: "Experience uncrowded retreats, private viewings, and confidential white-glove service throughout your journey.",
     },
@@ -133,9 +145,9 @@ const LuxuryPackages = () => {
                   <span>→</span>
                 </button>
 
-                <div className="hero-decoration hero-star">✦</div>
+                <div className="hero-decoration hero-star"><Sparkles size={22} /></div>
 
-                <div className="hero-decoration hero-plane">➤</div>
+                <div className="hero-decoration hero-plane"><Plane size={22} /></div>
               </div>
             </div>
 
@@ -161,37 +173,37 @@ const LuxuryPackages = () => {
       {/* =====================================================
           SEARCH / FILTER BAR
       ===================================================== */}
-      <section className="corporate-search-wrapper">
+      {/* <section className="corporate-search-wrapper">
         <div className="container">
           <div className="corporate-search-card">
             <div className="search-item">
-              <div className="search-icon">⌖</div>
+              <div className="search-icon"><MapPin size={18} /></div>
 
               <div>
                 <small>DESTINATION</small>
                 <strong>Select Luxury Destination</strong>
               </div>
 
-              <span className="search-arrow">⌄</span>
+              <span className="search-arrow"><ChevronDown size={16} /></span>
             </div>
 
             <div className="search-divider"></div>
 
             <div className="search-item">
-              <div className="search-icon">♧</div>
+              <div className="search-icon"><Building2 size={18} /></div>
 
               <div>
                 <small>EXPERIENCE TYPE</small>
-                <strong>Palaces, Villas & Resorts</strong>
+                <strong>Palaces, Villas &amp; Resorts</strong>
               </div>
 
-              <span className="search-arrow">⌄</span>
+              <span className="search-arrow"><ChevronDown size={16} /></span>
             </div>
 
             <div className="search-divider"></div>
 
             <div className="search-item">
-              <div className="search-icon">◷</div>
+              <div className="search-icon"><Clock size={18} /></div>
 
               <div>
                 <small>DURATION</small>
@@ -207,12 +219,12 @@ const LuxuryPackages = () => {
             </button>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* =====================================================
           WHY RS LUXURY COLLECTION
       ===================================================== */}
-      <section className="corporate-reasons py-5">
+      <section className="corporate-reasons pb-5">
         <div className="container">
           <div className="section-heading text-center">
             <span>WHY CHOOSE</span>
@@ -229,9 +241,8 @@ const LuxuryPackages = () => {
               <div className="col-md-6 col-lg-3" key={index}>
                 <div className="reason-card">
                   <div
-                    className={`reason-icon ${
-                      index % 2 === 0 ? "red" : "blue"
-                    }`}
+                    className={`reason-icon ${index % 2 === 0 ? "red" : "blue"
+                      }`}
                   >
                     {reason.icon}
                   </div>
@@ -280,20 +291,20 @@ const LuxuryPackages = () => {
                       loading="lazy"
                     />
 
-                    <span className="tour-location">
-                      📍 {tour.location}
+                    <span className="tour-location d-inline-flex align-items-center gap-1">
+                      <MapPin size={13} /> {tour.location}
                     </span>
 
-                    <span className="tour-people">
-                      👥 {tour.people}
+                    <span className="tour-people d-inline-flex align-items-center gap-1">
+                      <Users size={13} /> {tour.people}
                     </span>
                   </div>
 
                   <div className="tour-card-content">
                     <h3>{tour.title}</h3>
 
-                    <div className="tour-duration">
-                      ◷ {tour.duration}
+                    <div className="tour-duration d-inline-flex align-items-center gap-1">
+                      <Clock size={14} /> {tour.duration}
                     </div>
 
                     <div className="tour-price">

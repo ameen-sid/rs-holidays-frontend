@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
 
@@ -166,8 +167,8 @@ export default function WishlistPage() {
                     </svg>
                     {item.duration}
                   </span>
-                  <span className="wishlist-rating">
-                    ⭐ {item.rating} <span className="rating-count">({item.reviews})</span>
+                  <span className="wishlist-rating d-inline-flex align-items-center gap-1">
+                    <Star size={13} fill="currentColor" className="text-warning" /> {item.rating} <span className="rating-count">({item.reviews})</span>
                   </span>
                 </div>
                 <div className="wishlist-tags">

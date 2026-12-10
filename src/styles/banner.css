@@ -24,7 +24,8 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.315),
     inset 0 -1px 0 rgba(255, 255, 255, 0.1),
     inset 0 0 20px 10px rgba(255, 255, 255, 0.267),
-    0 0 0 1px rgba(227, 6, 19, 0.08);  /* subtle RS red glow */
+    0 0 0 1px rgba(227, 6, 19, 0.08);
+  /* subtle RS red glow */
   position: relative;
   overflow: hidden;
   transition: box-shadow 0.3s ease, transform 0.3s ease;
@@ -56,12 +57,10 @@
   left: 0;
   width: 1px;
   height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(227, 6, 19, 0.3),
-    transparent,
-    rgba(46, 49, 146, 0.3)
-  );
+  background: linear-gradient(180deg,
+      rgba(227, 6, 19, 0.3),
+      transparent,
+      rgba(46, 49, 146, 0.3));
 }
 
 /* ── Balloon background ── */
@@ -70,4 +69,179 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+/* =====================================================
+   FEATURE SHOWCASE CARDS (Homepage 3 Cards)
+===================================================== */
+
+.feature-cards-section {
+  padding-top: 28px;
+  padding-bottom: 56px;
+}
+
+.feature-cards-stack {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.feature-showcase-card {
+  display: grid;
+  grid-template-columns: minmax(0, 43%) minmax(0, 57%);
+  align-items: center;
+  gap: 34px;
+  padding: 15px 40px 15px 15px;
+  background: #ffffff;
+  border: 1px solid #f0e8ee;
+  border-radius: 26px;
+  box-shadow: 0 6px 26px rgba(15, 23, 42, 0.045);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.feature-showcase-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(163, 22, 55, 0.16);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.085);
+}
+
+.feature-showcase-card--reverse {
+  grid-template-columns: minmax(0, 57%) minmax(0, 43%);
+  padding: 15px 15px 15px 40px;
+}
+
+.feature-showcase-card--reverse .feature-card-media {
+  order: 2;
+}
+
+.feature-showcase-card--reverse .feature-card-body {
+  order: 1;
+}
+
+.feature-card-media {
+  width: 100%;
+  height: 224px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.feature-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.feature-showcase-card:hover .feature-card-media img {
+  transform: scale(1.03);
+}
+
+.feature-card-body {
+  padding: 6px 0;
+}
+
+.feature-card-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.feature-card-accent-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.feature-card-accent-line {
+  width: 2.5px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background-color: #a31637;
+  margin: 4px 0;
+}
+
+.feature-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.feature-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: #fce7ee;
+  color: #a31637;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.3px;
+  margin-bottom: 14px;
+}
+
+.feature-card-stacked .feature-card-badge {
+  margin-bottom: 0;
+}
+
+.feature-card-title {
+  margin: 0 0 12px;
+  color: #0b0c38;
+  font-size: clamp(21px, 2.15vw, 27px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.4px;
+}
+
+.feature-card-desc {
+  margin: 0;
+  color: #2d3250;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.68;
+  max-width: 530px;
+}
+
+@media (max-width: 991px) {
+  .feature-cards-stack {
+    gap: 22px;
+  }
+
+  .feature-showcase-card,
+  .feature-showcase-card--reverse {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .feature-showcase-card--reverse .feature-card-media {
+    order: 1;
+  }
+
+  .feature-showcase-card--reverse .feature-card-body {
+    order: 2;
+  }
+
+  .feature-card-media {
+    height: 210px;
+  }
+
+  .feature-card-body {
+    padding: 4px 8px 10px;
+  }
+
+  .feature-card-accent-wrap {
+    gap: 14px;
+  }
+
+  .feature-card-desc {
+    font-size: 14px;
+  }
 }

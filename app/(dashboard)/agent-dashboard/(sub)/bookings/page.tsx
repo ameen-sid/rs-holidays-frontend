@@ -417,7 +417,7 @@ export default function AgentBookingsPage() {
                       <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FAST_FILLING")}>Set FAST FILLING</button></li>
                       <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FULL")}>Set FULL</button></li>
                       <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "COMPLETED")}>Set COMPLETED</button></li>
-                      <li><button className="dropdown-item small text-danger" onClick={() => handleQuickStatusChange(b, "CANCELLED")}>⚪ Set CANCELLED</button></li>
+                      <li><button className="dropdown-item small text-danger" onClick={() => handleQuickStatusChange(b, "CANCELLED")}>Set CANCELLED</button></li>
                     </ul>
                   </div>
 
