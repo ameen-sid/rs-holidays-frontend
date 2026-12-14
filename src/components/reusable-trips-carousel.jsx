@@ -143,7 +143,7 @@ const ReusableTripsCarousel = ({
         <div className="trips-carousel">
           {trips.map((trip, index) => {
             const position = getPosition(index);
-            const isVisible = Math.abs(position) <= 2;
+            const isVisible = Math.abs(position) <= 3;
 
             if (!isVisible) return null;
 
@@ -182,10 +182,15 @@ const ReusableTripsCarousel = ({
                           <svg
                             className="trip-sheet-pin"
                             viewBox="0 0 24 24"
-                            fill="currentColor"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
                           </svg>
                           <span className="trip-sheet-state-text">
                             {trip.state}
@@ -205,8 +210,6 @@ const ReusableTripsCarousel = ({
                           {trip.title}
                         </Link>
                       )}
-
-                      <span className="trip-sheet-accent" aria-hidden="true" />
                     </div>
                   )}
                 </div>

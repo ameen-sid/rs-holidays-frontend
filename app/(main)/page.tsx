@@ -1,8 +1,9 @@
 import React from "react";
 // import "../styles/Home.css";
-import ReusableTripsCarousel from "../../src/components/reusable-trips-carousel";
+import LiveCategoryCarousel from "../../src/components/live-category-carousel";
 import Banner from "../../src/components/banner";
 import WhyChooseUse from "../../src/components/why-choose-us";
+import HomeContactCard from "../../src/components/home-contact-card";
 import OurJourneys from "../../src/components/our-journeys";
 // import Map from "../src/components/t";
 import TripsMap from "../../src/components/trips-map";
@@ -102,10 +103,11 @@ const Home = () => {
         RS Holidays - Curated Holiday Packages & Adventure Trips in India
       </h1>
       <div className="">
-        <ReusableTripsCarousel
-          trips={indiaTrips}
+        <LiveCategoryCarousel
+          fallbackTrips={indiaTrips}
+          category="domestic"
           bannerTitle="Domestic Escapes"
-          bannerSubtitle="Explore breathtaking destination within India"
+          bannerSubtitle="Explore breathtaking destinations within India"
           bannerVideo="/videos/waterfall.mp4"
           bannerClass="india-trips-banner"
           currencySymbol="₹"
@@ -115,8 +117,9 @@ const Home = () => {
       <Banner />
       {/* <TripsMap /> */}
       <div>
-        <ReusableTripsCarousel
-          trips={internationalTrips}
+        <LiveCategoryCarousel
+          fallbackTrips={internationalTrips}
+          category="international"
           bannerTitle="International Trips"
           bannerSubtitle="Discover the World Beyond Borders"
           bannerVideo="/videos/international-trips-bg.mp4"
@@ -126,6 +129,7 @@ const Home = () => {
         />
       </div>
       <WhyChooseUse />
+      <HomeContactCard />
       <div>
         <video
           className="w-100 object-fit-cover h-500px row g-0 p-lg-5"

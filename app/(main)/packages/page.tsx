@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ALL_PACKAGES, PackageData } from "@/src/data/packagesData";
 import { packagesApi, BackendPackage } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 import { Clock, ArrowRight, Filter, RefreshCw, Sparkles, Zap, MapPin, Globe, Heart, Shield, Compass, Calendar } from "lucide-react";
 import "@/src/styles/upcoming-trips.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
@@ -55,7 +56,7 @@ function mapBackendToPackageData(b: BackendPackage): ExtendedPackageData {
     state: b.toPlace || b.state || "India",
     duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
     price: String(b.price ?? b.prices ?? 15000),
-    image: "/images/kheerganga-trek.png",
+    image: getPackageImage(b),
     video: b.packageVideo || undefined,
     rating: String(b.ratings || "4.8"),
     reviews: "100+",
@@ -94,21 +95,22 @@ export default function PackagesPage() {
   const fetchPackages = async (search?: string, categoryFilter = selectedCategory) => {
     setIsLoading(true);
     try {
-      const params: any = {};
+      const params: any = { limit: 100 };
       if (search) params.search = search;
       if (categoryFilter === "luxury") params.isLuxury = true;
       else if (categoryFilter === "lastmin") params.isLastMinute = true;
       else if (categoryFilter === "domestic") params.isDomestic = true;
+      else if (categoryFilter === "international") params.isDomestic = false;
       else if (categoryFilter === "devine") params.isDevine = true;
       else if (categoryFilter === "romantic") params.isRomantic = true;
       else if (categoryFilter === "heritage") params.isHeritage = true;
 
-      const res = await packagesApi.getAll(Object.keys(params).length > 0 ? params : undefined);
+      const res = await packagesApi.getAll(params);
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         const livePackages = res.data.map(mapBackendToPackageData);
         setPackagesList(livePackages);
       } else {
-        setPackagesList(ALL_PACKAGES);
+        setPackagesList([]);
       }
     } catch {
       setPackagesList(ALL_PACKAGES);
@@ -205,23 +207,6 @@ export default function PackagesPage() {
   return (
     <div className="packages-page-wrapper bg-light min-vh-100 py-5">
       <div className="container-lg">
-        {/* =========================================
-            HERO HEADER BANNER
-        ========================================= */}
-        <div className="bg-rs-gradient rounded-4 p-4 p-md-5 text-white mb-5 shadow-lg position-relative overflow-hidden">
-          <div className="position-relative z-2">
-            <div className="d-flex align-items-center gap-2 mb-3 flex-wrap">
-              <span className="badge bg-white text-danger fw-bold text-uppercase px-3 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-2">
-                <Sparkles size={14} /> TOUR PACKAGES &amp; EXPEDITIONS
-              </span>
-            </div>
-            <h1 className="fw-bold display-5 mb-3">
-              Indian & Global <span className="fst-italic text-warning">Holiday Packages</span>
-            </h1>
-
-          </div>
-        </div>
-
         {/* =========================================
             SPECIAL CATEGORY FILTER TABS
         ========================================= */}

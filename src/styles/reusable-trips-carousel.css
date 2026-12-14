@@ -97,49 +97,46 @@
 }
 
 /* =====================================================
-   5-CARD FANNED CAROUSEL — WHITE SHEET CARD DESIGN
-   (Applies to both Domestic Escapes & International Trips)
+   7-CARD CONCAVE CAROUSEL — EXACT SCREENSHOT ALIGNMENT
+   WITH WHITE SHEET CARD DESIGN (STATE + PACKAGE NAME)
 ===================================================== */
 
 .reusable-trips-section {
-  min-height: 620px;
+  min-height: 540px;
 }
 
 .reusable-trips-section .trips-content {
-  min-height: 620px;
-  padding-top: 76px;
+  min-height: 600px;
+  padding-top: 64px;
 }
 
 .reusable-trips-section .trips-carousel {
   height: 410px;
-  margin-top: 34px;
-  perspective: 1400px;
+  margin-top: 40px;
+  perspective: 1200px;
 }
 
-/* Base card frame */
+/* Base card frame matching exact screenshot proportions */
 .reusable-trips-section .trip-carousel-card {
-  width: 265px;
-  height: 375px;
-  border-radius: 24px;
+  width: 175px;
+  height: auto;
+  border-radius: 20px;
   transition:
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.6s ease,
-    visibility 0.6s ease;
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s ease,
+    visibility 0.8s ease;
 }
 
 .reusable-trips-section .trip-image-wrapper {
   position: relative;
   width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  border: 3.5px solid #ffffff;
-  background: #ffffff;
+  height: 255px;
+  border-radius: 20px;
+  border: 3px solid #ffffff;
+  background: #0f172a;
   overflow: hidden;
-  box-shadow:
-    0 20px 44px rgba(15, 23, 42, 0.16),
-    0 4px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.28);
 }
 
 .reusable-trips-section .trip-image-link {
@@ -160,76 +157,75 @@
   transform: scale(1.04);
 }
 
-/* ── 5-Card Fanned Positions (Center largest, sides stepping down) ── */
+/* ── 7-Card Exact Screenshot Positions & Alignments ── */
 .reusable-trips-section .trip-position-0 {
-  width: 268px;
-  height: 378px;
-  border-radius: 24px;
-  transform: translateX(-50%) translateY(0px) rotate(0deg) scale(1);
+  width: 175px;
+  transform: translateX(-50%) translateY(35px) scale(1.05);
   z-index: 10;
 }
 
 .reusable-trips-section .trip-position--1 {
-  width: 215px;
-  height: 312px;
-  border-radius: 20px;
-  transform: translateX(calc(-50% - 252px)) translateY(34px) rotate(-6deg) scale(1);
-  z-index: 8;
+  width: 175px;
+  transform: translateX(calc(-50% - 175px)) translateY(20px) rotate(-4deg) scale(0.96);
+  z-index: 9;
 }
 
 .reusable-trips-section .trip-position-1 {
-  width: 215px;
-  height: 312px;
-  border-radius: 20px;
-  transform: translateX(calc(-50% + 252px)) translateY(34px) rotate(6deg) scale(1);
-  z-index: 8;
+  width: 175px;
+  transform: translateX(calc(-50% + 175px)) translateY(20px) rotate(4deg) scale(0.96);
+  z-index: 9;
 }
 
 .reusable-trips-section .trip-position--2 {
-  width: 186px;
-  height: 274px;
-  border-radius: 18px;
-  transform: translateX(calc(-50% - 455px)) translateY(58px) rotate(-10deg) scale(1);
-  z-index: 6;
+  width: 175px;
+  transform: translateX(calc(-50% - 350px)) translateY(30px) rotate(-7deg) scale(0.9);
+  z-index: 8;
 }
 
 .reusable-trips-section .trip-position-2 {
-  width: 186px;
-  height: 274px;
-  border-radius: 18px;
-  transform: translateX(calc(-50% + 455px)) translateY(58px) rotate(10deg) scale(1);
-  z-index: 6;
+  width: 175px;
+  transform: translateX(calc(-50% + 350px)) translateY(30px) rotate(7deg) scale(0.9);
+  z-index: 8;
 }
 
-.reusable-trips-section .trip-position--1 .trip-image-wrapper,
-.reusable-trips-section .trip-position-1 .trip-image-wrapper {
-  border-width: 3px;
+.reusable-trips-section .trip-position--3 {
+  width: 230px;
+  transform: translateX(calc(-50% - 525px)) translateY(-5px) rotate(-13deg) scale(1);
+  z-index: 7;
 }
 
-.reusable-trips-section .trip-position--2 .trip-image-wrapper,
-.reusable-trips-section .trip-position-2 .trip-image-wrapper {
-  border-width: 2.5px;
+.reusable-trips-section .trip-position-3 {
+  width: 230px;
+  transform: translateX(calc(-50% + 525px)) translateY(-5px) rotate(13deg) scale(1);
+  z-index: 7;
 }
 
-/* ── Overlapping White Rounded Bottom Sheet ── */
+.reusable-trips-section .trip-position--3 .trip-image-wrapper,
+.reusable-trips-section .trip-position-3 .trip-image-wrapper {
+  height: 300px;
+  border-radius: 24px;
+}
+
+/* ── Full-bleed Photo Overlay (White Pin + Location + Package Name on Next Line) ── */
 .trip-card-sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 15px 18px 18px;
+  padding: 28px 12px 12px;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    #ffffff 28%,
-    #ffffff 100%
+    to top,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.42) 55%,
+    rgba(0, 0, 0, 0) 100%
   );
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.14);
+  border-radius: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+  gap: 2px;
   z-index: 3;
 }
 
@@ -238,24 +234,27 @@
   align-items: center;
   gap: 5px;
   max-width: 100%;
-  color: #b8144a;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.25;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
   text-decoration: none;
-  margin-bottom: 4px;
-  transition: color 0.2s ease;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.2s ease;
 }
 
 .trip-sheet-location:hover {
-  color: #e11d48;
+  color: #ffffff;
+  opacity: 0.9;
 }
 
 .trip-sheet-pin {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
-  color: #c8104f;
+  color: #ffffff;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
 }
 
 .trip-sheet-state-text {
@@ -269,213 +268,216 @@
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #0f172a;
-  font-size: 17px;
-  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.3px;
   text-decoration: none;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
   width: 100%;
+  padding-left: 20px;
   transition: color 0.2s ease;
 }
 
 .trip-sheet-title:hover {
-  color: #b8144a;
+  color: #ffffff;
 }
 
-/* Bottom pink/crimson accent bar */
-.trip-sheet-accent {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: 82px;
-  height: 5px;
-  border-radius: 999px 999px 0 0;
-  background: linear-gradient(90deg, #e11d48 0%, #be123c 100%);
+/* Outer larger cards (±3) overlay typography */
+.reusable-trips-section .trip-position--3 .trip-card-sheet,
+.reusable-trips-section .trip-position-3 .trip-card-sheet {
+  padding: 34px 15px 15px;
 }
 
-/* Side card typography & accent proportions */
-.reusable-trips-section .trip-position--1 .trip-card-sheet,
-.reusable-trips-section .trip-position-1 .trip-card-sheet {
-  padding: 12px 14px 15px;
-  border-radius: 17px 17px 0 0;
+.reusable-trips-section .trip-position--3 .trip-sheet-location,
+.reusable-trips-section .trip-position-3 .trip-sheet-location {
+  font-size: 15px;
+  gap: 6px;
 }
 
-.reusable-trips-section .trip-position--1 .trip-sheet-location,
-.reusable-trips-section .trip-position-1 .trip-sheet-location {
-  font-size: 11px;
+.reusable-trips-section .trip-position--3 .trip-sheet-pin,
+.reusable-trips-section .trip-position-3 .trip-sheet-pin {
+  width: 17px;
+  height: 17px;
 }
 
-.reusable-trips-section .trip-position--1 .trip-sheet-title,
-.reusable-trips-section .trip-position-1 .trip-sheet-title {
-  font-size: 14.5px;
+.reusable-trips-section .trip-position--3 .trip-sheet-title,
+.reusable-trips-section .trip-position-3 .trip-sheet-title {
+  font-size: 12.5px;
+  padding-left: 23px;
 }
 
-.reusable-trips-section .trip-position--1 .trip-sheet-accent,
-.reusable-trips-section .trip-position-1 .trip-sheet-accent {
-  width: 68%;
-  height: 3.5px;
-}
-
-.reusable-trips-section .trip-position--2 .trip-card-sheet,
-.reusable-trips-section .trip-position-2 .trip-card-sheet {
-  padding: 10px 12px 13px;
-  border-radius: 15px 15px 0 0;
-}
-
-.reusable-trips-section .trip-position--2 .trip-sheet-location,
-.reusable-trips-section .trip-position-2 .trip-sheet-location {
-  font-size: 10.5px;
-}
-
-.reusable-trips-section .trip-position--2 .trip-sheet-title,
-.reusable-trips-section .trip-position-2 .trip-sheet-title {
-  font-size: 13px;
-}
-
-.reusable-trips-section .trip-position--2 .trip-sheet-accent,
-.reusable-trips-section .trip-position-2 .trip-sheet-accent {
-  width: 68%;
-  height: 3px;
-}
-
-/* ── Navigation Arrows (White circle + Crimson chevron) ── */
+/* ── Navigation Arrows matching screenshot ── */
 .reusable-trips-section .trips-controls {
-  top: 48%;
-  max-width: 1180px;
-  padding: 0 18px;
+  top: 42%;
+  max-width: 1360px;
+  padding: 0 20px;
 }
 
 .reusable-trips-section .trip-control-btn {
   width: 44px;
   height: 44px;
-  border: none;
+  border: 2px solid rgba(255, 255, 255, 0.6);
   border-radius: 50%;
-  background: #ffffff;
-  color: #c8104f;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  background: var(--rs-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .reusable-trips-section .trip-control-btn:hover {
-  background: #c8104f;
+  background: var(--rs-gradient-reverse);
+  border-color: rgba(255, 255, 255, 0.95);
   color: #ffffff;
-  transform: scale(1.08);
-  box-shadow: 0 10px 28px rgba(200, 16, 79, 0.35);
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(227, 6, 19, 0.4);
 }
 
-/* ── Widescreen alignment (keep consistent with globals.css) ── */
+/* ── Large Screen (>= 1400px) ── */
 @media (min-width: 1400px) {
   .reusable-trips-section .trips-content {
-    min-height: 640px;
+    min-height: 620px;
   }
 
   .reusable-trips-section .trips-carousel {
-    height: 420px;
-    margin-top: 32px;
+    height: 400px;
+    margin-top: 30px;
   }
 
-  .reusable-trips-section .trips-controls {
-    max-width: 1220px;
+  .reusable-trips-section .trip-position--3 {
+    transform: translateX(calc(-50% - 570px)) translateY(-5px) rotate(-14deg) scale(1);
+  }
+
+  .reusable-trips-section .trip-position-3 {
+    transform: translateX(calc(-50% + 570px)) translateY(-5px) rotate(14deg) scale(1);
   }
 }
 
+/* ── Ultra-Wide (>= 1800px) ── */
 @media (min-width: 1800px) {
   .reusable-trips-section .trips-content {
-    min-height: 670px;
+    min-height: 680px;
   }
 
   .reusable-trips-section .trips-carousel {
-    height: 440px;
+    height: 450px;
+    margin-top: 35px;
+    perspective: 1400px;
   }
 
   .reusable-trips-section .trip-position-0 {
-    width: 280px;
-    height: 396px;
-    transform: translateX(-50%) translateY(0px) rotate(0deg) scale(1);
+    transform: translateX(-50%) translateY(35px) scale(1.14);
   }
 
   .reusable-trips-section .trip-position--1 {
-    width: 226px;
-    height: 326px;
-    transform: translateX(calc(-50% - 268px)) translateY(36px) rotate(-6deg) scale(1);
+    transform: translateX(calc(-50% - 220px)) translateY(20px) rotate(-4deg) scale(1.02);
   }
 
   .reusable-trips-section .trip-position-1 {
-    width: 226px;
-    height: 326px;
-    transform: translateX(calc(-50% + 268px)) translateY(36px) rotate(6deg) scale(1);
+    transform: translateX(calc(-50% + 220px)) translateY(20px) rotate(4deg) scale(1.02);
   }
 
   .reusable-trips-section .trip-position--2 {
-    width: 196px;
-    height: 288px;
-    transform: translateX(calc(-50% - 485px)) translateY(62px) rotate(-10deg) scale(1);
+    transform: translateX(calc(-50% - 440px)) translateY(30px) rotate(-7deg) scale(0.96);
   }
 
   .reusable-trips-section .trip-position-2 {
-    width: 196px;
-    height: 288px;
-    transform: translateX(calc(-50% + 485px)) translateY(62px) rotate(10deg) scale(1);
+    transform: translateX(calc(-50% + 440px)) translateY(30px) rotate(7deg) scale(0.96);
+  }
+
+  .reusable-trips-section .trip-position--3 {
+    width: 250px;
+    transform: translateX(calc(-50% - 660px)) translateY(-5px) rotate(-14deg) scale(1.02);
+  }
+
+  .reusable-trips-section .trip-position-3 {
+    width: 250px;
+    transform: translateX(calc(-50% + 660px)) translateY(-5px) rotate(14deg) scale(1.02);
+  }
+
+  .reusable-trips-section .trip-position--3 .trip-image-wrapper,
+  .reusable-trips-section .trip-position-3 .trip-image-wrapper {
+    height: 330px;
+    border-radius: 26px;
   }
 
   .reusable-trips-section .trips-controls {
-    max-width: 1280px;
+    max-width: 1700px;
+    padding: 0 32px;
   }
 }
 
-/* ── Laptop / Tablet / Mobile Responsive ── */
+/* ── Laptop (<= 1200px) ── */
 @media (max-width: 1200px) {
-  .reusable-trips-section .trip-position--1 {
-    transform: translateX(calc(-50% - 220px)) translateY(32px) rotate(-6deg) scale(1);
-  }
-
-  .reusable-trips-section .trip-position-1 {
-    transform: translateX(calc(-50% + 220px)) translateY(32px) rotate(6deg) scale(1);
-  }
-
   .reusable-trips-section .trip-position--2 {
-    transform: translateX(calc(-50% - 395px)) translateY(56px) rotate(-10deg) scale(1);
+    transform: translateX(calc(-50% - 300px)) translateY(15px) rotate(-6deg) scale(0.92);
   }
 
   .reusable-trips-section .trip-position-2 {
-    transform: translateX(calc(-50% + 395px)) translateY(56px) rotate(10deg) scale(1);
+    transform: translateX(calc(-50% + 300px)) translateY(15px) rotate(6deg) scale(0.92);
+  }
+
+  .reusable-trips-section .trip-position--3 {
+    width: 210px;
+    transform: translateX(calc(-50% - 445px)) translateY(-4px) rotate(-11deg) scale(0.96);
+  }
+
+  .reusable-trips-section .trip-position-3 {
+    width: 210px;
+    transform: translateX(calc(-50% + 445px)) translateY(-4px) rotate(11deg) scale(0.96);
+  }
+
+  .reusable-trips-section .trip-position--3 .trip-image-wrapper,
+  .reusable-trips-section .trip-position-3 .trip-image-wrapper {
+    height: 280px;
   }
 }
 
+/* ── Tablet (<= 900px) ── */
 @media (max-width: 900px) {
   .reusable-trips-section .trips-carousel {
     height: 350px;
   }
 
+  .reusable-trips-section .trip-carousel-card {
+    width: 155px;
+  }
+
+  .reusable-trips-section .trip-image-wrapper {
+    height: 225px;
+    border-radius: 18px;
+  }
+
   .reusable-trips-section .trip-position-0 {
-    width: 225px;
-    height: 320px;
+    width: 175px;
+    transform: translateX(-50%) translateY(30px) scale(1);
   }
 
   .reusable-trips-section .trip-position--1 {
-    width: 180px;
-    height: 264px;
-    transform: translateX(calc(-50% - 175px)) translateY(28px) rotate(-6deg) scale(1);
+    transform: translateX(calc(-50% - 140px)) translateY(20px) rotate(-5deg) scale(0.9);
   }
 
   .reusable-trips-section .trip-position-1 {
-    width: 180px;
-    height: 264px;
-    transform: translateX(calc(-50% + 175px)) translateY(28px) rotate(6deg) scale(1);
+    transform: translateX(calc(-50% + 140px)) translateY(20px) rotate(5deg) scale(0.9);
   }
 
-  .reusable-trips-section .trip-position--2,
+  .reusable-trips-section .trip-position--2 {
+    transform: translateX(calc(-50% - 260px)) translateY(25px) rotate(-7deg) scale(0.82);
+  }
+
   .reusable-trips-section .trip-position-2 {
+    transform: translateX(calc(-50% + 260px)) translateY(25px) rotate(7deg) scale(0.82);
+  }
+
+  .reusable-trips-section .trip-position--3,
+  .reusable-trips-section .trip-position-3 {
     opacity: 0;
     pointer-events: none;
   }
 }
 
-/* ── Responsive ── */
+/* ── Mobile (<= 768px) ── */
 @media (max-width: 768px) {
-
   .india-trips-banner,
   .international-trips-banner {
     min-height: 350px;
@@ -496,7 +498,7 @@
   }
 
   .reusable-trips-section .trips-content {
-    min-height: 520px;
+    min-height: 500px;
     padding-top: 40px;
   }
 
@@ -505,19 +507,25 @@
   }
 
   .reusable-trips-section .trip-position-0 {
-    width: 205px;
-    height: 290px;
+    width: 165px;
+    transform: translateX(-50%) translateY(24px) scale(1);
   }
 
   .reusable-trips-section .trip-position--1 {
-    width: 158px;
-    height: 235px;
-    transform: translateX(calc(-50% - 135px)) translateY(26px) rotate(-6deg) scale(1);
+    width: 145px;
+    transform: translateX(calc(-50% - 115px)) translateY(20px) rotate(-5deg) scale(0.88);
   }
 
   .reusable-trips-section .trip-position-1 {
-    width: 158px;
-    height: 235px;
-    transform: translateX(calc(-50% + 135px)) translateY(26px) rotate(6deg) scale(1);
+    width: 145px;
+    transform: translateX(calc(-50% + 115px)) translateY(20px) rotate(5deg) scale(0.88);
+  }
+
+  .reusable-trips-section .trip-position--2,
+  .reusable-trips-section .trip-position-2,
+  .reusable-trips-section .trip-position--3,
+  .reusable-trips-section .trip-position-3 {
+    opacity: 0;
+    pointer-events: none;
   }
 }

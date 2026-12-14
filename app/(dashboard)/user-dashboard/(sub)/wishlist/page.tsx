@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Star } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
@@ -181,7 +182,19 @@ export default function WishlistPage() {
                     <span className="wl-price">{item.price}</span>
                     <span className="wl-original">{item.originalPrice}</span>
                   </div>
-                  <button className="btn-book-now">Book Now</button>
+                  <Link
+                    href={`/book?${new URLSearchParams({
+                      title: item.name,
+                      state: item.location,
+                      duration: item.duration,
+                      price: item.price,
+                      image: item.img,
+                      from: "/user-dashboard/wishlist",
+                    }).toString()}`}
+                    className="btn-book-now text-decoration-none d-inline-flex align-items-center justify-content-center"
+                  >
+                    Book Now
+                  </Link>
                 </div>
               </div>
             </div>

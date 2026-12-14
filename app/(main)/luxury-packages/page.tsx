@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import "@/src/styles/corporate-tour.css";
 import { packagesApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 
 interface LuxuryTourItem {
   id?: number;
@@ -25,6 +26,7 @@ interface LuxuryTourItem {
   duration: string;
   price: string;
   people: string;
+  subCategory: "train" | "cruise" | "helicopter" | "other";
   image: string;
 }
 
@@ -36,60 +38,59 @@ const DEFAULT_LUXURY_TOURS: LuxuryTourItem[] = [
     duration: "6 Days / 5 Nights",
     price: "₹89,999",
     people: "Private VIP",
+    subCategory: "other",
     image: "/images/udaipur-kumbhalgarh.png",
-  },
-  {
-    id: 2,
-    title: "Maldives Private Island & Water Villa",
-    location: "Maldives",
-    duration: "5 Days / 4 Nights",
-    price: "₹1,85,000",
-    people: "Exclusive Couple",
-    image: "/images/maldives.png",
-  },
-  {
-    id: 3,
-    title: "Kashmir Luxury Houseboat & Gulmarg Ski",
-    location: "Srinagar & Gulmarg, India",
-    duration: "5 Days / 4 Nights",
-    price: "₹64,999",
-    people: "Chauffeur Driven",
-    image: "/images/kashmir-paradise.png",
-  },
-  {
-    id: 4,
-    title: "Dubai Signature Sky & Desert Villa",
-    location: "Dubai, UAE",
-    duration: "5 Days / 4 Nights",
-    price: "₹1,25,000",
-    people: "VIP Concierge",
-    image: "/images/dubai.png",
   },
 ];
 
 const LuxuryPackages = () => {
   const [luxuryTours, setLuxuryTours] = useState<LuxuryTourItem[]>(DEFAULT_LUXURY_TOURS);
+  const [subFilter, setSubFilter] = useState<"all" | "train" | "cruise" | "helicopter">("all");
 
   useEffect(() => {
     packagesApi
-      .getAll({ isLuxury: true })
+      .getAll({ isLuxury: true, limit: 100 })
       .then((res) => {
         if (res.data && res.data.length > 0) {
-          const mapped: LuxuryTourItem[] = res.data.map((b) => ({
-            id: b.id,
-            slug: `${b.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${b.id}`,
-            title: b.packageName,
-            location: `${b.toPlace || b.state || "India"}, ${b.country || "India"}`,
-            duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-            price: `₹${Number(b.price ?? b.prices ?? 50000).toLocaleString("en-IN")}`,
-            people: b.activities || "Luxury VIP Tour",
-            image: "/images/udaipur-kumbhalgarh.png",
-          }));
+          const mapped: LuxuryTourItem[] = res.data.map((b) => {
+            const text = `${b.packageName} ${b.overview || ""} ${b.otherInfo || ""}`.toLowerCase();
+            let subCategory: LuxuryTourItem["subCategory"] = "other";
+            if (text.includes("train") || text.includes("express") || text.includes("wheels") || text.includes("odyssey") || text.includes("chariot")) {
+              subCategory = "train";
+            } else if (text.includes("cruise") || text.includes("ganga vilas") || text.includes("charaidew") || text.includes("cordelia") || text.includes("tehri")) {
+              subCategory = "cruise";
+            } else if (text.includes("helicopter") || text.includes("dham") || text.includes("kedarnath")) {
+              subCategory = "helicopter";
+            }
+            return {
+              id: b.id,
+              slug: `${b.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${b.id}`,
+              title: b.packageName,
+              location: `${b.state || b.toPlace || "India"}, ${b.country || "India"}`,
+              duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
+              price: `₹${Number(b.price ?? b.prices ?? 50000).toLocaleString("en-IN")}`,
+              people:
+                subCategory === "train"
+                  ? "Luxury Train"
+                  : subCategory === "cruise"
+                  ? "River / Ocean Cruise"
+                  : subCategory === "helicopter"
+                  ? "Helicopter Pilgrimage"
+                  : "Luxury VIP Tour",
+              subCategory,
+              image: getPackageImage(b),
+            };
+          });
           setLuxuryTours(mapped);
         }
       })
       .catch(() => { });
   }, []);
+
+  const displayedLuxuryTours =
+    subFilter === "all"
+      ? luxuryTours
+      : luxuryTours.filter((t) => t.subCategory === subFilter);
 
   const reasons = [
     {
@@ -280,8 +281,28 @@ const LuxuryPackages = () => {
             </Link>
           </div>
 
+          <div className="d-flex flex-wrap gap-2 mb-4">
+            {[
+              { id: "all", label: `All Luxury (${luxuryTours.length})` },
+              { id: "train", label: "Luxury Train Journeys" },
+              { id: "cruise", label: "River, Ocean & Lake Cruises" },
+              { id: "helicopter", label: "Helicopter Pilgrimages" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSubFilter(tab.id as any)}
+                className={`btn btn-sm rounded-pill px-3 ${
+                  subFilter === tab.id ? "btn-danger" : "btn-outline-secondary"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <div className="row g-4">
-            {luxuryTours.map((tour, index) => (
+            {displayedLuxuryTours.map((tour, index) => (
               <div className="col-sm-6 col-lg-3" key={index}>
                 <article className="corporate-tour-card">
                   <div className="tour-image">

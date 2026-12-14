@@ -7,6 +7,7 @@ import type { Modal, Toast } from "bootstrap";
 import { LayoutDashboard, User, Briefcase, LogOut, Package, Zap, Sparkles, BookOpen, Info } from "lucide-react";
 import CurrencySelector from "./currency-selector";
 import { useAuth } from "../context/AuthContext";
+import { packagesApi, BackendPackage } from "../services/api";
 
 const internationalTrips = [
   "Europe",
@@ -76,6 +77,43 @@ const Navbar = () => {
   const [isRegisterForm, setIsRegisterForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState("");
+
+  // Live API packages for International Trips & Divine Pathways dropdowns
+  const [liveInternationalPkgs, setLiveInternationalPkgs] = useState<BackendPackage[]>([]);
+  const [liveLuxuryCharDham, setLiveLuxuryCharDham] = useState<BackendPackage | null>(null);
+
+  useEffect(() => {
+    packagesApi
+      .getAll({ isDomestic: false, limit: 100 })
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setLiveInternationalPkgs(res.data);
+        }
+      })
+      .catch(() => { });
+
+    packagesApi
+      .getAll({ isDevine: true, limit: 100 })
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          const heliCharDham = res.data.find(
+            (p) =>
+              p.isLuxury &&
+              p.packageName.toLowerCase().includes("char dham")
+          );
+          if (heliCharDham) {
+            setLiveLuxuryCharDham(heliCharDham);
+          }
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const makePkgSlug = (pkg: BackendPackage) =>
+    `${pkg.packageName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")}-${pkg.id}`;
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState("");
@@ -444,13 +482,14 @@ const Navbar = () => {
                         {user.name}
                       </div>
                     </div>
-                    <div className="small text-muted text-truncate">{user.email}</div>
-                    <div className="mt-1">
-                      <span className={`badge ${isAgent ? "bg-danger text-white" : "bg-secondary-subtle text-dark border"} small`}>
-                        {user.role === "ADMIN" ? "Administrator" : user.role === "AGENT" ? "Agent" : "Traveler"}
-                      </span>
-                    </div>
                   </li>
+                  <div className="small text-muted text-truncate">{user.email}</div>
+                  <div className="mt-1">
+                    <span className={`badge ${isAgent ? "bg-danger text-white" : "bg-secondary-subtle text-dark border"} small`}>
+                      {user.role === "ADMIN" ? "Administrator" : user.role === "AGENT" ? "Agent" : "Traveler"}
+                    </span>
+                  </div>
+
                   <li>
                     <Link href={dashboardHref} className="user-dropdown-item d-flex align-items-center gap-2">
                       <LayoutDashboard size={16} className="text-primary" />
@@ -704,7 +743,7 @@ const Navbar = () => {
               </div>
             </li>
             {/* International Trips */}
-            <li className="text-white fw-semibold" style={{ cursor: "pointer" }}>
+            <li className="text-white fw-semibold z-2000" style={{ cursor: "pointer" }}>
               <div className="dropdown">
                 <button
                   className={`nav-bottom-btn dropdown-toggle ${isInternationalActive() ? "active" : ""}`}
@@ -714,20 +753,47 @@ const Navbar = () => {
                 >
                   International Trips
                 </button>
-                <ul className="dropdown-menu bg-white shadow nav-dropdown">
-                  {internationalTrips.map((trip, index) => (
-                    <li
-                      key={index}
-                      className="px-3 py-2 text-dark small dropdown-item-hover rounded"
-                    >
-                      <Link
-                        href={`/places/${trip}`}
-                        className="text-decoration-none text-dark d-block"
+                <ul
+                  className="dropdown-menu bg-white shadow nav-dropdown"
+                  style={{ maxHeight: "380px", overflowY: "auto", minWidth: "260px" }}
+                >
+                  <li className="dropdown-header text-uppercase text-danger fw-bold small px-3 pt-2 pb-1">
+                    International Packages ({liveInternationalPkgs.length || internationalTrips.length})
+                  </li>
+                  {liveInternationalPkgs.length > 0 ? (
+                    liveInternationalPkgs.map((pkg) => (
+                      <li
+                        key={pkg.id}
+                        className="px-3 py-2 text-dark small dropdown-item-hover rounded"
                       >
-                        {trip}
-                      </Link>
-                    </li>
-                  ))}
+                        <Link
+                          href={`/packages/${makePkgSlug(pkg)}`}
+                          className="text-decoration-none text-dark d-flex justify-content-between align-items-center gap-2"
+                        >
+                          <span className="fw-semibold text-truncate" style={{ maxWidth: "185px" }}>
+                            {pkg.packageName}
+                          </span>
+                          <span className="text-muted flex-shrink-0" style={{ fontSize: "11px" }}>
+                            {pkg.country}
+                          </span>
+                        </Link>
+                      </li>
+                    ))
+                  ) : (
+                    internationalTrips.map((trip, index) => (
+                      <li
+                        key={index}
+                        className="px-3 py-2 text-dark small dropdown-item-hover rounded"
+                      >
+                        <Link
+                          href={`/places/${trip}`}
+                          className="text-decoration-none text-dark d-block"
+                        >
+                          {trip}
+                        </Link>
+                      </li>
+                    ))
+                  )}
                 </ul>
               </div>
             </li>
@@ -745,20 +811,35 @@ const Navbar = () => {
                 >
                   Divine Pathways
                 </button>
-                <ul className="dropdown-menu bg-white shadow nav-dropdown">
-                  {divineTrips.map((trip, index) => (
-                    <li
-                      key={index}
-                      className="px-3 py-2 text-dark small dropdown-item-hover rounded"
+                <ul
+                  className="dropdown-menu bg-white shadow nav-dropdown"
+                  style={{ minWidth: "250px" }}
+                >
+
+                  <li className="px-3 py-2 text-dark small dropdown-item-hover rounded">
+                    <Link
+                      href="/packages/chardham-yatra"
+                      className="text-decoration-none text-dark d-block fw-semibold"
                     >
-                      <Link
-                        href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
-                        className="text-decoration-none text-dark d-block fw-semibold"
+                      Chardham Yatra
+                    </Link>
+                  </li>
+
+                  {divineTrips
+                    .filter((trip) => trip !== "Chardham Yatra")
+                    .map((trip, index) => (
+                      <li
+                        key={index}
+                        className="px-3 py-2 text-dark small dropdown-item-hover rounded"
                       >
-                        {trip}
-                      </Link>
-                    </li>
-                  ))}
+                        <Link
+                          href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`}
+                          className="text-decoration-none text-dark d-block fw-semibold"
+                        >
+                          {trip}
+                        </Link>
+                      </li>
+                    ))}
                 </ul>
               </div>
             </li>

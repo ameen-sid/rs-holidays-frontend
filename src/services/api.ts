@@ -380,9 +380,27 @@ export const authApi = {
   },
 
   /**
+   * Notify backend that user is currently active/logged in
+   */
+  async heartbeat(): Promise<void> {
+    try {
+      await request<null>("/auth/heartbeat", { method: "POST" });
+    } catch {
+      // Non-critical live presence ping
+    }
+  },
+
+  /**
    * Logout current user and clear tokens
    */
   logout(): void {
+    const currentUser = getStoredUser();
+    if (currentUser?.id) {
+      request<null>("/auth/logout", {
+        method: "POST",
+        body: JSON.stringify({ userId: currentUser.id }),
+      }).catch(() => { });
+    }
     clearStoredAuth();
   },
 
@@ -682,10 +700,60 @@ export const bookingsApi = {
   },
 };
 
+export interface CustomerBookingPassengerPayload {
+  firstName: string;
+  lastName: string;
+  age?: number | null;
+  gender?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  passportNumber?: string | null;
+  isPrimary: boolean;
+}
+
+export interface CreateCustomerBookingPayload {
+  packageId: number;
+  departureId: number;
+  totalTravelers: number;
+  passengers: CustomerBookingPassengerPayload[];
+  currency?: string;
+  specialRequest?: string | null;
+  couponCode?: string | null;
+}
+
+export const customerBookingsApi = {
+  async getAvailableDepartures(
+    packageId?: number
+  ): Promise<ApiResponse<BackendBooking[]> & { matchedByPackage?: boolean }> {
+    const qs = packageId ? `?packageId=${packageId}` : "";
+    return request<BackendBooking[]>(`/customer-bookings/available-departures${qs}`, {
+      method: "GET",
+    });
+  },
+
+  async createMy(payload: CreateCustomerBookingPayload): Promise<ApiResponse<any>> {
+    return request<any>("/customer-bookings/my", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getMy(params?: { page?: number; limit?: number }): Promise<ApiResponse<any[]>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.append("page", String(params.page));
+    if (params?.limit) searchParams.append("limit", String(params.limit));
+    const qs = searchParams.toString();
+    return request<any[]>(qs ? `/customer-bookings/my?${qs}` : "/customer-bookings/my", {
+      method: "GET",
+    });
+  },
+};
+
 export default {
   auth: authApi,
   packages: packagesApi,
   bookings: bookingsApi,
+  customerBookings: customerBookingsApi,
   blogs: blogsApi,
 };
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Landmark,
   MapPin,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import "@/src/styles/india-heritage.css";
 import { packagesApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 
 // Interface for Heritage Tour Package
 export interface HeritageItem {
@@ -210,29 +212,30 @@ const heritageJourneys: HeritageItem[] = [
 ];
 
 export default function IndiaHeritagePage() {
+  const router = useRouter();
   const [journeysList, setJourneysList] = useState<HeritageItem[]>(heritageJourneys);
 
   useEffect(() => {
     packagesApi
-      .getAll({ isHeritage: true })
+      .getAll({ isHeritage: true, isDomestic: true, limit: 100 })
       .then((res) => {
         if (res.data && res.data.length > 0) {
           const mapped: HeritageItem[] = res.data.map((b) => ({
             id: String(b.id),
             title: b.packageName,
-            location: `${b.toPlace || b.state || "India"}, ${b.country || "India"}`,
+            location: `${b.state || b.toPlace || "India"}`,
             region: "Rajasthan",
             category: "Royal Palaces & Forts",
-            dateBadge: "YEAR ROUND",
+            dateBadge: `${b.totalNights}N / ${b.totalDays}D`,
             month: "ALL",
-            price: `₹${Number(b.price || b.prices || 24999).toLocaleString("en-IN")}`,
-            priceNum: Number(b.price || b.prices || 24999),
+            price: `₹${Number(b.price ?? b.prices ?? 999).toLocaleString("en-IN")}`,
+            priceNum: Number(b.price ?? b.prices ?? 999),
             duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-            image: "/images/romantic-royal.jpg",
+            image: getPackageImage(b),
             accentColor: "gold",
             description: b.packageDescription || b.overview || "Explore royal palaces, historic forts and cultural heritage.",
             highlights: [b.activities || "Palace tour", "Heritage walk", "Cultural show"],
-            inclusions: [b.includedInPackage || "5-Star Heritage Stay", "Breakfast & Dinner", "Chauffeur Guide"],
+            inclusions: [b.includedInPackage || "Heritage Stay", "Breakfast & Dinner", "Guided Sightseeing"],
           }));
           setJourneysList(mapped);
         }
@@ -291,8 +294,18 @@ export default function IndiaHeritagePage() {
   };
 
   const handleBookClick = (item: HeritageItem) => {
-    setActiveModalItem(item);
-    setInquirySubmitted(false);
+    const params = new URLSearchParams();
+    const numericId = Number(String(item.id).replace(/^db-/, ""));
+    if (!isNaN(numericId) && numericId > 0) {
+      params.set("packageId", String(numericId));
+    }
+    params.set("title", item.title);
+    if (item.price) params.set("price", item.price);
+    if (item.duration) params.set("duration", item.duration);
+    if (item.location) params.set("state", item.location);
+    if (item.image) params.set("image", item.image);
+    params.set("from", "/india-heritage");
+    router.push(`/book?${params.toString()}`);
   };
 
   const handleInquirySubmit = (e: React.FormEvent) => {
@@ -635,13 +648,14 @@ export default function IndiaHeritagePage() {
                     </div>
 
                     <div className="events-grid-body">
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span className="badge bg-danger fs-8px text-white fw-bold px-2 py-1 rounded">
+                      <div className="events-grid-top-row">
+                        <span className="events-grid-date-pill">
                           {ev.dateBadge}
                         </span>
-                        <small className="fs-8px text-muted d-flex align-items-center gap-1">
-                          <MapPin size={12} color="#e11d48" /> {ev.location}
-                        </small>
+                        <span className="events-grid-loc" title={ev.location}>
+                          <MapPin size={11} color="#e11d48" style={{ flexShrink: 0 }} />
+                          <span>{ev.location}</span>
+                        </span>
                       </div>
 
                       <h3 className="events-grid-title">{ev.title}</h3>
@@ -651,7 +665,7 @@ export default function IndiaHeritagePage() {
                         <div className="events-meta-price">
                           <small>Starting Package</small>
                           <strong>{ev.price}</strong>
-                          <span className="text-muted" style={{ fontSize: "11px" }}> / person</span>
+                          <span className="events-price-unit">/ person</span>
                         </div>
 
                         <button
@@ -659,8 +673,8 @@ export default function IndiaHeritagePage() {
                           className="events-book-btn"
                           onClick={() => handleBookClick(ev)}
                         >
-                          <small>View Details</small>
-                          <ArrowRight size={13} />
+                          <span>View Details</span>
+                          <ArrowRight size={12} />
                         </button>
                       </div>
                     </div>

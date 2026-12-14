@@ -41,11 +41,23 @@ export default function PackageDetailView({
   const { user } = useAuth();
 
   const [openDay, setOpenDay] = useState<number | null>(0);
-  const [bookingSuccess, setBookingSuccess] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<
     "overview" | "itinerary" | "inclusions" | "exclusions" | "otherInfo"
   >("overview");
   const [showFullOverview, setShowFullOverview] = useState<boolean>(false);
+
+  const bookHref = (() => {
+    const params = new URLSearchParams();
+    if (pkg.id && pkg.id > 0) params.set("packageId", String(pkg.id));
+    if (pkg.slug) params.set("slug", pkg.slug);
+    if (pkg.fullName || pkg.title) params.set("title", pkg.fullName || pkg.title);
+    if (pkg.price) params.set("price", String(pkg.price));
+    if (pkg.duration) params.set("duration", pkg.duration);
+    if (pkg.state) params.set("state", pkg.state);
+    if (pkg.image) params.set("image", pkg.image);
+    if (pkg.slug) params.set("from", `/packages/${pkg.slug}`);
+    return `/book?${params.toString()}`;
+  })();
 
   const toggleDay = (index: number) => {
     setOpenDay(openDay === index ? null : index);
@@ -171,26 +183,11 @@ export default function PackageDetailView({
                   <div className="pkg-detail-per-person">Per person</div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setBookingSuccess(true)}
-                  className="pkg-detail-book-btn"
-                >
+                <Link href={bookHref} className="pkg-detail-book-btn">
                   <span>Book This Package</span>
                   <ArrowRight size={17} strokeWidth={2.4} />
-                </button>
+                </Link>
               </div>
-
-              {bookingSuccess && (
-                <div className="alert alert-success mt-3 mb-0 rounded-3 p-3 small d-flex align-items-center gap-2">
-                  <CheckCircle size={18} />
-                  <span>
-                    {user
-                      ? `Inquiry received for ${user.name}! We will contact you at ${user.email} or ${user.mobile}.`
-                      : "Package inquiry sent! Our travel specialist will contact you shortly."}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         </section>

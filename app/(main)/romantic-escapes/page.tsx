@@ -27,14 +27,19 @@ import {
 } from "lucide-react";
 import "@/src/styles/romantic-escapes.css";
 import { packagesApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 
 interface PackageItem {
   id: number;
+  slug?: string;
   title: string;
   country: string;
+  state?: string;
+  duration?: string;
   tagline: string;
   price: string;
   priceNum: number;
+  isDomestic?: boolean;
   category: "international" | "india" | "beach" | "mountains" | "heritage";
   image: string;
 }
@@ -218,19 +223,59 @@ export default function RomanticEscapes() {
 
   useEffect(() => {
     packagesApi
-      .getAll({ isRomantic: true })
+      .getAll({ isRomantic: true, limit: 100 })
       .then((res) => {
         if (res.data && res.data.length > 0) {
-          const mapped: PackageItem[] = res.data.map((b) => ({
-            id: b.id,
-            title: b.packageName,
-            country: b.country || (b.isDomestic ? "India" : "International"),
-            tagline: b.activities || "Romantic moments crafted together",
-            price: `₹${Number(b.price || b.prices || 89999).toLocaleString("en-IN")}`,
-            priceNum: Number(b.price || b.prices || 89999),
-            category: (b.country && b.country.toLowerCase() !== "india") ? "international" : "beach",
-            image: "/images/romantic-hero.jpg",
-          }));
+          const mapped: PackageItem[] = res.data.map((b) => {
+            const lower = `${b.packageName} ${b.state || ""} ${b.country || ""}`.toLowerCase();
+            const isIndia = b.isDomestic || (b.country || "").toLowerCase() === "india";
+            let cat: PackageItem["category"] = isIndia ? "india" : "international";
+            if (b.isHeritage || lower.includes("udaipur") || lower.includes("angkor")) {
+              cat = "heritage";
+            } else if (
+              lower.includes("kashmir") ||
+              lower.includes("gangtok") ||
+              lower.includes("ooty") ||
+              lower.includes("bhutan") ||
+              lower.includes("switzerland") ||
+              lower.includes("norway") ||
+              lower.includes("kerala")
+            ) {
+              cat = "mountains";
+            } else if (
+              lower.includes("beach") ||
+              lower.includes("island") ||
+              lower.includes("lagoon") ||
+              lower.includes("goa") ||
+              lower.includes("maldives") ||
+              lower.includes("bali") ||
+              lower.includes("krabi") ||
+              lower.includes("phuket") ||
+              lower.includes("samui")
+            ) {
+              cat = "beach";
+            }
+
+            const slug = `${b.packageName
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/(^-|-$)/g, "")}-${b.id}`;
+
+            return {
+              id: b.id,
+              slug,
+              title: b.packageName,
+              country: b.country || (b.isDomestic ? "India" : "International"),
+              state: b.state || b.toPlace || "",
+              duration: `${b.totalNights}N / ${b.totalDays}D`,
+              tagline: b.activities || b.overview || "Romantic moments crafted together",
+              price: `₹${Number(b.price || b.prices || 49999).toLocaleString("en-IN")}`,
+              priceNum: Number(b.price || b.prices || 49999),
+              isDomestic: isIndia,
+              category: cat,
+              image: getPackageImage(b),
+            };
+          });
           setPackagesList(mapped);
         }
       })
@@ -255,7 +300,8 @@ export default function RomanticEscapes() {
 
   const filteredPackages = packagesList.filter((pkg: PackageItem) => {
     if (activeFilter === "all") return true;
-    if (activeFilter === "india") return pkg.country.toLowerCase() === "india";
+    if (activeFilter === "india") return pkg.isDomestic || pkg.country.toLowerCase() === "india";
+    if (activeFilter === "international") return !pkg.isDomestic && pkg.country.toLowerCase() !== "india";
     return pkg.category === activeFilter;
   });
 
@@ -623,7 +669,12 @@ export default function RomanticEscapes() {
                     <div className="romantic-pkg-title">{pkg.title}</div>
                     <div className="romantic-pkg-country">
                       <MapPin size={13} />
-                      <span>{pkg.country}</span>
+                      <span>
+                        {pkg.state && pkg.state.toLowerCase() !== pkg.country.toLowerCase()
+                          ? `${pkg.state}, ${pkg.country}`
+                          : pkg.country}
+                        {pkg.duration ? ` • ${pkg.duration}` : ""}
+                      </span>
                     </div>
                     <div className="romantic-pkg-tagline">{pkg.tagline}</div>
                   </div>
@@ -636,7 +687,7 @@ export default function RomanticEscapes() {
                     </div>
 
                     <Link
-                      href={`/packages/${encodeURIComponent(pkg.title.toLowerCase().replace(/\s+/g, "-"))}`}
+                      href={`/packages/${pkg.slug || encodeURIComponent(pkg.title.toLowerCase().replace(/\s+/g, "-"))}`}
                       className="rs-btn-pill rs-btn-outline-romantic px-3 py-2 text-decoration-none"
                     >
                       <span>View Details</span>

@@ -50,6 +50,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Keep live logged-in presence synced with backend for admin panel Users view
+  useEffect(() => {
+    if (!token || !user) return;
+    authApi.heartbeat();
+    const interval = setInterval(() => {
+      authApi.heartbeat();
+    }, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [token, user]);
+
   const login = async (payload: LoginPayload) => {
     setIsLoading(true);
     try {
