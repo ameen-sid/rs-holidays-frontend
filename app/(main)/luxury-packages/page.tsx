@@ -30,18 +30,7 @@ interface LuxuryTourItem {
   image: string;
 }
 
-const DEFAULT_LUXURY_TOURS: LuxuryTourItem[] = [
-  {
-    id: 1,
-    title: "Royal Rajasthan Palace Retreat",
-    location: "Udaipur & Jaipur, India",
-    duration: "6 Days / 5 Nights",
-    price: "₹89,999",
-    people: "Private VIP",
-    subCategory: "other",
-    image: "/images/udaipur-kumbhalgarh.png",
-  },
-];
+const DEFAULT_LUXURY_TOURS: LuxuryTourItem[] = [];
 
 const LuxuryPackages = () => {
   const [luxuryTours, setLuxuryTours] = useState<LuxuryTourItem[]>(DEFAULT_LUXURY_TOURS);
@@ -68,7 +57,7 @@ const LuxuryPackages = () => {
               title: b.packageName,
               location: `${b.state || b.toPlace || "India"}, ${b.country || "India"}`,
               duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-              price: `₹${Number(b.price ?? b.prices ?? 50000).toLocaleString("en-IN")}`,
+              price: `₹${Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN")}`,
               people:
                 subCategory === "train"
                   ? "Luxury Train"
@@ -402,66 +391,6 @@ const LuxuryPackages = () => {
                   alt="Luxury international private holiday experience"
                   loading="lazy"
                 />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          STATS / TESTIMONIAL
-      ===================================================== */}
-      <section className="corporate-stats py-5">
-        <div className="container">
-          <div className="row g-4 align-items-stretch">
-            <div className="col-lg-3">
-              <div className="company-stat-card">
-                <span>TRUSTED BY TRAVELLERS</span>
-
-                <strong>1,200+</strong>
-
-                <h4>Luxury Journeys Delivered</h4>
-
-                <p>
-                  Delivering five-star bespoke holiday experiences across the
-                  world's most breathtaking destinations.
-                </p>
-              </div>
-            </div>
-
-            <div className="col-lg-6">
-              <div className="corporate-testimonial">
-                <div className="quote-mark">“</div>
-
-                <p>
-                  From the private luxury transfers to the exquisite palace
-                  suite in Udaipur, every detail was orchestrated with sheer
-                  perfection. Truly a benchmark for ultra-luxury travel in
-                  India!
-                </p>
-
-                <div className="testimonial-author">
-                  <div className="author-avatar">RS</div>
-
-                  <div>
-                    <strong>Rajesh &amp; Sunita Mehra</strong>
-                    <span>Private Luxury Clients</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-lg-3">
-              <div className="stats-small-wrapper">
-                <div className="small-stat">
-                  <span>GUEST SATISFACTION</span>
-                  <strong>99.4%</strong>
-                </div>
-
-                <div className="small-stat">
-                  <span>GLOBAL 5★ HOSPITALITY PARTNERS</span>
-                  <strong>150+</strong>
-                </div>
               </div>
             </div>
           </div>

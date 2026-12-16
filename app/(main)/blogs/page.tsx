@@ -149,22 +149,15 @@ const Blogs = () => {
 
               <div className="blogs-hero-stats">
                 <div>
-                  <strong>{posts.length > 0 ? `${posts.length}+` : "100+"}</strong>
+                  <strong>{posts.length}</strong>
                   <span>Travel Stories</span>
                 </div>
 
                 <div className="blogs-stat-divider"></div>
 
                 <div>
-                  <strong>{categories.length > 1 ? `${categories.length - 1}+` : "25+"}</strong>
+                  <strong>{Math.max(0, categories.length - 1)}</strong>
                   <span>Categories</span>
-                </div>
-
-                <div className="blogs-stat-divider"></div>
-
-                <div>
-                  <strong>10K+</strong>
-                  <span>Readers</span>
                 </div>
               </div>
             </div>

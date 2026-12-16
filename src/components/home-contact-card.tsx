@@ -53,16 +53,6 @@ export default function HomeContactCard() {
                   </div>
                 </a>
 
-                <a href="tel:+919876543210" className="home-contact-info-item">
-                  <div className="home-contact-icon-circle blue">
-                    <Phone size={20} strokeWidth={2} />
-                  </div>
-                  <div>
-                    <div className="home-contact-info-label">Call Our Experts</div>
-                    <div className="home-contact-info-value">+91 98765 43210</div>
-                  </div>
-                </a>
-
                 <div className="home-contact-info-item">
                   <div className="home-contact-icon-circle red">
                     <MapPin size={20} strokeWidth={2} />

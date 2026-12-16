@@ -27,14 +27,7 @@ interface DisplayPackage {
   raw?: BackendPackage;
 }
 
-const defaultMockPackages: DisplayPackage[] = [
-  { id: 1, name: "Kashmir Paradise", category: "Luxury", destination: "Srinagar, J&K", duration: "7D/6N", price: "₹ 62,000", sold: 24, available: true, rating: 4.9, img: "https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg", tags: ["Mountains", "Snow", "Luxury"], isLuxury: true },
-  { id: 2, name: "Kerala Backwaters", category: "Domestic", destination: "Alleppey, Kerala", duration: "5D/4N", price: "₹ 18,999", sold: 41, available: true, rating: 4.7, img: "https://i.pinimg.com/1200x/a9/c0/c4/a9c0c475a413fa7297d077329c90e0ae.jpg", tags: ["Houseboat", "Nature"], isDomestic: true },
-  { id: 3, name: "Dubai Special", category: "International", destination: "Dubai, UAE", duration: "5D/4N", price: "₹ 39,999", sold: 18, available: true, rating: 4.9, img: "https://i.pinimg.com/736x/bb/70/dd/bb70dd9e6ce18a7123c6b79b088d2552.jpg", tags: ["Shopping", "Desert"], isLastMinute: true },
-  { id: 4, name: "Rajasthan Royale", category: "Heritage", destination: "Jaipur & Udaipur", duration: "6D/5N", price: "₹ 22,499", sold: 33, available: true, rating: 4.6, img: "https://i.pinimg.com/736x/c2/bf/ee/c2bfee34a3f78e946498c36fc8e31ca6.jpg", tags: ["Palaces", "Culture"], isHeritage: true },
-  { id: 5, name: "Bali Honeymoon", category: "Romantic", destination: "Bali, Indonesia", duration: "7D/6N", price: "₹ 45,999", sold: 29, available: false, rating: 4.8, img: "https://i.pinimg.com/736x/01/7c/b4/017cb4b9f99becc4d6bf2f1e12571eed.jpg", tags: ["Couples", "Spa"], isRomantic: true },
-  { id: 6, name: "Varanasi & Ayodhya", category: "Divine", destination: "Varanasi, UP", duration: "4D/3N", price: "₹ 14,500", sold: 15, available: true, rating: 4.8, img: "https://i.pinimg.com/736x/93/10/a7/9310a7f9aa8fb0014ec5eda6a84e5092.jpg", tags: ["Temples", "Ghats"], isDevine: true },
-];
+const defaultMockPackages: DisplayPackage[] = [];
 
 const catColors: Record<string, { bg: string; color: string }> = {
   Luxury: { bg: "#f8f4ff", color: "#7c3aed" },
@@ -67,8 +60,8 @@ function backendToDisplay(pkg: BackendPackage): DisplayPackage {
     price: `₹ ${finalPrice.toLocaleString("en-IN")}`,
     sold: pkg.occupiedSeats || 0,
     available: isAvailable,
-    rating: pkg.ratings || 4.8,
-    img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=60",
+    rating: pkg.ratings || 0,
+    img: "",
     tags: [pkg.toPlace, `${pkg.totalDays} Days`],
     isLuxury: pkg.isLuxury,
     isLastMinute: pkg.isLastMinute,
@@ -93,7 +86,7 @@ const CATEGORY_TABS = [
 
 export default function AgentPackagesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [packages, setPackages] = useState<DisplayPackage[]>(defaultMockPackages);
+  const [packages, setPackages] = useState<DisplayPackage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [actionMessage, setActionMessage] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -102,7 +95,7 @@ export default function AgentPackagesPage() {
   // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(6);
-  const [totalCount, setTotalCount] = useState<number>(6);
+  const [totalCount, setTotalCount] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
 
   // Modal State
@@ -113,23 +106,23 @@ export default function AgentPackagesPage() {
 
   // Form Fields
   const [formName, setFormName] = useState("");
-  const [formFrom, setFormFrom] = useState("Delhi");
-  const [formTo, setFormTo] = useState("Manali");
-  const [formState, setFormState] = useState("Himachal Pradesh");
-  const [formCountry, setFormCountry] = useState("India");
-  const [formDays, setFormDays] = useState(5);
-  const [formNights, setFormNights] = useState(4);
-  const [formDuration, setFormDuration] = useState("5 Days / 4 Nights");
-  const [formPrice, setFormPrice] = useState(14999);
-  const [formTotalSeats, setFormTotalSeats] = useState(30);
+  const [formFrom, setFormFrom] = useState("");
+  const [formTo, setFormTo] = useState("");
+  const [formState, setFormState] = useState("");
+  const [formCountry, setFormCountry] = useState("");
+  const [formDays, setFormDays] = useState(0);
+  const [formNights, setFormNights] = useState(0);
+  const [formDuration, setFormDuration] = useState("");
+  const [formPrice, setFormPrice] = useState(0);
+  const [formTotalSeats, setFormTotalSeats] = useState(0);
   const [formDesc, setFormDesc] = useState("");
-  const [formIncluded, setFormIncluded] = useState("Hotels, Breakfast, Cab Transfers");
-  const [formHighlights, setFormHighlights] = useState("Sightseeing, Trekking, Guided Tour");
-  const [formItinerary, setFormItinerary] = useState("Day 1: Arrival. Day 2: Sightseeing.");
-  const [formInclusions, setFormInclusions] = useState("Breakfast, Transfers, Stay");
-  const [formExclusions, setFormExclusions] = useState("Flight tickets, personal expenses");
-  const [formImportant, setFormImportant] = useState("Valid Government photo ID required.");
-  const [formActivities, setFormActivities] = useState("Sightseeing, Photography");
+  const [formIncluded, setFormIncluded] = useState("");
+  const [formHighlights, setFormHighlights] = useState("");
+  const [formItinerary, setFormItinerary] = useState("");
+  const [formInclusions, setFormInclusions] = useState("");
+  const [formExclusions, setFormExclusions] = useState("");
+  const [formImportant, setFormImportant] = useState("");
+  const [formActivities, setFormActivities] = useState("");
 
   // Feature Toggles
   const [formIsLuxury, setFormIsLuxury] = useState(false);
@@ -170,24 +163,13 @@ export default function AgentPackagesPage() {
           setTotalPages(1);
         }
       } else {
-        // Filter local default packages
-        let filtered = defaultMockPackages;
-        if (selectedTab !== "All") {
-          filtered = filtered.filter((p) => p.category.toLowerCase() === selectedTab.toLowerCase());
-        }
-        if (searchQuery.trim()) {
-          filtered = filtered.filter((p) =>
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.destination.toLowerCase().includes(searchQuery.toLowerCase())
-          );
-        }
-        setPackages(filtered);
-        setTotalCount(filtered.length);
-        setTotalPages(Math.max(1, Math.ceil(filtered.length / pageSize)));
+        setPackages([]);
+        setTotalCount(0);
+        setTotalPages(1);
       }
     } catch {
-      setPackages(defaultMockPackages);
-      setTotalCount(defaultMockPackages.length);
+      setPackages([]);
+      setTotalCount(0);
       setTotalPages(1);
     } finally {
       setLoading(false);
@@ -202,23 +184,23 @@ export default function AgentPackagesPage() {
     setEditingPackageId(null);
     setFormError("");
     setFormName("");
-    setFormFrom("Delhi");
-    setFormTo("Manali");
-    setFormState("Himachal Pradesh");
-    setFormCountry("India");
-    setFormDays(5);
-    setFormNights(4);
-    setFormDuration("5 Days / 4 Nights");
-    setFormPrice(14999);
-    setFormTotalSeats(30);
-    setFormDesc("Experience the breathtaking mountain beauty and serene valleys.");
-    setFormIncluded("Accommodation, Breakfast, Sightseeing Vehicle");
-    setFormHighlights("Atal Tunnel, Solang Valley, Mall Road");
-    setFormItinerary("Day 1: Departure. Day 2: Arrival & check-in. Day 3: Sightseeing. Day 4: Return.");
-    setFormInclusions("Hotel stay, Breakfast, Transfers");
-    setFormExclusions("Personal expenses, extra adventure tickets");
-    setFormImportant("Carry warm jackets, valid ID proof.");
-    setFormActivities("Trekking, Sightseeing, Photography");
+    setFormFrom("");
+    setFormTo("");
+    setFormState("");
+    setFormCountry("");
+    setFormDays(0);
+    setFormNights(0);
+    setFormDuration("");
+    setFormPrice(0);
+    setFormTotalSeats(0);
+    setFormDesc("");
+    setFormIncluded("");
+    setFormHighlights("");
+    setFormItinerary("");
+    setFormInclusions("");
+    setFormExclusions("");
+    setFormImportant("");
+    setFormActivities("");
     setFormIsLuxury(false);
     setFormIsDomestic(true);
     setFormIsDevine(false);
@@ -320,7 +302,7 @@ export default function AgentPackagesPage() {
       exclusions: formExclusions.trim(),
       price: Number(formPrice),
       prices: Number(formPrice),
-      ratings: 4.8,
+      ratings: 0,
       importantDetails: formImportant.trim(),
       totalSeats: Number(formTotalSeats),
       occupiedSeats: 0,

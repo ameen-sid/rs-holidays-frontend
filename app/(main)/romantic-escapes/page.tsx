@@ -120,101 +120,17 @@ const categoryCircles = [
   },
 ];
 
-const packagesData: PackageItem[] = [
-  {
-    id: 1,
-    title: "Santorini",
-    country: "Greece",
-    tagline: "Sunsets and white-washed dreams",
-    price: "₹1,79,999",
-    priceNum: 179999,
-    category: "international",
-    image: "/images/romantic-hero.jpg",
-  },
-  {
-    id: 2,
-    title: "Maldives",
-    country: "Maldives",
-    tagline: "Overwater bliss for two",
-    price: "₹2,49,999",
-    priceNum: 249999,
-    category: "beach",
-    image: "/images/maldives.png",
-  },
-  {
-    id: 3,
-    title: "Kashmir",
-    country: "India",
-    tagline: "Breathtaking beauty, timeless romance",
-    price: "₹89,999",
-    priceNum: 89999,
-    category: "mountains",
-    image: "/images/kashmir.png",
-  },
-  {
-    id: 4,
-    title: "Udaipur",
-    country: "India",
-    tagline: "A royal retreat for couples",
-    price: "₹89,999",
-    priceNum: 89999,
-    category: "heritage",
-    image: "/images/romantic-royal.jpg",
-  },
-  {
-    id: 5,
-    title: "Paris",
-    country: "France",
-    tagline: "Love in the city of lights",
-    price: "₹1,69,999",
-    priceNum: 169999,
-    category: "international",
-    image: "/images/romantic-paris.jpg",
-  },
-  {
-    id: 6,
-    title: "Bali",
-    country: "Indonesia",
-    tagline: "Tropical vibes, endless love",
-    price: "₹1,29,999",
-    priceNum: 129999,
-    category: "beach",
-    image: "/images/bali.png",
-  },
-];
+const packagesData: PackageItem[] = [];
 
-const testimonialsData = [
-  {
-    id: 1,
-    title: "A Dream Come True!",
-    quote:
-      "“RS Holidays made our honeymoon in Maldives absolutely magical. Every single detail was perfect!”",
-    author: "Priya & Rohit",
-    location: "Visited Maldives",
-    avatar: "/images/romantic-royal.jpg",
-    rating: 5,
-  },
-  {
-    id: 2,
-    title: "Unforgettable Experience",
-    quote:
-      "“From the stay to the romantic surprises, everything was so well planned. We felt truly special.”",
-    author: "Ananya & Kunal",
-    location: "Visited Santorini",
-    avatar: "/images/romantic-hero.jpg",
-    rating: 5,
-  },
-  {
-    id: 3,
-    title: "Highly Recommended",
-    quote:
-      "“Professional, caring and destination experts. Our Udaipur trip was straight out of a fairy tale!”",
-    author: "Sneha & Arjun",
-    location: "Visited Udaipur",
-    avatar: "/images/romantic-paris.jpg",
-    rating: 5,
-  },
-];
+const testimonialsData: {
+  id: number;
+  title: string;
+  quote: string;
+  author: string;
+  location: string;
+  avatar: string;
+  rating: number;
+}[] = [];
 
 export default function RomanticEscapes() {
   const [activeTab, setActiveTab] = useState<"stays" | "packages" | "experiences" | "honeymoon">("stays");
@@ -269,8 +185,8 @@ export default function RomanticEscapes() {
               state: b.state || b.toPlace || "",
               duration: `${b.totalNights}N / ${b.totalDays}D`,
               tagline: b.activities || b.overview || "Romantic moments crafted together",
-              price: `₹${Number(b.price || b.prices || 49999).toLocaleString("en-IN")}`,
-              priceNum: Number(b.price || b.prices || 49999),
+              price: `₹${Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN")}`,
+              priceNum: Number(b.price ?? b.prices ?? 0),
               isDomestic: isIndia,
               category: cat,
               image: getPackageImage(b),
@@ -353,10 +269,6 @@ export default function RomanticEscapes() {
               <div className="romantic-trust-badge">
                 <Sparkles className="w-4 h-4" />
                 <span>Handpicked Destinations</span>
-              </div>
-              <div className="romantic-trust-badge">
-                <Users className="w-4 h-4" />
-                <span>Trusted by 10K+ Couples</span>
               </div>
             </div>
           </div>
@@ -752,6 +664,7 @@ export default function RomanticEscapes() {
       {/* =========================================================================
           7. TESTIMONIALS SECTION ("Real Stories. Happier Journeys.")
           ========================================================================= */}
+      {testimonialsData.length > 0 && (
       <div className="romantic-section-wrap">
         <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
           <div>
@@ -828,6 +741,7 @@ export default function RomanticEscapes() {
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -23,12 +23,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
 import { useCurrency } from "@/src/context/CurrencyContext";
-import { getPackageBySlug } from "@/src/data/packagesData";
-import { getTripData } from "@/src/types/tripsData";
 import {
   packagesApi,
   bookingsApi,
   customerBookingsApi,
+  couponsApi,
   BackendPackage,
   BackendBooking,
 } from "@/src/services/api";
@@ -173,6 +172,13 @@ function BookingCheckoutContent() {
   const [paymentMethod, setPaymentMethod] = useState<string>("GPAY");
   const [upiId, setUpiId] = useState<string>("");
   const [couponCode, setCouponCode] = useState<string>("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    title: string;
+    discountAmount: number;
+  } | null>(null);
+  const [couponLoading, setCouponLoading] = useState<boolean>(false);
+  const [couponError, setCouponError] = useState<string>("");
   const [specialRequest, setSpecialRequest] = useState<string>("");
 
   // Submission state
@@ -283,64 +289,101 @@ function BookingCheckoutContent() {
     };
   }, [queryPackageId, querySlug, queryTitle]);
 
-  // Resolved display metadata (combines live backend package + static catalog + URL params)
+  // Resolved display metadata (live backend package + URL params)
   const displayPackage = useMemo(() => {
-    const staticPkg = querySlug ? getPackageBySlug(querySlug) : null;
-    const staticTrip = querySlug ? getTripData(querySlug) : null;
-
-    const title =
-      backendPkg?.packageName ||
-      queryTitle ||
-      staticPkg?.fullName ||
-      staticTrip?.title ||
-      "Selected Holiday Package";
+    const title = backendPkg?.packageName || queryTitle || "";
 
     const state =
       backendPkg?.toPlace ||
       backendPkg?.state ||
       queryState ||
-      staticPkg?.state ||
-      staticTrip?.location ||
-      "India";
+      "";
 
     const duration =
       backendPkg?.totalDuration ||
       (backendPkg ? `${backendPkg.totalDays} Days / ${backendPkg.totalNights} Nights` : "") ||
       queryDuration ||
-      staticPkg?.duration ||
-      staticTrip?.duration ||
-      "5 Days / 4 Nights";
+      "";
 
-    const image =
-      queryImage ||
-      staticPkg?.image ||
-      staticTrip?.image ||
-      "/images/kheerganga-trek.png";
+    const image = queryImage || "";
 
-    const rating = String(backendPkg?.ratings || staticPkg?.rating || "4.8");
+    const rating = backendPkg?.ratings ? String(backendPkg.ratings) : "";
     const basePrice = parseNumericPrice(
-      backendPkg?.price ?? backendPkg?.prices ?? (queryPrice || staticPkg?.price || 12999)
+      backendPkg?.price ?? backendPkg?.prices ?? (queryPrice || 0)
     );
 
     return { title, state, duration, image, rating, basePrice };
-  }, [backendPkg, querySlug, queryTitle, queryState, queryDuration, queryImage, queryPrice]);
+  }, [backendPkg, queryTitle, queryState, queryDuration, queryImage, queryPrice]);
 
   const selectedDeparture = useMemo(
     () => departures.find((d) => d.id === selectedDepartureId) || null,
     [departures, selectedDepartureId]
   );
 
-  // Seat configuration derived from selected departure (or default 20-seat luxury coach)
-  const coachTotalSeats = selectedDeparture?.totalSeats || 20;
-  const coachBookedSeats = selectedDeparture?.bookedSeats || 4;
-  const maxSelectableTravelers = Math.max(
-    1,
-    Math.min(12, coachTotalSeats - coachBookedSeats)
-  );
+  // Seat configuration derived from selected departure
+  const coachTotalSeats = selectedDeparture?.totalSeats || 0;
+  const coachBookedSeats = selectedDeparture?.bookedSeats || 0;
+  const maxSelectableTravelers =
+    coachTotalSeats > 0
+      ? Math.max(1, Math.min(12, coachTotalSeats - coachBookedSeats))
+      : 12;
 
   const unitPrice = Number(selectedDeparture?.tripPrice ?? displayPackage.basePrice);
   const subtotal = unitPrice * totalTravelers;
-  const totalAmount = subtotal;
+  const discountAmount = appliedCoupon ? Math.min(subtotal, appliedCoupon.discountAmount) : 0;
+  const totalAmount = Math.max(0, subtotal - discountAmount);
+
+  // Clear applied coupon if fare changes so user re-validates accurately
+  useEffect(() => {
+    if (appliedCoupon) {
+      setAppliedCoupon(null);
+      setCouponError("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal, selectedDepartureId]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Enter a coupon code.");
+      return;
+    }
+    if (!isAuthenticated) {
+      setCouponError("Please sign in to apply a coupon code.");
+      return;
+    }
+    setCouponLoading(true);
+    setCouponError("");
+    try {
+      const res = await couponsApi.validate({
+        couponCode: code,
+        bookingAmount: subtotal,
+        packageId: selectedDeparture?.packageId || backendPkg?.id,
+      });
+      if (res.success && res.data) {
+        setAppliedCoupon({
+          code: res.data.coupon.couponCode,
+          title: res.data.coupon.title,
+          discountAmount: Number(res.data.discountAmount || 0),
+        });
+        setCouponCode(res.data.coupon.couponCode);
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(res.message || "Invalid coupon code.");
+      }
+    } catch (err: any) {
+      setAppliedCoupon(null);
+      setCouponError(err?.message || "Invalid or inapplicable coupon code.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError("");
+  };
 
   // Keep passenger array & selected seats synced when traveler count changes
   const handleTravelerCountChange = (nextCount: number) => {
@@ -475,7 +518,7 @@ function BookingCheckoutContent() {
         departureId: selectedDeparture.id,
         totalTravelers,
         currency: currency || "INR",
-        couponCode: couponCode.trim() || null,
+        couponCode: appliedCoupon?.code || null,
         specialRequest: combinedSpecialRequest,
         passengers: passengers.map((p) => ({
           firstName: p.firstName.trim(),
@@ -1183,6 +1226,60 @@ function BookingCheckoutContent() {
                   <span>Booking Fee</span>
                   <strong className="text-success">FREE</strong>
                 </div>
+
+                {/* Promo / Discount Coupon */}
+                <div className="my-3">
+                  <label className="form-label small fw-semibold mb-1">
+                    Have a Promo Coupon?
+                  </label>
+                  <div className="d-flex gap-2">
+                    <input
+                      type="text"
+                      className="form-control form-control-sm text-uppercase"
+                      placeholder="Enter coupon code"
+                      value={couponCode}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value.toUpperCase());
+                        if (couponError) setCouponError("");
+                      }}
+                      disabled={Boolean(appliedCoupon) || couponLoading}
+                    />
+                    {appliedCoupon ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={handleRemoveCoupon}
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-dark"
+                        onClick={handleApplyCoupon}
+                        disabled={couponLoading || !couponCode.trim()}
+                      >
+                        {couponLoading ? "..." : "Apply"}
+                      </button>
+                    )}
+                  </div>
+                  {couponError && (
+                    <div className="text-danger small mt-1">{couponError}</div>
+                  )}
+                  {appliedCoupon && (
+                    <div className="text-success small fw-semibold mt-1">
+                      Applied {appliedCoupon.code} ({appliedCoupon.title}) — saved{" "}
+                      {formatPrice(discountAmount)}
+                    </div>
+                  )}
+                </div>
+
+                {discountAmount > 0 && (
+                  <div className="rs-summary-row text-success">
+                    <span>Coupon Discount ({appliedCoupon?.code})</span>
+                    <strong>-{formatPrice(discountAmount)}</strong>
+                  </div>
+                )}
 
                 <div className="rs-summary-total">
                   <span>Total Amount</span>

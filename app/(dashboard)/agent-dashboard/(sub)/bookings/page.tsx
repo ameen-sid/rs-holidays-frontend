@@ -41,13 +41,13 @@ export default function AgentBookingsPage() {
   // Form Fields
   const [formPackageId, setFormPackageId] = useState<number>(0);
   const [formDepartureTime, setFormDepartureTime] = useState("");
-  const [formDeparturePlace, setFormDeparturePlace] = useState("Delhi");
+  const [formDeparturePlace, setFormDeparturePlace] = useState("");
   const [formArrivalTime, setFormArrivalTime] = useState("");
-  const [formArrivalPlace, setFormArrivalPlace] = useState("Manali");
-  const [formCaptainName, setFormCaptainName] = useState("Rajesh Kumar");
-  const [formVehicleNumber, setFormVehicleNumber] = useState("HR-26-BR-9944");
-  const [formVehicleName, setFormVehicleName] = useState("Force Urbania Luxury (16-Seater)");
-  const [formTotalSeats, setFormTotalSeats] = useState(16);
+  const [formArrivalPlace, setFormArrivalPlace] = useState("");
+  const [formCaptainName, setFormCaptainName] = useState("");
+  const [formVehicleNumber, setFormVehicleNumber] = useState("");
+  const [formVehicleName, setFormVehicleName] = useState("");
+  const [formTotalSeats, setFormTotalSeats] = useState(0);
   const [formBookedSeats, setFormBookedSeats] = useState(0);
   const [formStatus, setFormStatus] = useState("OPEN");
   const [formIsWeekend, setFormIsWeekend] = useState(false);
@@ -123,17 +123,17 @@ export default function AgentBookingsPage() {
     const nextFriday = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
     const nextSunday = new Date(now.getTime() + 6 * 24 * 60 * 60 * 1000);
 
-    setFormDepartureTime(nextFriday.toISOString().slice(0, 16));
-    setFormArrivalTime(nextSunday.toISOString().slice(0, 16));
-    setFormDeparturePlace("Majnu Ka Tilla, Delhi");
-    setFormArrivalPlace("Mall Road, Manali");
-    setFormCaptainName("Rajesh Kumar");
-    setFormVehicleNumber("HR-26-BR-9944");
-    setFormVehicleName("Force Urbania (16-Seater)");
-    setFormTotalSeats(16);
+    setFormDepartureTime("");
+    setFormArrivalTime("");
+    setFormDeparturePlace("");
+    setFormArrivalPlace("");
+    setFormCaptainName("");
+    setFormVehicleNumber("");
+    setFormVehicleName("");
+    setFormTotalSeats(0);
     setFormBookedSeats(0);
     setFormStatus("OPEN");
-    setFormIsWeekend(true);
+    setFormIsWeekend(false);
     setFormIsLastMinute(false);
     if (availablePackages.length > 0) {
       setFormPackageId(availablePackages[0].id);

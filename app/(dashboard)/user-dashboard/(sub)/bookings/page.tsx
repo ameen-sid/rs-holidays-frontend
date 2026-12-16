@@ -1,189 +1,579 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
+import {
+  Calendar,
+  MapPin,
+  Users,
+  Search,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  RefreshCw,
+  ChevronDown,
+  ChevronUp,
+  Bus,
+  Plus,
+  Compass,
+  Ticket,
+  AlertCircle,
+} from "lucide-react";
+import { customerBookingsApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 import "@/src/styles/user-dashboard.css";
-import "@/src/styles/user-dashboard-subpages.css";
 
-const bookings = [
-  {
-    id: "RS10021",
-    packageName: "Kashmir Paradise",
-    destination: "Srinagar, Kashmir",
-    date: "12 May 2026",
-    returnDate: "18 May 2026",
-    travellers: "2 Adults",
-    status: "Confirmed",
-    amount: "₹ 62,000",
-    img: "https://i.pinimg.com/1200x/dd/aa/2e/ddaa2e3b6ab91026d289972ad14f2bfe.jpg",
-  },
-  {
-    id: "RS10044",
-    packageName: "Bali Escape",
-    destination: "Bali, Indonesia",
-    date: "20 Jun 2026",
-    returnDate: "25 Jun 2026",
-    travellers: "2 Adults",
-    status: "Pending",
-    amount: "₹ 78,000",
-    img: "https://i.pinimg.com/736x/bb/70/dd/bb70dd9e6ce18a7123c6b79b088d2552.jpg",
-  },
-  {
-    id: "RS09834",
-    packageName: "Manali-Leh-Srinagar",
-    destination: "Himachal Pradesh",
-    date: "15 Jan 2026",
-    returnDate: "22 Jan 2026",
-    travellers: "3 Adults",
-    status: "Completed",
-    amount: "₹ 54,500",
-    img: "https://i.pinimg.com/736x/93/10/a7/9310a7f9aa8fb0014ec5eda6a84e5092.jpg",
-  },
-  {
-    id: "RS09712",
-    packageName: "Kerala Backwaters",
-    destination: "Alleppey, Kerala",
-    date: "08 Mar 2025",
-    returnDate: "13 Mar 2025",
-    travellers: "2 Adults, 1 Child",
-    status: "Completed",
-    amount: "₹ 41,500",
-    img: "https://i.pinimg.com/1200x/a9/c0/c4/a9c0c475a413fa7297d077329c90e0ae.jpg",
-  },
-  {
-    id: "RS09540",
-    packageName: "Rajasthan Royale",
-    destination: "Jaipur & Udaipur",
-    date: "10 Nov 2024",
-    returnDate: "16 Nov 2024",
-    travellers: "4 Adults",
-    status: "Completed",
-    amount: "₹ 88,000",
-    img: "https://i.pinimg.com/736x/c2/bf/ee/c2bfee34a3f78e946498c36fc8e31ca6.jpg",
-  },
-];
+interface BookingPassenger {
+  id: number;
+  firstName: string;
+  lastName: string;
+  age?: number | null;
+  gender?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  isPrimary?: boolean;
+}
 
-const statusFilters = ["All", "Confirmed", "Pending", "Completed"];
+interface CustomerBookingItem {
+  id: number;
+  bookingReference: string;
+  totalTravelers: number;
+  bookingDate?: string;
+  subtotal?: number | string;
+  discountAmount?: number | string;
+  taxAmount?: number | string;
+  totalAmount?: number | string;
+  currency?: string;
+  status: string;
+  paymentStatus?: string;
+  specialRequest?: string | null;
+  createdAt?: string;
+  package?: {
+    id: number;
+    packageName: string;
+    state?: string;
+    country?: string;
+    fromPlace?: string;
+    toPlace?: string;
+    totalDays?: number;
+    totalNights?: number;
+    prices?: number;
+  };
+  departure?: {
+    id: number;
+    departureTime?: string;
+    departurePlace?: string;
+    arrivalTime?: string;
+    arrivalPlace?: string;
+    tripPrice?: number;
+    status?: string;
+    vehicleName?: string;
+    vehicleNumber?: string;
+    captianName?: string;
+  };
+  passengers?: BookingPassenger[];
+}
+
+const STATUS_TABS = ["All", "CONFIRMED", "PENDING", "COMPLETED", "CANCELLED"] as const;
+
+const STATUS_LABELS: Record<string, string> = {
+  All: "All",
+  CONFIRMED: "Confirmed",
+  PENDING: "Pending",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  REJECTED: "Rejected",
+};
+
+function formatDate(dateStr?: string) {
+  if (!dateStr) return "TBD";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "TBD";
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatINR(val?: number | string) {
+  const num = Number(val ?? 0);
+  if (isNaN(num)) return "₹0";
+  return `₹${num.toLocaleString("en-IN")}`;
+}
+
+function getStatusBadgeClass(status: string) {
+  const s = (status || "").toUpperCase();
+  if (s === "CONFIRMED") return "status-confirmed";
+  if (s === "PENDING") return "status-pending";
+  if (s === "COMPLETED") return "status-completed";
+  return "status-cancelled";
+}
+
+function getPaymentBadgeStyle(paymentStatus?: string) {
+  const p = (paymentStatus || "UNPAID").toUpperCase();
+  if (p === "PAID") return { bg: "#ecfdf5", color: "#059669", label: "Paid" };
+  if (p === "PARTIAL") return { bg: "#fffbeb", color: "#d97706", label: "Partial Paid" };
+  if (p === "REFUNDED") return { bg: "#eff6ff", color: "#2563eb", label: "Refunded" };
+  return { bg: "#fef2f2", color: "#e30613", label: "Unpaid" };
+}
 
 export default function BookingsPage() {
+  const [bookings, setBookings] = useState<CustomerBookingItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+  const [activeStatus, setActiveStatus] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  const loadBookings = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await customerBookingsApi.getMy({ limit: 100 });
+      if (res.success && Array.isArray(res.data)) {
+        setBookings(res.data);
+      } else {
+        setBookings([]);
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to load your bookings. Please try again.");
+      setBookings([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadBookings();
+  }, [loadBookings]);
+
+  const stats = useMemo(() => {
+    const total = bookings.length;
+    const confirmed = bookings.filter((b) => b.status?.toUpperCase() === "CONFIRMED").length;
+    const pending = bookings.filter((b) => b.status?.toUpperCase() === "PENDING").length;
+    const completed = bookings.filter((b) => b.status?.toUpperCase() === "COMPLETED").length;
+    const cancelled = bookings.filter(
+      (b) => b.status?.toUpperCase() === "CANCELLED" || b.status?.toUpperCase() === "REJECTED"
+    ).length;
+    const totalSpent = bookings
+      .filter((b) => b.status?.toUpperCase() !== "CANCELLED" && b.status?.toUpperCase() !== "REJECTED")
+      .reduce((sum, b) => sum + Number(b.totalAmount ?? 0), 0);
+    const totalTravelers = bookings.reduce((sum, b) => sum + Number(b.totalTravelers ?? 0), 0);
+
+    return { total, confirmed, pending, completed, cancelled, totalSpent, totalTravelers };
+  }, [bookings]);
+
+  const tabCounts: Record<string, number> = {
+    All: stats.total,
+    CONFIRMED: stats.confirmed,
+    PENDING: stats.pending,
+    COMPLETED: stats.completed,
+    CANCELLED: stats.cancelled,
+  };
+
+  const filteredBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return bookings.filter((b) => {
+      const statusUpper = (b.status || "").toUpperCase();
+      if (activeStatus !== "All") {
+        if (activeStatus === "CANCELLED") {
+          if (statusUpper !== "CANCELLED" && statusUpper !== "REJECTED") return false;
+        } else if (statusUpper !== activeStatus) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      const refMatch = (b.bookingReference || "").toLowerCase().includes(q);
+      const pkgMatch = (b.package?.packageName || "").toLowerCase().includes(q);
+      const placeMatch = `${b.package?.fromPlace || ""} ${b.package?.toPlace || ""} ${b.package?.state || ""}`
+        .toLowerCase()
+        .includes(q);
+      return refMatch || pkgMatch || placeMatch;
+    });
+  }, [bookings, activeStatus, searchQuery]);
+
   return (
-    <>
-      <section className="dashboard-heading">
-        <div>
-          <h1>My Bookings</h1>
-          <p>Track, manage and review all your travel bookings in one place.</p>
+    <div className="pro-dashboard-container">
+      {/* Header Row */}
+      <header className="pro-header-row">
+        <div className="pro-header-text">
+          <h1 className="pro-welcome-title">My Bookings</h1>
+          <p className="pro-welcome-subtitle">
+            Track, manage, and review all your travel bookings in one place.
+          </p>
         </div>
-        <button className="explore-button">+ New Booking</button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={loadBookings}
+            disabled={loading}
+            className="pro-btn-refresh"
+            title="Refresh bookings"
+          >
+            <RefreshCw size={15} className={loading ? "spin-icon" : ""} />
+            <span>Refresh</span>
+          </button>
+
+          <Link href="/packages" className="pro-btn-explore-packages">
+            <Plus size={16} strokeWidth={2.5} />
+            <span>New Booking</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* 4 Stats Cards */}
+      <section className="pro-stats-grid">
+        <div className="pro-stat-card card-pink">
+          <div className="pro-stat-icon-box box-pink">
+            <Ticket size={22} />
+          </div>
+          <div className="pro-stat-content">
+            <span className="pro-stat-label">Total Bookings</span>
+            <h2 className="pro-stat-value">{loading ? "—" : stats.total}</h2>
+            <span className="pro-stat-hint hint-pink">
+              {stats.totalTravelers} {stats.totalTravelers === 1 ? "traveler" : "travelers"} total
+            </span>
+          </div>
+          <div className="pro-stat-wave wave-pink" />
+        </div>
+
+        <div className="pro-stat-card card-green">
+          <div className="pro-stat-icon-box box-green">
+            <CheckCircle2 size={22} />
+          </div>
+          <div className="pro-stat-content">
+            <span className="pro-stat-label">Confirmed</span>
+            <h2 className="pro-stat-value">{loading ? "—" : stats.confirmed}</h2>
+            <span className="pro-stat-hint hint-green">Ready to travel</span>
+          </div>
+          <div className="pro-stat-wave wave-green" />
+        </div>
+
+        <div className="pro-stat-card card-amber">
+          <div className="pro-stat-icon-box box-amber">
+            <Clock size={22} />
+          </div>
+          <div className="pro-stat-content">
+            <span className="pro-stat-label">Pending</span>
+            <h2 className="pro-stat-value">{loading ? "—" : stats.pending}</h2>
+            <span className="pro-stat-hint hint-amber">Awaiting confirmation</span>
+          </div>
+          <div className="pro-stat-wave wave-amber" />
+        </div>
+
+        <div className="pro-stat-card card-purple">
+          <div className="pro-stat-icon-box box-purple">
+            <IndianRupee size={22} />
+          </div>
+          <div className="pro-stat-content">
+            <span className="pro-stat-label">Total Spent</span>
+            <h2 className="pro-stat-value">{loading ? "—" : formatINR(stats.totalSpent)}</h2>
+            <span className="pro-stat-hint hint-purple">Across active bookings</span>
+          </div>
+          <div className="pro-stat-wave wave-purple" />
+        </div>
       </section>
 
-      {/* Summary Cards */}
-      <div className="sub-stats-grid">
-        <div className="sub-stat-card" style={{ background: "#fff6f7", borderColor: "#fde8ea" }}>
-          <div className="sub-stat-icon" style={{ background: "linear-gradient(135deg,#e30613,#ff4b67)" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+      {/* Filter Toolbar */}
+      <section className="pro-panel" style={{ marginBottom: "20px", padding: "16px 20px" }}>
+        <div className="pro-bookings-toolbar">
+          <div className="pro-filter-pills">
+            {STATUS_TABS.map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setActiveStatus(status)}
+                className={`pro-filter-pill ${activeStatus === status ? "active" : ""}`}
+              >
+                <span>{STATUS_LABELS[status]}</span>
+                <span className="pro-filter-count">{tabCounts[status] ?? 0}</span>
+              </button>
+            ))}
           </div>
-          <div>
-            <p className="sub-stat-label">Total Bookings</p>
-            <h3 className="sub-stat-value">08</h3>
-            <span className="sub-stat-note">Lifetime trips</span>
-          </div>
-        </div>
-        <div className="sub-stat-card" style={{ background: "#f5fff9", borderColor: "#d4f5e5" }}>
-          <div className="sub-stat-icon" style={{ background: "linear-gradient(135deg,#0aa35a,#2bc970)" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-          </div>
-          <div>
-            <p className="sub-stat-label">Confirmed</p>
-            <h3 className="sub-stat-value">01</h3>
-            <span className="sub-stat-note">Upcoming trip</span>
-          </div>
-        </div>
-        <div className="sub-stat-card" style={{ background: "#fffbf3", borderColor: "#fdecc6" }}>
-          <div className="sub-stat-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#ffbb32)" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-          </div>
-          <div>
-            <p className="sub-stat-label">Pending</p>
-            <h3 className="sub-stat-value">01</h3>
-            <span className="sub-stat-note">Awaiting confirmation</span>
-          </div>
-        </div>
-        <div className="sub-stat-card" style={{ background: "#faf7ff", borderColor: "#e6d9ff" }}>
-          <div className="sub-stat-icon" style={{ background: "linear-gradient(135deg,#6830d9,#925cff)" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
-          </div>
-          <div>
-            <p className="sub-stat-label">Total Spent</p>
-            <h3 className="sub-stat-value">₹1.42L</h3>
-            <span className="sub-stat-note">Across all bookings</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Filter Tabs */}
-      <div className="filter-tabs">
-        {statusFilters.map((f) => (
-          <button key={f} className={`filter-tab ${f === "All" ? "filter-tab-active" : ""}`}>
-            {f}
+          <div className="pro-search-box">
+            <Search size={15} className="pro-search-icon" />
+            <input
+              type="text"
+              placeholder="Search by ref, package or destination..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pro-search-input"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Content Area */}
+      {loading ? (
+        <section className="pro-panel pro-empty-state">
+          <div className="spinner-border text-danger mb-3" role="status" />
+          <h4 className="pro-empty-title">Loading your bookings...</h4>
+          <p className="pro-empty-sub">Fetching your latest trips from RS Holidays.</p>
+        </section>
+      ) : error ? (
+        <section className="pro-panel pro-empty-state">
+          <div className="pro-empty-icon-wrap" style={{ background: "#fef2f2", color: "#e30613" }}>
+            <AlertCircle size={28} />
+          </div>
+          <h4 className="pro-empty-title">Unable to load bookings</h4>
+          <p className="pro-empty-sub">{error}</p>
+          <button type="button" onClick={loadBookings} className="pro-btn-explore-packages" style={{ border: "none" }}>
+            <RefreshCw size={15} />
+            <span>Try Again</span>
           </button>
-        ))}
-        <div style={{ marginLeft: "auto" }}>
-          <input className="booking-search" type="text" placeholder="Search bookings..." />
-        </div>
-      </div>
-
-      {/* Booking Cards */}
-      <div className="bookings-list">
-        {bookings.map((b) => (
-          <div key={b.id} className="booking-card">
-            <div className="booking-img">
-              <img src={b.img} alt={b.packageName} />
-            </div>
-            <div className="booking-info">
-              <div className="booking-top">
-                <div>
-                  <h4 className="booking-title">{b.packageName}</h4>
-                  <p className="booking-destination">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 4 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-                    {b.destination}
-                  </p>
-                </div>
-                <span className={`booking-status status ${b.status === "Confirmed" ? "confirmed" : b.status === "Pending" ? "pending" : "completed"}`}>
-                  {b.status}
-                </span>
-              </div>
-              <div className="booking-meta">
-                <div className="meta-item">
-                  <span className="meta-label">Booking ID</span>
-                  <span className="meta-value">{b.id}</span>
-                </div>
-                <div className="meta-item">
-                  <span className="meta-label">Travel Dates</span>
-                  <span className="meta-value">{b.date} → {b.returnDate}</span>
-                </div>
-                <div className="meta-item">
-                  <span className="meta-label">Travellers</span>
-                  <span className="meta-value">{b.travellers}</span>
-                </div>
-                <div className="meta-item">
-                  <span className="meta-label">Amount</span>
-                  <span className="meta-value booking-amount">{b.amount}</span>
-                </div>
-              </div>
-              <div className="booking-actions">
-                <button className="btn-outline-sm">View Details</button>
-                {b.status !== "Completed" && (
-                  <button className="btn-outline-sm btn-danger-sm">Cancel</button>
-                )}
-                {b.status === "Completed" && (
-                  <button className="btn-outline-sm btn-review-sm d-inline-flex align-items-center gap-1">
-                    <Star size={14} fill="currentColor" /> Write Review
-                  </button>
-                )}
-              </div>
-            </div>
+        </section>
+      ) : filteredBookings.length === 0 ? (
+        <section className="pro-panel pro-empty-state">
+          <div className="pro-empty-icon-wrap">
+            <Compass size={28} />
           </div>
-        ))}
-      </div>
-    </>
+          <h4 className="pro-empty-title">
+            {bookings.length === 0 ? "No bookings yet" : "No matching bookings"}
+          </h4>
+          <p className="pro-empty-sub">
+            {bookings.length === 0
+              ? "You haven't booked any trips yet. Explore our curated packages to plan your next getaway."
+              : "Try switching the status filter or clearing your search query."}
+          </p>
+          {bookings.length === 0 ? (
+            <Link href="/packages" className="pro-btn-explore-packages">
+              <Compass size={16} />
+              <span>Explore Packages →</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveStatus("All");
+                setSearchQuery("");
+              }}
+              className="pro-btn-refresh"
+            >
+              Reset Filters
+            </button>
+          )}
+        </section>
+      ) : (
+        <div className="pro-bookings-cards-list">
+          {filteredBookings.map((booking) => {
+            const isExpanded = expandedId === booking.id;
+            const pkg = booking.package;
+            const dep = booking.departure;
+            const payBadge = getPaymentBadgeStyle(booking.paymentStatus);
+            const pkgImage = pkg ? getPackageImage(pkg as any) : "/images/himachal-explorer.png";
+            const pkgSlug = pkg
+              ? `${pkg.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${pkg.id}`
+              : "";
+
+            return (
+              <article key={booking.id} className="pro-booking-card">
+                <div className="pro-booking-card-main">
+                  {/* Thumbnail */}
+                  <div className="pro-booking-thumb-wrap">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={pkgImage}
+                      alt={pkg?.packageName || "Tour Package"}
+                      className="pro-booking-thumb"
+                    />
+                    {pkg?.totalDays ? (
+                      <span className="pro-booking-duration-pill">
+                        {pkg.totalDays}D / {pkg.totalNights ?? Math.max(0, pkg.totalDays - 1)}N
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Details */}
+                  <div className="pro-booking-info">
+                    <div className="pro-booking-top-row">
+                      <div>
+                        <div className="pro-booking-ref-row">
+                          <span className="pro-booking-ref-tag">{booking.bookingReference}</span>
+                          <span className={`pro-status-badge ${getStatusBadgeClass(booking.status)}`}>
+                            <span className="status-dot" />
+                            {STATUS_LABELS[booking.status?.toUpperCase()] || booking.status}
+                          </span>
+                          <span
+                            className="pro-payment-pill"
+                            style={{ background: payBadge.bg, color: payBadge.color }}
+                          >
+                            {payBadge.label}
+                          </span>
+                        </div>
+                        <h3 className="pro-booking-title">
+                          {pkg?.packageName || `Package #${booking.id}`}
+                        </h3>
+                        {(pkg?.fromPlace || pkg?.toPlace || pkg?.state) && (
+                          <p className="pro-booking-route">
+                            <MapPin size={14} />
+                            <span>
+                              {pkg.fromPlace && pkg.toPlace
+                                ? `${pkg.fromPlace} → ${pkg.toPlace}`
+                                : pkg.toPlace || pkg.state}
+                              {pkg.state && pkg.toPlace && pkg.state !== pkg.toPlace ? `, ${pkg.state}` : ""}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pro-booking-price-block">
+                        <span className="pro-booking-price-label">Total Amount</span>
+                        <span className="pro-booking-price-val">{formatINR(booking.totalAmount)}</span>
+                      </div>
+                    </div>
+
+                    {/* Meta Grid */}
+                    <div className="pro-booking-meta-grid">
+                      <div className="pro-booking-meta-item">
+                        <span className="pro-meta-lbl">
+                          <Calendar size={13} /> Departure Date
+                        </span>
+                        <span className="pro-meta-val">{formatDate(dep?.departureTime)}</span>
+                      </div>
+                      <div className="pro-booking-meta-item">
+                        <span className="pro-meta-lbl">
+                          <Calendar size={13} /> Return Date
+                        </span>
+                        <span className="pro-meta-val">{formatDate(dep?.arrivalTime)}</span>
+                      </div>
+                      <div className="pro-booking-meta-item">
+                        <span className="pro-meta-lbl">
+                          <Users size={13} /> Travelers
+                        </span>
+                        <span className="pro-meta-val">
+                          {booking.totalTravelers} {booking.totalTravelers === 1 ? "Person" : "People"}
+                        </span>
+                      </div>
+                      <div className="pro-booking-meta-item">
+                        <span className="pro-meta-lbl">
+                          <Clock size={13} /> Booked On
+                        </span>
+                        <span className="pro-meta-val">
+                          {formatDate(booking.bookingDate || booking.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="pro-booking-actions-row">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(isExpanded ? null : booking.id)}
+                        className="pro-btn-details-toggle"
+                      >
+                        <span>{isExpanded ? "Hide Details" : "View Booking Details"}</span>
+                        {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      </button>
+
+                      {pkgSlug && (
+                        <Link href={`/packages/${pkgSlug}`} className="pro-btn-package-link">
+                          View Package →
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Expandable Detail Drawer */}
+                {isExpanded && (
+                  <div className="pro-booking-drawer">
+                    <div className="pro-drawer-grid">
+                      {/* Departure & Transport */}
+                      <div className="pro-drawer-box">
+                        <h5 className="pro-drawer-heading">
+                          <Bus size={15} /> Departure & Transport
+                        </h5>
+                        <div className="pro-drawer-kv">
+                          <span>Pickup Point</span>
+                          <strong>{dep?.departurePlace || "To be confirmed"}</strong>
+                        </div>
+                        <div className="pro-drawer-kv">
+                          <span>Drop Point</span>
+                          <strong>{dep?.arrivalPlace || "To be confirmed"}</strong>
+                        </div>
+                        <div className="pro-drawer-kv">
+                          <span>Trip Captain</span>
+                          <strong>{dep?.captianName || "Assigned before departure"}</strong>
+                        </div>
+                        <div className="pro-drawer-kv">
+                          <span>Vehicle</span>
+                          <strong>
+                            {dep?.vehicleName
+                              ? `${dep.vehicleName}${dep.vehicleNumber ? ` (${dep.vehicleNumber})` : ""}`
+                              : "Assigned before departure"}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {/* Price Breakdown */}
+                      <div className="pro-drawer-box">
+                        <h5 className="pro-drawer-heading">
+                          <IndianRupee size={15} /> Price Breakdown
+                        </h5>
+                        <div className="pro-drawer-kv">
+                          <span>Subtotal</span>
+                          <strong>{formatINR(booking.subtotal ?? booking.totalAmount)}</strong>
+                        </div>
+                        {Number(booking.discountAmount ?? 0) > 0 && (
+                          <div className="pro-drawer-kv">
+                            <span>Discount</span>
+                            <strong style={{ color: "#059669" }}>
+                              -{formatINR(booking.discountAmount)}
+                            </strong>
+                          </div>
+                        )}
+                        {Number(booking.taxAmount ?? 0) > 0 && (
+                          <div className="pro-drawer-kv">
+                            <span>Taxes</span>
+                            <strong>{formatINR(booking.taxAmount)}</strong>
+                          </div>
+                        )}
+                        <div className="pro-drawer-kv pro-drawer-total">
+                          <span>Total Payable</span>
+                          <strong>{formatINR(booking.totalAmount)}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Passengers List */}
+                    {Array.isArray(booking.passengers) && booking.passengers.length > 0 && (
+                      <div className="pro-drawer-box" style={{ marginTop: "14px" }}>
+                        <h5 className="pro-drawer-heading">
+                          <Users size={15} /> Travelers ({booking.passengers.length})
+                        </h5>
+                        <div className="pro-passengers-grid">
+                          {booking.passengers.map((p, idx) => (
+                            <div key={p.id || idx} className="pro-passenger-chip">
+                              <div className="pro-passenger-name">
+                                {p.firstName} {p.lastName}
+                                {p.isPrimary && <span className="pro-primary-tag">Primary</span>}
+                              </div>
+                              <div className="pro-passenger-meta">
+                                {[p.gender, p.age ? `${p.age} yrs` : null, p.phone]
+                                  .filter(Boolean)
+                                  .join(" • ") || "Traveler"}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {booking.specialRequest && (
+                      <div className="pro-drawer-note">
+                        <strong>Special Request:</strong> {booking.specialRequest}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

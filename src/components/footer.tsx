@@ -1,59 +1,61 @@
 'use client'
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { packagesApi, BackendPackage } from "../services/api";
 import "../styles/footer.css";
 
-
-const internationalTrips = [
-  "Europe", "Bali", "Vietnam", "Thailand", "Kazakhstan",
-  "Singapore", "Bhutan", "Maldives", "Dubai", "Malaysia"
-];
-
-const indiaTrips = [
-  "Kheerganga Trek",
-  "Jispa Getaway",
-  "Manali-Leh-Srinagar",
-  "Sissu-Kasol Trip",
-  "Himachal Explorer",
-  "Zanskar Expedition",
-  "Triund Trek",
-  "Triund-Bir Adventure",
-  "Ladakh & Turtuk",
-  "Winter Spiti",
-  "Sainj Valley",
-  "Jibhi Escape",
-  "Bir Paragliding",
-  "Yulla Kanda Trek",
-  "Valley of Flowers",
-  "Mukteshwar Retreat",
-  "Chopta-Deoriatal Trek",
-  "Chakrata Getaway",
-  "Auli-Joshimath Trip",
-  "Kashmir Paradise",
-  "Rajasthan Backpacking",
-  "Udaipur-Abu Trip",
-  "Udaipur-Kumbhalgarh",
-  "Jaisalmer-Longewala",
-  "Kerala Backpacking",
-  "Ooty-Coorg Escape",
-  "Meghalaya Backpacking",
-];
-
 const specialTrips = [
-  "Community Trips", "Honeymoon Trips", "Corporate Trips", "Weekend Getaways", "Backpacking Trips"
-];
-
-const divineTrips = [
-  "Chardham Yatra", "Kailash Mansarovar", "Jyotirlinga Darshan"
+  { label: "Luxury Packages", href: "/luxury-packages" },
+  { label: "Romantic Escapes", href: "/romantic-escapes" },
+  { label: "Weekend Getaways", href: "/weekend-getaways" },
+  { label: "Last Minute Trips", href: "/last-minute-trips" },
+  { label: "India Heritage", href: "/india-heritage" },
 ];
 
 const quickLinks = [
-  "About Us", "Privacy Policy", "Terms & Conditions",
-  "Customer Success & Support", "Pillar Sitemap", "Blog Sitemap",
-  "Trip Sitemap", "Disclaimer", "Careers", "Blogs", "Investor Relations"
+  { label: "About Us", href: "/about-us" },
+  { label: "All Packages", href: "/packages" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "Privacy Policy", href: "#" },
+  { label: "Terms & Conditions", href: "#" },
+  { label: "Disclaimer", href: "#" },
 ];
 
+const makePkgSlug = (pkg: BackendPackage) =>
+  `${pkg.packageName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")}-${pkg.id}`;
+
 const Footer = () => {
+  const [internationalTrips, setInternationalTrips] = useState<BackendPackage[]>([]);
+  const [indiaTrips, setIndiaTrips] = useState<BackendPackage[]>([]);
+  const [divineTrips, setDivineTrips] = useState<BackendPackage[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    packagesApi
+      .getAll({ limit: 100 })
+      .then((res) => {
+        if (!active || !res.success || !Array.isArray(res.data)) return;
+        const activePkgs = res.data.filter((p) => p.isActive !== false);
+        setInternationalTrips(activePkgs.filter((p) => !p.isDomestic).slice(0, 12));
+        setIndiaTrips(activePkgs.filter((p) => p.isDomestic).slice(0, 27));
+        setDivineTrips(activePkgs.filter((p) => p.isDevine).slice(0, 6));
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const colSize = Math.ceil(indiaTrips.length / 3) || 1;
+  const indiaCol1 = indiaTrips.slice(0, colSize);
+  const indiaCol2 = indiaTrips.slice(colSize, colSize * 2);
+  const indiaCol3 = indiaTrips.slice(colSize * 2, colSize * 3);
+
   return (
     <footer className="footer-wrapper position-relative mt-auto text-white">
       <div className="container-lg pt-5 pb-4">
@@ -65,11 +67,11 @@ const Footer = () => {
               International Trips
             </h5>
             <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-              {internationalTrips.map((trip) => (
-                <li key={trip}>
-                  <a href={`/places/${encodeURIComponent(trip)}`} className="footer-link text-decoration-none">
-                    {trip}
-                  </a>
+              {internationalTrips.map((pkg) => (
+                <li key={pkg.id}>
+                  <Link href={`/packages/${makePkgSlug(pkg)}`} className="footer-link text-decoration-none">
+                    {pkg.packageName}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -83,33 +85,33 @@ const Footer = () => {
             <div className="row g-2">
               <div className="col-6 col-md-4">
                 <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-                  {indiaTrips.slice(0, 9).map((trip) => (
-                    <li key={trip}>
-                      <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
-                        {trip}
-                      </a>
+                  {indiaCol1.map((pkg) => (
+                    <li key={pkg.id}>
+                      <Link href={`/packages/${makePkgSlug(pkg)}`} className="footer-link text-decoration-none">
+                        {pkg.packageName}
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="col-6 col-md-4">
                 <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-                  {indiaTrips.slice(9, 18).map((trip) => (
-                    <li key={trip}>
-                      <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
-                        {trip}
-                      </a>
+                  {indiaCol2.map((pkg) => (
+                    <li key={pkg.id}>
+                      <Link href={`/packages/${makePkgSlug(pkg)}`} className="footer-link text-decoration-none">
+                        {pkg.packageName}
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="col-6 col-md-4">
                 <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-                  {indiaTrips.slice(18, 27).map((trip) => (
-                    <li key={trip}>
-                      <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
-                        {trip}
-                      </a>
+                  {indiaCol3.map((pkg) => (
+                    <li key={pkg.id}>
+                      <Link href={`/packages/${makePkgSlug(pkg)}`} className="footer-link text-decoration-none">
+                        {pkg.packageName}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -124,25 +126,29 @@ const Footer = () => {
             </h5>
             <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
               {specialTrips.map((trip) => (
-                <li key={trip}>
-                  <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
-                    {trip}
-                  </a>
+                <li key={trip.label}>
+                  <Link href={trip.href} className="footer-link text-decoration-none">
+                    {trip.label}
+                  </Link>
                 </li>
               ))}
             </ul>
-            <h5 className="fs-6 fw-bold mt-3 mb-2 text-white text-uppercase tracking-wider">
-              Divine Pathways
-            </h5>
-            <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-              {divineTrips.map((trip) => (
-                <li key={trip}>
-                  <a href={`/packages/${encodeURIComponent(trip.toLowerCase().replace(/ /g, '-'))}`} className="footer-link text-decoration-none">
-                    {trip}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {divineTrips.length > 0 && (
+              <>
+                <h5 className="fs-6 fw-bold mt-3 mb-2 text-white text-uppercase tracking-wider">
+                  Divine Pathways
+                </h5>
+                <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+                  {divineTrips.map((pkg) => (
+                    <li key={pkg.id}>
+                      <Link href={`/packages/${makePkgSlug(pkg)}`} className="footer-link text-decoration-none">
+                        {pkg.packageName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
 
           {/* Quick Links */}
@@ -152,10 +158,10 @@ const Footer = () => {
             </h5>
             <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
               {quickLinks.map((link) => (
-                <li key={link}>
-                  <a href="#" className="footer-link text-decoration-none">
-                    {link}
-                  </a>
+                <li key={link.label}>
+                  <Link href={link.href} className="footer-link text-decoration-none">
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -185,15 +191,6 @@ const Footer = () => {
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
               hello@RSHOLIDAYS.in
-            </a>
-            <a
-              href="tel:000000"
-              className="footer-contact-link d-inline-flex align-items-center gap-2 text-decoration-none fs-7"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
-              000000
             </a>
             <a
               href="https://www.RSHOLIDAYS.in"

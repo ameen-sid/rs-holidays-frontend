@@ -35,7 +35,7 @@ export default function LiveCategoryCarousel({
   currencySymbol = "₹",
   autoScrollSpeed = 4000,
 }: Props) {
-  const [trips, setTrips] = useState<CarouselTrip[]>(fallbackTrips);
+  const [trips, setTrips] = useState<CarouselTrip[]>(fallbackTrips || []);
 
   useEffect(() => {
     const query: any = { limit: 100 };
@@ -53,9 +53,9 @@ export default function LiveCategoryCarousel({
             title: pkg.packageName,
             state:
               category === "international"
-                ? pkg.country || pkg.state || "International"
-                : pkg.state || pkg.toPlace || "India",
-            price: Number(pkg.price ?? pkg.prices ?? 15000).toLocaleString("en-IN"),
+                ? pkg.country || pkg.state || ""
+                : pkg.state || pkg.toPlace || "",
+            price: Number(pkg.price ?? pkg.prices ?? 0).toLocaleString("en-IN"),
             image: getPackageImage(pkg),
             slug: `${pkg.packageName
               .toLowerCase()
@@ -63,10 +63,12 @@ export default function LiveCategoryCarousel({
               .replace(/(^-|-$)/g, "")}-${pkg.id}`,
           }));
           setTrips(liveTrips);
+        } else {
+          setTrips([]);
         }
       })
       .catch(() => {
-        // Keep fallbackTrips if backend is offline
+        setTrips([]);
       });
   }, [category]);
 

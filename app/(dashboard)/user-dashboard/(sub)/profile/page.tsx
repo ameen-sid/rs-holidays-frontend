@@ -16,7 +16,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
-import { setStoredUser } from "@/src/services/api";
+import { setStoredUser, customerBookingsApi } from "@/src/services/api";
 import "@/src/styles/user-dashboard.css";
 import "@/src/styles/user-dashboard-subpages.css";
 
@@ -68,15 +68,23 @@ export default function ProfilePage() {
     email: "",
     phone: "",
     dob: "",
-    nationality: "Indian",
+    nationality: "",
     passportNumber: "",
     passportExpiry: "",
   });
-  const [selectedPrefs, setSelectedPrefs] = useState<string[]>([
-    "Mountains",
-    "Beach",
-    "Adventure",
-  ]);
+  const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
+  const [tripsCount, setTripsCount] = useState<number>(0);
+
+  useEffect(() => {
+    customerBookingsApi
+      .getMy({ limit: 100 })
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setTripsCount(res.data.length);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -102,7 +110,7 @@ export default function ProfilePage() {
       email: user.email || "",
       phone: user.mobile || "",
       dob: extra.dob || "",
-      nationality: extra.nationality || "Indian",
+      nationality: extra.nationality || "",
       passportNumber: extra.passportNumber || "",
       passportExpiry: extra.passportExpiry || "",
     });
@@ -201,20 +209,15 @@ export default function ProfilePage() {
 
           <div className="prof-stats-row">
             <div className="prof-stat">
-              <span className="prof-stat-val">08</span>
+              <span className="prof-stat-val">{tripsCount}</span>
               <span className="prof-stat-lbl">Trips</span>
             </div>
             <span className="prof-stat-sep" aria-hidden="true" />
             <div className="prof-stat">
-              <span className="prof-stat-val">06</span>
-              <span className="prof-stat-lbl">Wishlist</span>
-            </div>
-            <span className="prof-stat-sep" aria-hidden="true" />
-            <div className="prof-stat">
               <span className="prof-stat-val prof-stat-rating">
-                4.8 <Star size={13} fill="currentColor" strokeWidth={0} />
+                {user?.isEmailVerified === false ? "Unverified" : "Active"}
               </span>
-              <span className="prof-stat-lbl">Rating</span>
+              <span className="prof-stat-lbl">Status</span>
             </div>
           </div>
 

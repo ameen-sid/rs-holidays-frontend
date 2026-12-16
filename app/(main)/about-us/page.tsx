@@ -77,46 +77,6 @@ const AboutUs = () => {
                   new places — it&apos;s about creating experiences, discovering
                   cultures and building memories that last a lifetime.
                 </p>
-
-                {/* Statistics */}
-                <div className="about-stats">
-                  <div className="about-stat-item">
-                    <div className="about-stat-icon red">
-                      <i className="bi bi-people"></i>
-                    </div>
-
-                    <div>
-                      <strong>10K+</strong>
-                      <span>Happy Travellers</span>
-                    </div>
-                  </div>
-
-                  <div className="about-stat-divider"></div>
-
-                  <div className="about-stat-item">
-                    <div className="about-stat-icon blue">
-                      <i className="bi bi-globe2"></i>
-                    </div>
-
-                    <div>
-                      <strong>25+</strong>
-                      <span>Destinations</span>
-                    </div>
-                  </div>
-
-                  <div className="about-stat-divider"></div>
-
-                  <div className="about-stat-item">
-                    <div className="about-stat-icon red">
-                      <i className="bi bi-award"></i>
-                    </div>
-
-                    <div>
-                      <strong>8+</strong>
-                      <span>Years of Trust</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 

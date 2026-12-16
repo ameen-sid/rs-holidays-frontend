@@ -9,18 +9,7 @@ import CurrencySelector from "./currency-selector";
 import { useAuth } from "../context/AuthContext";
 import { packagesApi, BackendPackage } from "../services/api";
 
-const internationalTrips = [
-  "Europe",
-  "Bali",
-  "Vietnam",
-  "Thailand",
-  "Kazakhstan",
-  "Singapore",
-  "Bhutan",
-  "Maldives",
-  "Dubai",
-  "Malaysia",
-];
+const internationalTrips: string[] = [];
 
 const domesticCategories = [
   "Community Trips",
@@ -30,43 +19,11 @@ const domesticCategories = [
   "Backpacking Trips",
 ];
 
-const indiaDestinations = [
-  "Kheerganga Trek",
-  "Jispa Getaway",
-  "Manali-Leh-Srinagar",
-  "Sissu-Kasol Trip",
-  "Himachal Explorer",
-  "Zanskar Expedition",
-  "Triund Trek",
-  "Triund-Bir Adventure",
-  "Ladakh & Turtuk",
-  "Winter Spiti",
-  "Sainj Valley",
-  "Jibhi Escape",
-  "Bir Paragliding",
-  "Yulla Kanda Trek",
-  "Valley of Flowers",
-  "Mukteshwar Retreat",
-  "Chopta-Deoriatal Trek",
-  "Chakrata Getaway",
-  "Auli-Joshimath Trip",
-  "Kashmir Paradise",
-  "Rajasthan Backpacking",
-  "Udaipur-Abu Trip",
-  "Udaipur-Kumbhalgarh",
-  "Jaisalmer-Longewala",
-  "Kerala Backpacking",
-  "Ooty-Coorg Escape",
-  "Meghalaya Backpacking",
-];
+const indiaDestinations: string[] = [];
 
 const indiaTrips = [...domesticCategories, ...indiaDestinations];
 
-const divineTrips = [
-  "Chardham Yatra",
-  "Kailash Mansarovar",
-  "Jyotirlinga Darshan",
-];
+const divineTrips: string[] = [];
 
 const Navbar = () => {
   const pathname = usePathname() || "";

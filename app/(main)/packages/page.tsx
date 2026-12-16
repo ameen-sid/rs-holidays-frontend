@@ -53,16 +53,16 @@ function mapBackendToPackageData(b: BackendPackage): ExtendedPackageData {
     slug: slug,
     title: b.packageName,
     fullName: `${b.packageName} (${b.fromPlace} to ${b.toPlace})`,
-    state: b.toPlace || b.state || "India",
+    state: b.toPlace || b.state || "",
     duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-    price: String(b.price ?? b.prices ?? 15000),
+    price: String(b.price ?? b.prices ?? 0),
     image: getPackageImage(b),
     video: b.packageVideo || undefined,
-    rating: String(b.ratings || "4.8"),
-    reviews: "100+",
-    bestFor: b.activities || "Sightseeing, Guided Tour",
+    rating: b.ratings ? String(b.ratings) : "",
+    reviews: "",
+    bestFor: b.activities || "",
     itinerary: itineraryList,
-    importantDetails: detailsList.length > 0 ? detailsList : [b.includedInPackage || "Standard accommodation included"],
+    importantDetails: detailsList.length > 0 ? detailsList : b.includedInPackage ? [b.includedInPackage] : [],
     isLuxury: b.isLuxury,
     isLastMinute: b.isLastMinute,
     isDomestic: b.isDomestic,
@@ -89,7 +89,7 @@ export default function PackagesPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedState, setSelectedState] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [packagesList, setPackagesList] = useState<ExtendedPackageData[]>(ALL_PACKAGES);
+  const [packagesList, setPackagesList] = useState<ExtendedPackageData[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const fetchPackages = async (search?: string, categoryFilter = selectedCategory) => {
@@ -113,7 +113,7 @@ export default function PackagesPage() {
         setPackagesList([]);
       }
     } catch {
-      setPackagesList(ALL_PACKAGES);
+      setPackagesList([]);
     } finally {
       setIsLoading(false);
     }

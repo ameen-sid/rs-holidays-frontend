@@ -14,7 +14,7 @@ interface CurrencyContextType {
 const CurrencyContext = createContext<CurrencyContextType>({
   currency: "INR",
   setCurrency: () => {},
-  formatPrice: () => "₹999",
+  formatPrice: () => "",
   symbol: "₹",
 });
 
@@ -22,7 +22,7 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const [currency, setCurrencyState] = useState<Currency>("INR");
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("rs_currency") as Currency : null;
+    const saved = typeof window !== "undefined" ? (localStorage.getItem("rs_currency") as Currency) : null;
     if (saved && ["INR", "USD", "EUR"].includes(saved)) {
       setCurrencyState(saved);
     }
@@ -35,17 +35,21 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const formatPrice = (amountInINR: number | string = 999): string => {
-    // Fixed base price 999 INR
-    const num = 999;
-    
+  const formatPrice = (amountInINR?: number | string): string => {
+    if (amountInINR === undefined || amountInINR === null || amountInINR === "") {
+      return "";
+    }
+    const cleaned = typeof amountInINR === "string" ? amountInINR.replace(/[^0-9.]/g, "") : amountInINR;
+    const num = Number(cleaned);
+    if (isNaN(num)) return "";
+
     if (currency === "USD") {
-      const usdVal = Math.round(num / 83); // ~ $12
-      return `$${usdVal}`;
+      const usdVal = Math.round(num / 83);
+      return `$${usdVal.toLocaleString("en-US")}`;
     }
     if (currency === "EUR") {
-      const eurVal = Math.round(num / 90); // ~ €11
-      return `€${eurVal}`;
+      const eurVal = Math.round(num / 90);
+      return `€${eurVal.toLocaleString("en-US")}`;
     }
     return `₹${num.toLocaleString("en-IN")}`;
   };

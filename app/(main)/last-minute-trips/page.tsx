@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import "@/src/styles/last-minute-trips.css";
 import { packagesApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 import { useCurrency } from "@/src/context/CurrencyContext";
 
 interface LastMinuteTrip {
@@ -36,99 +37,7 @@ interface LastMinuteTrip {
   image: string;
 }
 
-const DEFAULT_TRIPS: LastMinuteTrip[] = [
-  {
-    id: 1,
-    slug: "chopta-deoriatal-trek",
-    title: "Kedarnath Special Yatra Package",
-    location: "Uttarakhand",
-    category: "INDIA",
-    duration: "3 Days / 2 Nights",
-    price: "8,999",
-    rating: "4.9",
-    departureWindow: "24-48h",
-    badge: "Last Minute",
-    image: "/images/chopta-deoriatal-trek.png",
-  },
-  {
-    id: 2,
-    slug: "kheerganga-trek",
-    title: "Kasol Backpacking Getaway",
-    location: "Himachal Pradesh",
-    category: "INDIA",
-    duration: "3 Days / 2 Nights",
-    price: "11,999",
-    rating: "4.8",
-    departureWindow: "weekend",
-    badge: "Best Seller",
-    image: "/images/kheerganga-trek.png",
-  },
-  {
-    id: 3,
-    slug: "kashmir-paradise",
-    title: "Pahalgam Valley Escape",
-    location: "Jammu & Kashmir",
-    category: "INDIA",
-    duration: "4 Days / 3 Nights",
-    price: "12,999",
-    rating: "4.7",
-    departureWindow: "7days",
-    badge: "Limited Time",
-    image: "/images/kashmir-paradise.png",
-  },
-  {
-    id: 4,
-    slug: "auli-joshimath-trip",
-    title: "Auli Snow Paradise Trip",
-    location: "Uttarakhand",
-    category: "INDIA",
-    duration: "3 Days / 2 Nights",
-    price: "9,999",
-    rating: "4.9",
-    departureWindow: "24-48h",
-    badge: "Last Minute",
-    image: "/images/auli-joshimath-trip.png",
-  },
-  {
-    id: 5,
-    slug: "ladakh-turtuk",
-    title: "Leh Ladakh Adventure",
-    location: "Ladakh",
-    category: "INDIA",
-    duration: "5 Days / 4 Nights",
-    price: "16,999",
-    rating: "4.8",
-    departureWindow: "7days",
-    badge: "Best Seller",
-    image: "/images/ladakh-turtuk.png",
-  },
-  {
-    id: 6,
-    slug: "jibhi-escape",
-    title: "Manali & Jibhi Pine Valley Break",
-    location: "Himachal Pradesh",
-    category: "INDIA",
-    duration: "4 Days / 3 Nights",
-    price: "8,999",
-    rating: "4.8",
-    departureWindow: "24-48h",
-    badge: "Last Minute",
-    image: "/images/jibhi-escape.png",
-  },
-  {
-    id: 7,
-    slug: "kerala-backpacking",
-    title: "Kerala Backwaters & Munnar Hills",
-    location: "Kerala",
-    category: "INDIA",
-    duration: "4 Days / 3 Nights",
-    price: "13,999",
-    rating: "4.9",
-    departureWindow: "weekend",
-    badge: "Limited Time",
-    image: "/images/kerala-backpacking.png",
-  },
-];
+const DEFAULT_TRIPS: LastMinuteTrip[] = [];
 
 const HERO_SLIDES = [
   {
@@ -235,12 +144,12 @@ export default function LastMinuteTrips() {
               duration:
                 b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
               price: String(
-                Number(b.price || b.prices || 9999).toLocaleString("en-IN")
+                Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN")
               ),
-              rating: String(b.ratings || "4.8"),
+              rating: b.ratings ? String(b.ratings) : "",
               departureWindow: "24-48h",
-              badge: idx % 3 === 0 ? "Last Minute" : idx % 3 === 1 ? "Best Seller" : "Limited Time",
-              image: DEFAULT_TRIPS[idx % DEFAULT_TRIPS.length].image,
+              badge: "Last Minute",
+              image: getPackageImage(b),
             };
           });
           setPackagesList(mapped);

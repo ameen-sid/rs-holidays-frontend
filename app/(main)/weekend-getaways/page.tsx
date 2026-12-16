@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import "@/src/styles/weekend-getaways.css";
 import { packagesApi } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 
 export function WeekendGetaways() {
   const whyChooseItems = [
@@ -49,44 +50,18 @@ export function WeekendGetaways() {
     },
   ];
 
-  const popularEscapes = [
-    {
-      id: 1,
-      title: "Nainital, Uttarakhand",
-      rating: "4.8",
-      reviews: "320+",
-      desc: "Lakes, pine forests & cool mountain air.",
-      duration: "2 Nights / 3 Days",
-      price: "6,999",
-      badge: "Hill Retreat",
-      badgeColor: "indigo",
-      image: "/images/himachal.png",
-    },
-    {
-      id: 2,
-      title: "Goa",
-      rating: "4.7",
-      reviews: "280+",
-      desc: "Sun, sea & sandy vibes for the soul.",
-      duration: "2 Nights / 3 Days",
-      price: "7,499",
-      badge: "Beach Escape",
-      badgeColor: "pink",
-      image: "/images/bali.png",
-    },
-    {
-      id: 3,
-      title: "Coorg, Karnataka",
-      rating: "4.9",
-      reviews: "410+",
-      desc: "Waterfalls, coffee trails & calm.",
-      duration: "2 Nights / 3 Days",
-      price: "6,499",
-      badge: "Nature Break",
-      badgeColor: "darkblue",
-      image: "/images/waterfall.png",
-    },
-  ];
+  const popularEscapes: {
+    id: number;
+    title: string;
+    rating: string;
+    reviews: string;
+    desc: string;
+    duration: string;
+    price: string;
+    badge: string;
+    badgeColor: string;
+    image: string;
+  }[] = [];
 
   const [escapesList, setEscapesList] = React.useState(popularEscapes);
 
@@ -97,15 +72,15 @@ export function WeekendGetaways() {
         if (res.data && res.data.length > 0) {
           const mapped = res.data.map((b) => ({
             id: b.id,
-            title: `${b.packageName} (${b.toPlace || b.state})`,
-            rating: String(b.ratings || "4.8"),
-            reviews: "250+",
-            desc: b.activities || b.packageDescription || "Curated weekend getaway package.",
+            title: `${b.packageName}${b.toPlace || b.state ? ` (${b.toPlace || b.state})` : ""}`,
+            rating: b.ratings ? String(b.ratings) : "",
+            reviews: "",
+            desc: b.activities || b.packageDescription || "",
             duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-            price: Number(b.price || b.prices || 7999).toLocaleString("en-IN"),
+            price: Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN"),
             badge: b.isLuxury ? "Luxury Getaway" : "Weekend Escape",
             badgeColor: b.isLuxury ? "indigo" : "pink",
-            image: "/images/himachal.png",
+            image: getPackageImage(b),
           }));
           setEscapesList(mapped);
         }

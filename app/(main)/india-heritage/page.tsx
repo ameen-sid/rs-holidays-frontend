@@ -32,7 +32,7 @@ export interface HeritageItem {
   id: string;
   title: string;
   location: string;
-  region: "Rajasthan" | "North India" | "South India" | "Central India" | "West India" | "North-East";
+  region: string;
   category: "Royal Palaces & Forts" | "Spiritual & Sacred Ghats" | "UNESCO World Heritage" | "Cultural Festivals";
   dateBadge: string;
   month: string;
@@ -46,170 +46,7 @@ export interface HeritageItem {
   inclusions: string[];
 }
 
-const heritageJourneys: HeritageItem[] = [
-  {
-    id: "rajasthan-royal-palaces",
-    title: "Royal Mewar & Jaipur Palaces",
-    location: "Jaipur & Udaipur, Rajasthan",
-    region: "Rajasthan",
-    category: "Royal Palaces & Forts",
-    dateBadge: "YEAR ROUND",
-    month: "OCT",
-    price: "₹24,999",
-    priceNum: 24999,
-    duration: "6 Days / 5 Nights",
-    image: "/images/romantic-royal.jpg",
-    accentColor: "gold",
-    description:
-      "Walk the opulent courtyards of City Palace, marvel at Amber Fort's Sheesh Mahal, and cruise Lake Pichola at sunset while staying at restored heritage havelis.",
-    highlights: ["Amber Fort Sound & Light Show", "Lake Pichola Private Boat", "Chokhi Dhani Cultural Evening", "Vintage Car Museum Tour"],
-    inclusions: ["Heritage Palace Hotel Stay", "Private AC Chauffeur", "Monument Entry Tickets", "Daily Royal Breakfast", "Licensed Historian Guide"],
-  },
-  {
-    id: "varanasi-sacred-ghats",
-    title: "Varanasi Dev Deepawali & Sacred Ghats",
-    location: "Varanasi, Uttar Pradesh",
-    region: "North India",
-    category: "Spiritual & Sacred Ghats",
-    dateBadge: "OCT - MAR",
-    month: "NOV",
-    price: "₹18,500",
-    priceNum: 18500,
-    duration: "4 Days / 3 Nights",
-    image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=800&q=80",
-    accentColor: "crimson",
-    description:
-      "Experience timeless spiritual energy along the holy Ganges. Witness the magnificent evening Ganga Aarti from a private bajra boat and explore ancient silk weaving lanes.",
-    highlights: ["VIP Seating for Dashashwamedh Aarti", "Morning Sunrise Boat on Ganges", "Sarnath Buddhist Heritage Tour", "Banarasi Silk Weaver Alley"],
-    inclusions: ["Riverside Heritage Stay", "Exclusive Ganga Boat Cruises", "Special Darshan Assistance", "Guided Heritage Walks", "Airport Pick & Drop"],
-  },
-  {
-    id: "hampi-badami-ruins",
-    title: "Hampi & Badami UNESCO Trail",
-    location: "Hampi, Karnataka",
-    region: "South India",
-    category: "UNESCO World Heritage",
-    dateBadge: "OCT - MAR",
-    month: "DEC",
-    price: "₹19,999",
-    priceNum: 19999,
-    duration: "4 Days / 3 Nights",
-    image: "https://images.unsplash.com/photo-1600100397608-f010f445b9b4?auto=format&fit=crop&w=800&q=80",
-    accentColor: "gold",
-    description:
-      "Step back into the grandeur of the 14th-century Vijayanagara Empire with stone chariots, towering gopurams, boulder landscapes, and monolithic cave temples.",
-    highlights: ["Virupaksha Temple & Musical Pillars", "Sunset from Matanga Hill", "Coracle Boat Ride on Tungabhadra", "Badami Rock Cave Temples"],
-    inclusions: ["Boutique Heritage Resort Stay", "Archaeologist Tour Guide", "All Monument Access Permits", "Tungabhadra River Cruise", "AC Sightseeing Transfers"],
-  },
-  {
-    id: "khajuraho-temples",
-    title: "Khajuraho Temples & Royal Orchha",
-    location: "Khajuraho, Madhya Pradesh",
-    region: "Central India",
-    category: "UNESCO World Heritage",
-    dateBadge: "NOV - FEB",
-    month: "FEB",
-    price: "₹16,800",
-    priceNum: 16800,
-    duration: "4 Days / 3 Nights",
-    image: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=800&q=80",
-    accentColor: "gold",
-    description:
-      "Admire the breathtaking stone carvings and medieval temple architecture celebrating life, devotion, and art, followed by royal cenotaphs on the Betwa river.",
-    highlights: ["Western Group Temples Tour", "Khajuraho Dance Festival (Seasonal)", "Jahangir Mahal in Orchha", "Betwa Riverbank Heritage Walk"],
-    inclusions: ["4-Star Heritage Stay", "Govt. Approved Art Historian", "Daily Buffet Breakfast", "Intercity Luxury Transfers", "Evening Light & Sound Show"],
-  },
-  {
-    id: "rann-utsav-kutch",
-    title: "Rann Utsav & Kutchi Artisans",
-    location: "Kutch, Gujarat",
-    region: "West India",
-    category: "Cultural Festivals",
-    dateBadge: "NOV - FEB",
-    month: "DEC",
-    price: "₹22,500",
-    priceNum: 22500,
-    duration: "4 Days / 3 Nights",
-    image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=800&q=80",
-    accentColor: "crimson",
-    description:
-      "Witness the boundless shimmering white salt desert under the full moon glow, vibrant Gujarati folk dances, mirror-work textiles, and camel safaris.",
-    highlights: ["White Desert Sunset & Stargazing", "Kala Dungar Highest Point View", "Artisan Villages (Bhujodi & Nirona)", "Nightly Folk Music Performances"],
-    inclusions: ["Tent City Deluxe Cottage", "All Meals (Authentic Kutchi Cuisine)", "Desert Safari Passes", "Rann Entry Permits", "Bhuj Airport Transfers"],
-  },
-  {
-    id: "pushkar-fair-thar",
-    title: "Pushkar Camel Fair & Desert Heritage",
-    location: "Pushkar, Rajasthan",
-    region: "Rajasthan",
-    category: "Cultural Festivals",
-    dateBadge: "NOV (ANNUAL)",
-    month: "NOV",
-    price: "₹19,800",
-    priceNum: 19800,
-    duration: "3 Days / 2 Nights",
-    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80",
-    accentColor: "gold",
-    description:
-      "Immerse yourself in one of the world's most spectacular cultural gatherings featuring colorfully decorated camels, turban competitions, folk melodies, and sacred lake dips.",
-    highlights: ["Pushkar Brahma Temple Darshan", "Desert Camel Safari at Sunset", "Hot Air Ballooning (Optional)", "Vibrant Mela Grounds Walk"],
-    inclusions: ["Luxury Swiss Tent Stay", "All Meals & Cultural Nights", "Exclusive Fairground Escort", "Desert Safari Jeep/Camel", "Pushkar Lake Ghat Access"],
-  },
-  {
-    id: "braj-holi-tradition",
-    title: "Mathura & Vrindavan Braj Holi",
-    location: "Mathura & Barsana, Uttar Pradesh",
-    region: "North India",
-    category: "Cultural Festivals",
-    dateBadge: "MAR (ANNUAL)",
-    month: "MAR",
-    price: "₹18,500",
-    priceNum: 18500,
-    duration: "3 Days / 2 Nights",
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-    accentColor: "crimson",
-    description:
-      "Join the sacred celebration of Lord Krishna's divine romance with Lathmar Holi in Barsana, Phoolon ki Holi at Banke Bihari, and natural flower petal colors.",
-    highlights: ["Barsana Lathmar Holi Access", "Banke Bihari Temple Darshan", "Eco-friendly Gulal & White Attire Kit", "Private Chaperoned Festival Tour"],
-    inclusions: ["3-Star Premium Stay near Mandir", "Traditional Mathura Sweets & Meals", "Festival Safety & Guiding Assistance", "Private Transfers from Delhi"],
-  },
-  {
-    id: "amritsar-golden-temple",
-    title: "Amritsar Golden Temple & Heritage Walk",
-    location: "Amritsar, Punjab",
-    region: "North India",
-    category: "Spiritual & Sacred Ghats",
-    dateBadge: "YEAR ROUND",
-    month: "JAN",
-    price: "₹13,999",
-    priceNum: 13999,
-    duration: "3 Days / 2 Nights",
-    image: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=800&q=80",
-    accentColor: "gold",
-    description:
-      "Bask in the serene golden reflections at Harmandir Sahib, savor legendary langar meals, pay homage at Jallianwala Bagh, and witness the patriotic Wagah Border ceremony.",
-    highlights: ["Palki Sahib Night Ceremony", "World's Largest Community Kitchen Tour", "Wagah Border Beating Retreat VIP Seats", "Old Amritsar Food & Bazaar Walk"],
-    inclusions: ["4-Star Hotel Accommodation", "VIP Wagah Border Pass", "Guided Old City Walk", "Daily Breakfast", "Railway / Airport Transfers"],
-  },
-  {
-    id: "mysore-dasara-royal",
-    title: "Mysore Palace & Dasara Royal Heritage",
-    location: "Mysore, Karnataka",
-    region: "South India",
-    category: "Royal Palaces & Forts",
-    dateBadge: "OCT (ANNUAL)",
-    month: "OCT",
-    price: "₹21,500",
-    priceNum: 21500,
-    duration: "4 Days / 3 Nights",
-    image: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
-    accentColor: "gold",
-    description:
-      "Witness the grandeur of 100,000 glowing bulbs illuminating the iconic Mysore Palace, the Jumboo Savari royal elephant procession, and regal silk weaving mills.",
-    highlights: ["Mysore Palace Illumination Seats", "Jumboo Savari Royal Procession Pass", "Chamundi Hill & Nandi Bull", "Srirangapatna Tipu Sultan Fort"],
-    inclusions: ["Heritage Hotel Stay", "Palace & Procession VIP Pass", "Mysore Silk & Sandalwood Tour", "AC Intercity Transfers from Bangalore", "Daily Breakfast"],
-  },
-];
+const heritageJourneys: HeritageItem[] = [];
 
 export default function IndiaHeritagePage() {
   const router = useRouter();
@@ -223,19 +60,19 @@ export default function IndiaHeritagePage() {
           const mapped: HeritageItem[] = res.data.map((b) => ({
             id: String(b.id),
             title: b.packageName,
-            location: `${b.state || b.toPlace || "India"}`,
-            region: "Rajasthan",
+            location: `${b.state || b.toPlace || ""}`,
+            region: b.state || "",
             category: "Royal Palaces & Forts",
             dateBadge: `${b.totalNights}N / ${b.totalDays}D`,
             month: "ALL",
-            price: `₹${Number(b.price ?? b.prices ?? 999).toLocaleString("en-IN")}`,
-            priceNum: Number(b.price ?? b.prices ?? 999),
+            price: `₹${Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN")}`,
+            priceNum: Number(b.price ?? b.prices ?? 0),
             duration: b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
             image: getPackageImage(b),
             accentColor: "gold",
-            description: b.packageDescription || b.overview || "Explore royal palaces, historic forts and cultural heritage.",
-            highlights: [b.activities || "Palace tour", "Heritage walk", "Cultural show"],
-            inclusions: [b.includedInPackage || "Heritage Stay", "Breakfast & Dinner", "Guided Sightseeing"],
+            description: b.packageDescription || b.overview || "",
+            highlights: b.activities ? b.activities.split(",").map((s) => s.trim()).filter(Boolean) : [],
+            inclusions: b.includedInPackage ? [b.includedInPackage] : [],
           }));
           setJourneysList(mapped);
         }
@@ -544,7 +381,7 @@ export default function IndiaHeritagePage() {
           {/* Horizontal Track Carousel */}
           <div className="events-carousel-wrapper">
             <div className="events-carousel-track" ref={carouselRef}>
-              {heritageJourneys.map((item) => (
+              {journeysList.map((item) => (
                 <div
                   className="events-card"
                   key={item.id}
@@ -781,8 +618,8 @@ export default function IndiaHeritagePage() {
                 type="button"
                 className="events-cta-btn"
                 onClick={() => {
-                  if (heritageJourneys.length > 0) {
-                    handleBookClick(heritageJourneys[0]);
+                  if (journeysList.length > 0) {
+                    handleBookClick(journeysList[0]);
                   }
                 }}
               >

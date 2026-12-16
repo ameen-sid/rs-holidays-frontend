@@ -749,11 +749,37 @@ export const customerBookingsApi = {
   },
 };
 
+export interface ValidateCouponResponse {
+  coupon: {
+    id: number;
+    couponCode: string;
+    title: string;
+    discountType: "PERCENTAGE" | "FIXED";
+    discountAmount: number;
+  };
+  discountAmount: number;
+  finalAmount: number;
+}
+
+export const couponsApi = {
+  async validate(payload: {
+    couponCode: string;
+    bookingAmount: number;
+    packageId?: number;
+  }): Promise<ApiResponse<ValidateCouponResponse>> {
+    return request<ValidateCouponResponse>("/coupons/validate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+};
+
 export default {
   auth: authApi,
   packages: packagesApi,
   bookings: bookingsApi,
   customerBookings: customerBookingsApi,
+  coupons: couponsApi,
   blogs: blogsApi,
 };
 

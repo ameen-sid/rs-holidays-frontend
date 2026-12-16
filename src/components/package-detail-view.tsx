@@ -65,27 +65,15 @@ export default function PackageDetailView({
 
   const shortDuration = pkg.duration
     ? pkg.duration.split("(")[0].trim()
-    : "5 Days / 4 Nights";
+    : "";
 
-  const cleanRating = pkg.rating ? pkg.rating.split("(")[0].trim() : "4.8";
+  const cleanRating = pkg.rating ? pkg.rating.split("(")[0].trim() : "";
 
-  const heroDescription =
-    description ||
-    `Experience the best of ${pkg.state} with a curated blend of scenic landscapes, handpicked stays, seamless transfers, and unforgettable guided adventures.`;
+  const heroDescription = description || "";
 
-  const defaultInclusions = [
-    "Accommodation on sharing basis (Hotel / Camp / Homestay as per itinerary)",
-    "Meals specified in package (Breakfast / Dinner)",
-    "Transfers and sightseeing as per the itinerary in suitable vehicles",
-    "All applicable taxes and service charges",
-  ];
+  const defaultInclusions = pkg.inclusions || [];
 
-  const defaultExclusions = [
-    "GST (5%) charged extra as applicable.",
-    "Personal expenses such as shopping, laundry, phone calls, and tips.",
-    "Any adventure activity charges unless explicitly specified.",
-    "Travel Insurance & Medical emergency evacuation expenses.",
-  ];
+  const defaultExclusions = pkg.exclusions || [];
 
   const handleTabClick = (
     tabId: "overview" | "itinerary" | "inclusions" | "exclusions" | "otherInfo"
