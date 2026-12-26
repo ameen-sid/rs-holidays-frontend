@@ -5,6 +5,7 @@ import { Check, Bus, MapPin, Calendar, Truck } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { bookingsApi, packagesApi, BackendBooking, BackendPackage } from "@/src/services/api";
+import { useAuth } from "@/src/context/AuthContext";
 
 const statusColors: Record<string, { bg: string; color: string }> = {
   OPEN: { bg: "#f3fff8", color: "#16a34a" },
@@ -19,6 +20,8 @@ const statusColors: Record<string, { bg: string; color: string }> = {
 const STATUS_FILTERS = ["All", "OPEN", "FAST_FILLING", "FULL", "COMPLETED", "CANCELLED"];
 
 export default function AgentBookingsPage() {
+  const { user } = useAuth();
+  const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
   const [bookings, setBookings] = useState<BackendBooking[]>([]);
   const [availablePackages, setAvailablePackages] = useState<BackendPackage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -237,10 +240,12 @@ export default function AgentBookingsPage() {
           </p>
         </div>
         <div className="header-actions">
-          <button className="agent-btn-primary" onClick={openNewBookingModal}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            Schedule New Trip
-          </button>
+          {isAdmin && (
+            <button className="agent-btn-primary" onClick={openNewBookingModal}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              Schedule New Trip
+            </button>
+          )}
         </div>
       </div>
 
@@ -404,29 +409,33 @@ export default function AgentBookingsPage() {
                     </div>
                   </div>
 
-                  <div className="dropdown">
-                    <button
-                      className="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill"
-                      type="button"
-                      data-bs-toggle="dropdown"
-                    >
-                      Status
-                    </button>
-                    <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "OPEN")}>Set OPEN</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FAST_FILLING")}>Set FAST FILLING</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FULL")}>Set FULL</button></li>
-                      <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "COMPLETED")}>Set COMPLETED</button></li>
-                      <li><button className="dropdown-item small text-danger" onClick={() => handleQuickStatusChange(b, "CANCELLED")}>Set CANCELLED</button></li>
-                    </ul>
-                  </div>
+                  {isAdmin && (
+                    <>
+                      <div className="dropdown">
+                        <button
+                          className="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                        >
+                          Status
+                        </button>
+                        <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                          <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "OPEN")}>Set OPEN</button></li>
+                          <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FAST_FILLING")}>Set FAST FILLING</button></li>
+                          <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "FULL")}>Set FULL</button></li>
+                          <li><button className="dropdown-item small" onClick={() => handleQuickStatusChange(b, "COMPLETED")}>Set COMPLETED</button></li>
+                          <li><button className="dropdown-item small text-danger" onClick={() => handleQuickStatusChange(b, "CANCELLED")}>Set CANCELLED</button></li>
+                        </ul>
+                      </div>
 
-                  <button className="btn btn-sm btn-outline-primary rounded-pill px-3" onClick={() => openEditBookingModal(b)}>
-                    Edit
-                  </button>
-                  <button className="btn btn-sm btn-outline-danger rounded-pill px-3" onClick={() => handleDeleteBooking(b.id)}>
-                    Delete
-                  </button>
+                      <button className="btn btn-sm btn-outline-primary rounded-pill px-3" onClick={() => openEditBookingModal(b)}>
+                        Edit
+                      </button>
+                      <button className="btn btn-sm btn-outline-danger rounded-pill px-3" onClick={() => handleDeleteBooking(b.id)}>
+                        Delete
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             );

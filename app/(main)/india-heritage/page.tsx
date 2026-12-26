@@ -24,7 +24,7 @@ import {
   Flame,
 } from "lucide-react";
 import "@/src/styles/india-heritage.css";
-import { packagesApi } from "@/src/services/api";
+import { packagesApi, enquiriesApi } from "@/src/services/api";
 import { getPackageImage } from "@/src/utils/packageImage";
 
 // Interface for Heritage Tour Package
@@ -145,9 +145,32 @@ export default function IndiaHeritagePage() {
     router.push(`/book?${params.toString()}`);
   };
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setInquirySubmitted(true);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const customerName = String(fd.get("customerName") || "").trim();
+    const phone = String(fd.get("phone") || "").trim();
+    const email = String(fd.get("email") || "").trim();
+    const numericId = activeModalItem
+      ? Number(String(activeModalItem.id).replace(/^db-/, ""))
+      : NaN;
+
+    try {
+      await enquiriesApi.create({
+        enquiryType: "PACKAGE_ENQUIRY",
+        customerName,
+        phone,
+        email,
+        subject: activeModalItem ? `Heritage Enquiry: ${activeModalItem.title}` : "India Heritage Enquiry",
+        destination: activeModalItem?.location || "India",
+        packageId: !isNaN(numericId) && numericId > 0 ? numericId : undefined,
+        message: `Interested in heritage experience: ${activeModalItem?.title || "Heritage Tour"} (${activeModalItem?.duration || ""})`,
+      });
+      setInquirySubmitted(true);
+    } catch (err: any) {
+      alert(err?.message || "Failed to submit inquiry. Please try again.");
+    }
   };
 
   return (
@@ -713,6 +736,7 @@ export default function IndiaHeritagePage() {
                     <div className="col-md-6">
                       <input
                         type="text"
+                        name="customerName"
                         className="form-control rounded-3 py-2 fs-7"
                         placeholder="Your Full Name"
                         required
@@ -721,6 +745,7 @@ export default function IndiaHeritagePage() {
                     <div className="col-md-6">
                       <input
                         type="tel"
+                        name="phone"
                         className="form-control rounded-3 py-2 fs-7"
                         placeholder="Phone / WhatsApp Number"
                         required
@@ -729,6 +754,7 @@ export default function IndiaHeritagePage() {
                     <div className="col-md-12">
                       <input
                         type="email"
+                        name="email"
                         className="form-control rounded-3 py-2 fs-7"
                         placeholder="Email Address"
                         required

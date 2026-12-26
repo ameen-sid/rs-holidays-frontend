@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { packagesApi, BackendPackage } from "../services/api";
+import { packagesApi, newsletterApi, BackendPackage } from "../services/api";
 import "../styles/footer.css";
 
 const specialTrips = [
+  { label: "Community Trips", href: "/community-trips" },
   { label: "Luxury Packages", href: "/luxury-packages" },
   { label: "Romantic Escapes", href: "/romantic-escapes" },
   { label: "Weekend Getaways", href: "/weekend-getaways" },
@@ -17,9 +18,9 @@ const quickLinks = [
   { label: "About Us", href: "/about-us" },
   { label: "All Packages", href: "/packages" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms & Conditions", href: "#" },
-  { label: "Disclaimer", href: "#" },
+  { label: "Contact Us", href: "/#contact-us" },
+  { label: "My Dashboard", href: "/user-dashboard" },
+  { label: "Support", href: "/user-dashboard/support" },
 ];
 
 const makePkgSlug = (pkg: BackendPackage) =>
@@ -32,6 +33,36 @@ const Footer = () => {
   const [internationalTrips, setInternationalTrips] = useState<BackendPackage[]>([]);
   const [indiaTrips, setIndiaTrips] = useState<BackendPackage[]>([]);
   const [divineTrips, setDivineTrips] = useState<BackendPackage[]>([]);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [newsletterBusy, setNewsletterBusy] = useState(false);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setNewsletterBusy(true);
+    setNewsletterStatus(null);
+    try {
+      const res = await newsletterApi.subscribe(newsletterEmail.trim());
+      setNewsletterStatus({
+        type: "success",
+        text: res.message || "Subscribed to RS Holidays travel updates!",
+      });
+      setNewsletterEmail("");
+    } catch (err: unknown) {
+      setNewsletterStatus({
+        type: "error",
+        text: err instanceof Error ? err.message : "Subscription failed. Please try again.",
+      });
+    } finally {
+      setNewsletterBusy(false);
+    }
+  };
+
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Hello RS Holidays! I would like help planning a trip.")}`
+    : "/#contact-us";
 
   useEffect(() => {
     let active = true;
@@ -170,6 +201,45 @@ const Footer = () => {
 
         <hr className="border-secondary opacity-25 my-4" />
 
+        {/* Newsletter Signup */}
+        <div className="row justify-content-center mb-4">
+          <div className="col-12 col-md-8 col-lg-6 text-center">
+            <h6 className="fw-bold text-white mb-1">Subscribe to Travel Deals &amp; Updates</h6>
+            <p className="text-light-gray fs-7 mb-3">
+              Get curated holiday packages, last-minute departures, and exclusive offers in your inbox.
+            </p>
+            <form onSubmit={handleNewsletterSubmit} className="d-flex gap-2 justify-content-center">
+              <input
+                type="email"
+                className="form-control form-control-sm rounded-pill px-3"
+                style={{ maxWidth: 320 }}
+                placeholder="Enter your email address"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                required
+              />
+              <button
+                type="submit"
+                className="btn btn-danger btn-sm rounded-pill px-4 fw-semibold"
+                disabled={newsletterBusy}
+              >
+                {newsletterBusy ? "Joining..." : "Subscribe"}
+              </button>
+            </form>
+            {newsletterStatus && (
+              <p
+                className={`small mt-2 mb-0 ${
+                  newsletterStatus.type === "success" ? "text-success" : "text-warning"
+                }`}
+              >
+                {newsletterStatus.text}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <hr className="border-secondary opacity-25 my-4" />
+
         {/* Company Info Section */}
         <div className="text-center mb-4">
           <h5 className="fs-6 fw-semibold mb-2 text-white letter-spacing">
@@ -210,26 +280,26 @@ const Footer = () => {
           {/* Social Media Links */}
           <div className="d-flex justify-content-center mb-3">
             <div className="d-inline-flex align-items-center gap-3 gap-md-4 py-2 px-4 rounded-pill footer-social-pill">
-              <a href="#" aria-label="Facebook" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
+              <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
                 </svg>
               </a>
-              <a href="#" aria-label="Instagram" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
+              <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
               </a>
-              <a href="#" aria-label="LinkedIn" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
+              <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
                   <rect x="2" y="9" width="4" height="12"></rect>
                   <circle cx="4" cy="4" r="2"></circle>
                 </svg>
               </a>
-              <a href="#" aria-label="YouTube" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
+              <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="social-icon d-flex align-items-center justify-content-center text-decoration-none">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path>
                   <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
@@ -260,14 +330,17 @@ const Footer = () => {
             <polyline points="18 15 12 9 6 15"></polyline>
           </svg>
         </button>
-        <button
-          className="fab-whatsapp border-0 text-white rounded-circle d-flex align-items-center justify-content-center shadow"
-          aria-label="Contact on WhatsApp"
+        <a
+          href={whatsappHref}
+          target={whatsappNumber ? "_blank" : undefined}
+          rel={whatsappNumber ? "noopener noreferrer" : undefined}
+          className="fab-whatsapp border-0 text-white rounded-circle d-flex align-items-center justify-content-center shadow text-decoration-none"
+          aria-label="Contact RS Holidays"
         >
           <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
             <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"></path>
           </svg>
-        </button>
+        </a>
       </div>
     </footer>
   );

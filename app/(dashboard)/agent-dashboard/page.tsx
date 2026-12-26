@@ -4,23 +4,42 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Calendar, Globe } from "lucide-react";
 import AgentDashboardShell from "@/src/components/AgentDashboardShell";
-import { packagesApi, bookingsApi, BackendBooking } from "@/src/services/api";
+import { useAuth } from "@/src/context/AuthContext";
+import { packagesApi, bookingsApi, enquiriesApi, BackendBooking } from "@/src/services/api";
 
-const enquiries: { initials: string; initialsClass: string; name: string; trip: string; time: string }[] = [];
+interface AssignedEnquiry {
+  id: number;
+  enquiryCode: string;
+  customerName: string;
+  destination?: string | null;
+  subject?: string | null;
+  status: string;
+  createdAt: string;
+  package?: { packageName?: string } | null;
+}
 
 export default function AgentDashboardClient() {
+  const { user } = useAuth();
+  const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
   const [totalPackagesCount, setTotalPackagesCount] = useState<number>(0);
   const [totalBookingsCount, setTotalBookingsCount] = useState<number>(0);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
+  const [enquiries, setEnquiries] = useState<AssignedEnquiry[]>([]);
+  const [resolvingId, setResolvingId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     async function fetchStats() {
       try {
-        const [pkgRes, bookRes] = await Promise.allSettled([
+        const [pkgRes, bookRes, enqRes] = await Promise.allSettled([
           packagesApi.getAll({ limit: 1 }),
           bookingsApi.getAll({ limit: 5 }),
+          enquiriesApi.getAssigned({ limit: 10 }),
         ]);
+
+        if (enqRes.status === "fulfilled" && enqRes.value?.success && Array.isArray(enqRes.value.data)) {
+          setEnquiries(enqRes.value.data);
+        }
 
         if (pkgRes.status === "fulfilled" && pkgRes.value?.success) {
           if (pkgRes.value.pagination?.total !== undefined) {
@@ -55,6 +74,23 @@ export default function AgentDashboardClient() {
     fetchStats();
   }, []);
 
+  const handleQuickResolve = async (enquiryId: number) => {
+    setResolvingId(enquiryId);
+    try {
+      await enquiriesApi.update(enquiryId, {
+        status: "RESOLVED",
+        resolutionNotes: "Followed up and resolved by assigned agent.",
+      });
+      setEnquiries((prev) =>
+        prev.map((item) => (item.id === enquiryId ? { ...item, status: "RESOLVED" } : item))
+      );
+    } catch {
+      // ignore error
+    } finally {
+      setResolvingId(null);
+    }
+  };
+
   const stats = [
     {
       title: "Total Bookings",
@@ -84,13 +120,15 @@ export default function AgentDashboardClient() {
       icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
     },
     {
-      title: "Revenue",
-      value: "₹ 0",
+      title: "Resolved Enquiries",
+      value: String(
+        enquiries.filter((e) => e.status === "RESOLVED" || e.status === "CLOSED").length
+      ),
       change: "",
-      note: "total revenue",
+      note: "completed leads",
       cardClass: "stat-green",
       iconClass: "icon-green",
-      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>),
+      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>),
     },
   ];
 
@@ -182,19 +220,44 @@ export default function AgentDashboardClient() {
             <div className="enquiry-list">
               {enquiries.length === 0 ? (
                 <p style={{ textAlign: "center", color: "#64748b", padding: "1.5rem 0", margin: 0 }}>
-                  No recent enquiries.
+                  No assigned enquiries yet.
                 </p>
               ) : (
-                enquiries.map((enquiry) => (
-                  <div className="enquiry-item" key={enquiry.name}>
-                    <div className={`enquiry-avatar ${enquiry.initialsClass}`}>{enquiry.initials}</div>
-                    <div className="enquiry-info">
-                      <div className="enquiry-name">{enquiry.name}</div>
-                      <div className="enquiry-trip">{enquiry.trip}</div>
+                enquiries.map((enquiry) => {
+                  const initials = (enquiry.customerName || "U")
+                    .split(/\s+/)
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase();
+                  return (
+                    <div className="enquiry-item" key={enquiry.id}>
+                      <div className="enquiry-avatar blue">{initials}</div>
+                      <div className="enquiry-info">
+                        <div className="enquiry-name">
+                          {enquiry.customerName} <small className="text-muted">({enquiry.enquiryCode})</small>
+                        </div>
+                        <div className="enquiry-trip">
+                          {enquiry.package?.packageName || enquiry.destination || enquiry.subject || "Trip Enquiry"}
+                        </div>
+                      </div>
+                      <div className="enquiry-time d-flex flex-column align-items-end gap-1">
+                        <span className="badge bg-light text-dark border">{enquiry.status}</span>
+                        {enquiry.status !== "RESOLVED" && enquiry.status !== "CLOSED" && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-success py-0 px-2"
+                            style={{ fontSize: "0.72rem" }}
+                            disabled={resolvingId === enquiry.id}
+                            onClick={() => handleQuickResolve(enquiry.id)}
+                          >
+                            {resolvingId === enquiry.id ? "..." : "Resolve"}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="enquiry-time">{enquiry.time}</div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -204,18 +267,37 @@ export default function AgentDashboardClient() {
               <h3>Quick Actions</h3>
             </div>
             <div className="actions-grid">
-              <Link
-                href="/agent-dashboard/packages"
-                className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-              >
-                <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Add Package</span>
-              </Link>
-              <Link
-                href="/agent-dashboard/bookings"
-                className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-              >
-                <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Schedule Trip</span>
-              </Link>
+              {isAdmin ? (
+                <>
+                  <Link
+                    href="/agent-dashboard/packages"
+                    className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+                  >
+                    <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Manage Packages</span>
+                  </Link>
+                  <Link
+                    href="/agent-dashboard/bookings"
+                    className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+                  >
+                    <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Schedule Trip</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/agent-dashboard/clients"
+                    className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+                  >
+                    <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Assigned Clients</span>
+                  </Link>
+                  <Link
+                    href="/agent-dashboard/packages"
+                    className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
+                  >
+                    <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Browse Catalog</span>
+                  </Link>
+                </>
+              )}
               <Link
                 href="/packages"
                 className="action-btn action-purple text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"

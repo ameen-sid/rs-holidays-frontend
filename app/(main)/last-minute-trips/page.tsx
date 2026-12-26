@@ -19,7 +19,7 @@ import {
   Minus,
 } from "lucide-react";
 import "@/src/styles/last-minute-trips.css";
-import { packagesApi } from "@/src/services/api";
+import { bookingsApi } from "@/src/services/api";
 import { getPackageImage } from "@/src/utils/packageImage";
 import { useCurrency } from "@/src/context/CurrencyContext";
 
@@ -123,39 +123,65 @@ export default function LastMinuteTrips() {
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    packagesApi
-      .getAll({ isLastMinute: true })
+    bookingsApi
+      .getLastMinute({ limit: 100 })
       .then((res) => {
-        if (res.data && res.data.length > 0) {
-          const mapped: LastMinuteTrip[] = res.data.map((b, idx) => {
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const seenPkgIds = new Set<number>();
+          const mapped: LastMinuteTrip[] = [];
+          const now = Date.now();
+
+          for (const booking of res.data) {
+            const b = booking.package;
+            if (!b || seenPkgIds.has(b.id)) continue;
+            seenPkgIds.add(b.id);
+
             const slug = `${b.packageName
               .toLowerCase()
               .replace(/[^a-z0-9]+/g, "-")
               .replace(/(^-|-$)/g, "")}-${b.id}`;
-            return {
+
+            const depMs = booking.departureTime
+              ? new Date(booking.departureTime).getTime() - now
+              : 0;
+            const depDays = depMs / (1000 * 60 * 60 * 24);
+            const departureWindow: LastMinuteTrip["departureWindow"] =
+              booking.isWeekendTrip
+                ? "weekend"
+                : depDays <= 2
+                ? "24-48h"
+                : "7days";
+
+            const effectivePrice = booking.tripPrice ?? b.price ?? b.prices ?? 0;
+
+            mapped.push({
               id: b.id,
               slug,
               title: b.packageName,
               location: b.toPlace || b.state || "India",
               category:
-                b.country && b.country.toLowerCase() !== "india"
+                b.isDomestic === false ||
+                (b.country && b.country.toLowerCase() !== "india")
                   ? "INTERNATIONAL"
                   : "INDIA",
               duration:
                 b.totalDuration || `${b.totalDays} Days / ${b.totalNights} Nights`,
-              price: String(
-                Number(b.price ?? b.prices ?? 0).toLocaleString("en-IN")
-              ),
+              price: String(Number(effectivePrice).toLocaleString("en-IN")),
               rating: b.ratings ? String(b.ratings) : "",
-              departureWindow: "24-48h",
+              departureWindow,
               badge: "Last Minute",
               image: getPackageImage(b),
-            };
-          });
+            });
+          }
+
           setPackagesList(mapped);
+        } else {
+          setPackagesList([]);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setPackagesList([]);
+      });
   }, []);
 
   useEffect(() => {

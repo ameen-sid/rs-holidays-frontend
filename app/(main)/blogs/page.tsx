@@ -553,54 +553,6 @@ const Blogs = () => {
         </div>
       </section>
 
-      {/* ================= CTA ================= */}
-      <section className="blogs-newsletter-section">
-        <div className="container">
-          <div className="blogs-newsletter">
-            <div className="blogs-newsletter-decoration blogs-deco-left">
-              <Plane size={38} />
-            </div>
-
-            <div className="blogs-newsletter-content">
-              <span>YOUR NEXT ADVENTURE STARTS HERE</span>
-
-              <h2>
-                Get travel inspiration
-                <br />
-                straight to your <em>inbox.</em>
-              </h2>
-
-              <p>
-                Destination ideas, travel tips and new stories — delivered
-                without the noise.
-              </p>
-            </div>
-
-            <form
-              className="blogs-newsletter-form"
-              onSubmit={(e) => e.preventDefault()}
-            >
-              <div>
-                <input
-                  type="email"
-                  className="form-control"
-                  placeholder="Enter your email address"
-                />
-
-                <button type="submit">
-                  Subscribe
-                  <span>→</span>
-                </button>
-              </div>
-
-            </form>
-
-            <div className="blogs-newsletter-decoration blogs-deco-right">
-              · · ·
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   );
 };

@@ -144,6 +144,24 @@ export default function BookingsPage() {
     }
   }, []);
 
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+
+  const handleCancelBooking = async (bookingId: number, bookingRef: string) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel booking ${bookingRef}? Your reserved seats will be released.`
+    );
+    if (!confirmed) return;
+    setCancellingId(bookingId);
+    try {
+      await customerBookingsApi.cancelMy(bookingId, "Cancelled by customer");
+      await loadBookings();
+    } catch (err: any) {
+      setError(err?.message || "Failed to cancel booking. Please try again.");
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   useEffect(() => {
     loadBookings();
   }, [loadBookings]);
@@ -164,8 +182,10 @@ export default function BookingsPage() {
     return { total, confirmed, pending, completed, cancelled, totalSpent, totalTravelers };
   }, [bookings]);
 
+  const activeBookingsCount = stats.total - stats.cancelled;
+
   const tabCounts: Record<string, number> = {
-    All: stats.total,
+    All: activeBookingsCount,
     CONFIRMED: stats.confirmed,
     PENDING: stats.pending,
     COMPLETED: stats.completed,
@@ -176,12 +196,13 @@ export default function BookingsPage() {
     const q = searchQuery.trim().toLowerCase();
     return bookings.filter((b) => {
       const statusUpper = (b.status || "").toUpperCase();
-      if (activeStatus !== "All") {
-        if (activeStatus === "CANCELLED") {
-          if (statusUpper !== "CANCELLED" && statusUpper !== "REJECTED") return false;
-        } else if (statusUpper !== activeStatus) {
-          return false;
-        }
+      if (activeStatus === "All") {
+        // Hide cancelled/rejected bookings from the default active list (still accessible via the Cancelled tab)
+        if (statusUpper === "CANCELLED" || statusUpper === "REJECTED") return false;
+      } else if (activeStatus === "CANCELLED") {
+        if (statusUpper !== "CANCELLED" && statusUpper !== "REJECTED") return false;
+      } else if (statusUpper !== activeStatus) {
+        return false;
       }
       if (!q) return true;
       const refMatch = (b.bookingReference || "").toLowerCase().includes(q);
@@ -205,17 +226,6 @@ export default function BookingsPage() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <button
-            type="button"
-            onClick={loadBookings}
-            disabled={loading}
-            className="pro-btn-refresh"
-            title="Refresh bookings"
-          >
-            <RefreshCw size={15} className={loading ? "spin-icon" : ""} />
-            <span>Refresh</span>
-          </button>
-
           <Link href="/packages" className="pro-btn-explore-packages">
             <Plus size={16} strokeWidth={2.5} />
             <span>New Booking</span>
@@ -472,6 +482,20 @@ export default function BookingsPage() {
                         <Link href={`/packages/${pkgSlug}`} className="pro-btn-package-link">
                           View Package →
                         </Link>
+                      )}
+
+                      {(booking.status?.toUpperCase() === "PENDING" ||
+                        booking.status?.toUpperCase() === "CONFIRMED") && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === booking.id}
+                          onClick={() =>
+                            handleCancelBooking(booking.id, booking.bookingReference)
+                          }
+                          className="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold"
+                        >
+                          {cancellingId === booking.id ? "Cancelling..." : "Cancel Booking"}
+                        </button>
                       )}
                     </div>
                   </div>

@@ -5,10 +5,10 @@
 ===================================================== */
 
 /* =====================================================
-   GOOGLE FONTS
+   SHARED COMPONENT STYLES
+   Fonts loaded via next/font/google in app/layout.tsx
 ===================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
 @import '../src/styles/common-components.css';
 
 /* =====================================================
@@ -16,6 +16,23 @@
 ===================================================== */
 
 :root {
+  /* ── Unified Typography System ── */
+  --rs-font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --rs-font-heading: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), 'Inter', sans-serif;
+  --rs-font-serif: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --rs-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ── Standardized Professional Type Scale (compact & crisp) ── */
+  --rs-text-xs: 0.75rem;      /* 12px — badges, captions, eyebrows */
+  --rs-text-sm: 0.8125rem;    /* 13px — secondary metadata, helper text */
+  --rs-text-base: 0.875rem;   /* 14px — standard body copy */
+  --rs-text-md: 0.9375rem;    /* 15px — lead copy, card titles */
+  --rs-text-lg: 1.0625rem;    /* 17px — section subtitles */
+
+  /* ── Constant Page Width & Horizontal Padding Across Entire Site ── */
+  --rs-container-max: 1280px;
+  --rs-page-px: 40px;
+
   /* ── Brand Colors (from logo) ── */
   --rs-red: #E30613;
   --rs-red-dark: #B8050F;
@@ -73,15 +90,49 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   width: 100%;
   overflow-x: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--rs-font-sans);
+  font-size: var(--rs-text-base);
+  line-height: 1.6;
   color: var(--rs-text);
   background-color: var(--rs-light);
+}
+
+/* Unified semantic typography across all pages */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--rs-font-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+p, li, span, a, label, input, select, textarea, button, td, th {
+  font-family: inherit;
+}
+
+p {
+  font-size: var(--rs-text-base);
+  line-height: 1.65;
+}
+
+small, .small {
+  font-size: var(--rs-text-xs);
+}
+
+button, .btn, input, select, textarea {
+  font-family: var(--rs-font-sans);
+  font-size: var(--rs-text-base);
 }
 
 /* =====================================================
@@ -90,7 +141,19 @@ body {
 
 /* Font */
 .font-sans {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--rs-font-sans);
+}
+
+.font-heading {
+  font-family: var(--rs-font-heading);
+}
+
+.font-serif {
+  font-family: var(--rs-font-serif);
+}
+
+.font-mono {
+  font-family: var(--rs-font-mono);
 }
 
 /* Font sizes */
@@ -716,130 +779,78 @@ body {
    clean, balanced margins and responsiveness down to mobile.
 ===================================================== */
 
-@media (min-width: 1400px) {
+/* =====================================================
+   CONSTANT PAGE WIDTH ACROSS ALL FRONTEND PAGES
+   Every page container (Bootstrap + custom wrappers) shares
+   the exact same max-width (--rs-container-max: 1280px)
+   for visual alignment from navbar through footer.
+===================================================== */
 
-  .container,
-  .container-lg,
-  .container-xl,
-  .container-xxl {
-    max-width: 1360px;
-  }
-
-  .trips-controls {
-    max-width: 1420px;
-    padding: 0 20px;
-  }
-}
-
-@media (min-width: 1600px) {
-
-  .container,
-  .container-lg,
-  .container-xl,
-  .container-xxl {
-    max-width: 1540px !important;
-  }
-
-  .trips-controls {
-    max-width: 1560px;
-    padding: 0 28px;
-  }
-}
-
-@media (min-width: 1800px) {
-
-  .container,
-  .container-lg,
-  .container-xl,
-  .container-xxl {
-    max-width: 1720px !important;
-  }
-
-  .reusable-trips-section {
-    min-height: 560px;
-  }
-
-  .trips-content {
-    min-height: 820px;
-    max-width: 1800px;
-    margin: 0 auto;
-  }
-
-  .trips-carousel {
-    height: 450px;
-    margin-top: 35px;
-    perspective: 1400px;
-  }
-
-  .trips-controls {
-    max-width: 1700px;
-    padding: 0 32px;
-  }
-
-  .trip-position-0 {
-    transform: translateX(-50%) translateY(35px) scale(1.14);
-  }
-
-  .trip-position--1 {
-    transform: translateX(calc(-50% - 220px)) translateY(20px) rotate(-4deg) scale(1.02);
-  }
-
-  .trip-position-1 {
-    transform: translateX(calc(-50% + 220px)) translateY(20px) rotate(4deg) scale(1.02);
-  }
-
-  .trip-position--2 {
-    transform: translateX(calc(-50% - 440px)) translateY(30px) rotate(-7deg) scale(0.96);
-  }
-
-  .trip-position-2 {
-    transform: translateX(calc(-50% + 440px)) translateY(30px) rotate(7deg) scale(0.96);
-  }
-
-  .trip-position--3 {
-    width: 250px;
-    transform: translateX(calc(-50% - 660px)) translateY(-5px) rotate(-14deg) scale(1.02);
-  }
-
-  .trip-position-3 {
-    width: 250px;
-    transform: translateX(calc(-50% + 660px)) translateY(-5px) rotate(14deg) scale(1.02);
-  }
-
-  .trip-position--3 .trip-image-wrapper,
-  .trip-position-3 .trip-image-wrapper {
-    height: 330px;
-    border-radius: 26px;
-  }
-}
-
-/* Fluid responsive container utility */
-.rs-wide-container {
-  width: 100%;
-  max-width: 1400px;
+.container,
+.container-sm,
+.container-md,
+.container-lg,
+.container-xl,
+.container-xxl,
+.rs-wide-container,
+.navbar-top-inner,
+.navbar-bottom-inner,
+.lm-container,
+.romantic-hero-container,
+.rs-book-container,
+.trip-container,
+.pkg-detail-container,
+.weekend-hero-wrapper,
+.weekend-highlights-bar,
+.weekend-section-wrapper,
+.weekend-cta-wrapper,
+.pro-dashboard-container {
+  max-width: var(--rs-container-max) !important;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
 }
 
-@media (min-width: 1600px) {
-  .rs-wide-container {
-    max-width: 1540px;
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
+.container,
+.container-sm,
+.container-md,
+.container-lg,
+.container-xl,
+.container-xxl,
+.rs-wide-container,
+.lm-container,
+.romantic-hero-container,
+.rs-book-container,
+.trip-container,
+.pkg-detail-container,
+.weekend-hero-wrapper,
+.weekend-highlights-bar,
+.weekend-section-wrapper,
+.weekend-cta-wrapper,
+.pro-dashboard-container {
+  padding-left: var(--rs-page-px) !important;
+  padding-right: var(--rs-page-px) !important;
 }
 
-@media (min-width: 1800px) {
-  .rs-wide-container {
-    max-width: 1720px;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+.rs-wide-container {
+  width: 100%;
+}
+
+.trips-controls {
+  max-width: var(--rs-container-max);
+  padding: 0 var(--rs-page-px);
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --rs-page-px: 28px;
   }
 }
 
 @media (max-width: 768px) {
+  :root {
+    --rs-page-px: 18px;
+  }
+
   .trips-controls {
     position: relative;
     top: auto;
@@ -856,10 +867,5 @@ body {
     width: 40px;
     height: 40px;
     font-size: 17px;
-  }
-
-  .rs-wide-container {
-    padding-left: 1rem;
-    padding-right: 1rem;
   }
 }

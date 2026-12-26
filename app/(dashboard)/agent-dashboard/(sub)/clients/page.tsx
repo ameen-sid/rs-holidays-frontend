@@ -1,79 +1,195 @@
 "use client";
 
-import { useState } from "react";
-import { MapPin, ClipboardList, IndianRupee, X } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Mail, Phone, MapPin, ClipboardList, X } from "lucide-react";
+import { enquiriesApi } from "@/src/services/api";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 
-const clients: {
-  id: string;
+interface AssignedEnquiryRecord {
+  id: number;
+  enquiryCode: string;
+  customerName: string;
+  email: string;
+  phone: string;
+  destination?: string | null;
+  subject?: string | null;
+  status: string;
+  createdAt: string;
+  package?: { packageName?: string } | null;
+}
+
+interface DerivedClient {
+  key: string;
   name: string;
   email: string;
   phone: string;
-  city: string;
-  bookings: number;
-  totalSpent: string;
-  status: string;
-  lastTrip: string;
-  joined: string;
+  enquiriesCount: number;
+  resolvedCount: number;
+  status: "Active" | "Resolved";
+  lastDestination: string;
+  lastContact: string;
   initials: string;
-  color: string;
-}[] = [];
+}
 
-const statusFilters = ["All", "VIP", "Active", "New"];
+const statusFilters = ["All", "Active", "Resolved"] as const;
 
 export default function AgentClientsPage() {
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [enquiries, setEnquiries] = useState<AssignedEnquiryRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeFilter, setActiveFilter] = useState<(typeof statusFilters)[number]>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  const filtered = clients.filter((c) => activeFilter === "All" || c.status === activeFilter);
+  const loadAssignedClients = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await enquiriesApi.getAssigned({ limit: 100 });
+      setEnquiries(Array.isArray(res.data) ? (res.data as AssignedEnquiryRecord[]) : []);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load assigned clients.");
+      setEnquiries([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const selectedClient = clients.find((c) => c.id === selected);
+  useEffect(() => {
+    void loadAssignedClients();
+  }, []);
+
+  // Derive unique assigned clients from real backend enquiries assigned to this agent
+  const clients = useMemo<DerivedClient[]>(() => {
+    const map = new Map<string, DerivedClient>();
+    for (const enq of enquiries) {
+      const key = (enq.email || enq.phone || String(enq.id)).toLowerCase();
+      const existing = map.get(key);
+      const isResolved = enq.status === "RESOLVED" || enq.status === "CLOSED";
+      const dest = enq.package?.packageName || enq.destination || enq.subject || "General Enquiry";
+
+      if (!existing) {
+        const initials = (enq.customerName || "C")
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+        map.set(key, {
+          key,
+          name: enq.customerName,
+          email: enq.email,
+          phone: enq.phone,
+          enquiriesCount: 1,
+          resolvedCount: isResolved ? 1 : 0,
+          status: isResolved ? "Resolved" : "Active",
+          lastDestination: dest,
+          lastContact: enq.createdAt,
+          initials,
+        });
+      } else {
+        existing.enquiriesCount += 1;
+        if (isResolved) existing.resolvedCount += 1;
+        if (!isResolved) existing.status = "Active";
+      }
+    }
+    return Array.from(map.values());
+  }, [enquiries]);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return clients.filter((c) => {
+      if (activeFilter !== "All" && c.status !== activeFilter) return false;
+      if (
+        q &&
+        !c.name.toLowerCase().includes(q) &&
+        !c.email.toLowerCase().includes(q) &&
+        !c.phone.toLowerCase().includes(q) &&
+        !c.lastDestination.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [clients, activeFilter, searchQuery]);
+
+  const selectedClient = clients.find((c) => c.key === selectedKey) || null;
+  const activeCount = clients.filter((c) => c.status === "Active").length;
+  const resolvedCount = clients.filter((c) => c.status === "Resolved").length;
+
+  const handleExportCsv = () => {
+    if (filtered.length === 0) return;
+    const headers = ["Name", "Email", "Phone", "Status", "Assigned Enquiries", "Last Destination"];
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = filtered.map((c) => [
+      c.name,
+      c.email,
+      c.phone,
+      c.status,
+      c.enquiriesCount,
+      c.lastDestination,
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map(esc).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rs-holidays-assigned-clients-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <>
       <div className="agent-page-header">
         <div>
-          <h1 className="page-title">Clients</h1>
-          <p className="page-subtitle">Manage your client relationships and booking history.</p>
+          <h1 className="page-title">Assigned Clients</h1>
+          <p className="page-subtitle">
+            Customers from enquiries assigned to you by RS Holidays administrators.
+          </p>
         </div>
         <div className="header-actions">
-          <button className="agent-btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-            Export
-          </button>
-          <button className="agent-btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            Add Client
+          <button
+            type="button"
+            className="agent-btn-primary"
+            onClick={handleExportCsv}
+            disabled={filtered.length === 0}
+          >
+            Export CSV
           </button>
         </div>
       </div>
 
-      {/* Stats */}
+      {/* Live Stats */}
       <div className="agent-sub-stats">
         <div className="agent-sub-stat" style={{ background: "#f8f4ff", borderColor: "#e0d4ff" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#8b5cf6)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+          <div>
+            <p className="agent-sub-label">Assigned Clients</p>
+            <h3 className="agent-sub-value">{clients.length}</h3>
+            <span className="agent-sub-note">From live enquiries</span>
           </div>
-          <div><p className="agent-sub-label">Total Clients</p><h3 className="agent-sub-value">0</h3><span className="agent-sub-note">Registered clients</span></div>
         </div>
         <div className="agent-sub-stat" style={{ background: "#fff6f8", borderColor: "#fde8ee" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#f31858,#ff5c7b)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+          <div>
+            <p className="agent-sub-label">Active Follow-ups</p>
+            <h3 className="agent-sub-value">{activeCount}</h3>
+            <span className="agent-sub-note">Open enquiries</span>
           </div>
-          <div><p className="agent-sub-label">VIP Clients</p><h3 className="agent-sub-value">0</h3><span className="agent-sub-note">High-value segment</span></div>
         </div>
         <div className="agent-sub-stat" style={{ background: "#f3fff8", borderColor: "#c8f0d8" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#16a34a,#22c55e)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>
+          <div>
+            <p className="agent-sub-label">Resolved Clients</p>
+            <h3 className="agent-sub-value">{resolvedCount}</h3>
+            <span className="agent-sub-note">Completed leads</span>
           </div>
-          <div><p className="agent-sub-label">Retention Rate</p><h3 className="agent-sub-value">0%</h3><span className="agent-sub-note">Repeat clients</span></div>
         </div>
         <div className="agent-sub-stat" style={{ background: "#fffaf1", borderColor: "#fde8b2" }}>
-          <div className="agent-sub-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#fbbf24)" }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+          <div>
+            <p className="agent-sub-label">Total Enquiries</p>
+            <h3 className="agent-sub-value">{enquiries.length}</h3>
+            <span className="agent-sub-note">Assigned to you</span>
           </div>
-          <div><p className="agent-sub-label">Avg Lifetime Value</p><h3 className="agent-sub-value">₹0</h3><span className="agent-sub-note">Per client</span></div>
         </div>
       </div>
 
@@ -81,72 +197,90 @@ export default function AgentClientsPage() {
       <div className="agent-filter-bar">
         <div className="agent-filter-tabs">
           {statusFilters.map((f) => (
-            <button key={f} className={`agent-filter-tab ${activeFilter === f ? "active" : ""}`} onClick={() => setActiveFilter(f)}>{f}</button>
+            <button
+              key={f}
+              type="button"
+              className={`agent-filter-tab ${activeFilter === f ? "active" : ""}`}
+              onClick={() => setActiveFilter(f)}
+            >
+              {f}
+            </button>
           ))}
         </div>
-        <input className="agent-search" type="text" placeholder="Search clients..." />
+        <input
+          className="agent-search"
+          type="text"
+          placeholder="Search assigned clients by name, email, phone..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
+
+      {error && <div className="alert alert-danger small mb-3">{error}</div>}
 
       {/* Client Cards + Detail Panel */}
       <div className="clients-layout">
         <div className="clients-list">
-          {filtered.length === 0 && (
+          {loading ? (
             <div style={{ textAlign: "center", padding: "3rem 1rem", color: "#64748b" }}>
-              No clients found.
+              Loading assigned clients...
             </div>
+          ) : filtered.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "3rem 1rem", color: "#64748b" }}>
+              No assigned clients found. Enquiries assigned to you will appear here automatically.
+            </div>
+          ) : (
+            filtered.map((client) => (
+              <div
+                key={client.key}
+                className={`client-card ${selectedKey === client.key ? "client-card-active" : ""}`}
+                onClick={() => setSelectedKey(selectedKey === client.key ? null : client.key)}
+              >
+                <div className="client-avatar" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                  {client.initials}
+                </div>
+                <div className="client-info">
+                  <div className="client-name">{client.name}</div>
+                  <div className="client-meta">
+                    {client.email} · {client.phone}
+                  </div>
+                </div>
+                <div className="client-right">
+                  <span className={`status-badge ${client.status === "Resolved" ? "confirmed" : "pending"}`}>
+                    {client.status}
+                  </span>
+                  <small className="text-muted">{client.enquiriesCount} enquiry(s)</small>
+                </div>
+              </div>
+            ))
           )}
-          {filtered.map((client) => (
-            <div key={client.id} className={`client-card ${selected === client.id ? "client-card-active" : ""}`} onClick={() => setSelected(selected === client.id ? null : client.id)}>
-              <div className="client-avatar" style={{ background: client.color + "22", color: client.color }}>{client.initials}</div>
-              <div className="client-info">
-                <div className="client-name-row">
-                  <h4 className="client-name">{client.name}</h4>
-                  <span className={`client-status-badge ${client.status === "VIP" ? "cs-vip" : client.status === "Active" ? "cs-active" : "cs-new"}`}>{client.status}</span>
-                </div>
-                <p className="client-email">{client.email}</p>
-                <div className="client-meta-row">
-                  <span className="d-inline-flex align-items-center gap-1"><MapPin size={13} className="text-danger" /> {client.city}</span>
-                  <span className="d-inline-flex align-items-center gap-1"><ClipboardList size={13} className="text-primary" /> {client.bookings} bookings</span>
-                  <span className="d-inline-flex align-items-center gap-1"><IndianRupee size={13} className="text-success" /> {client.totalSpent}</span>
-                </div>
-              </div>
-              <div className="client-actions">
-                <button className="agent-btn-sm" onClick={(e) => e.stopPropagation()}>Message</button>
-              </div>
-            </div>
-          ))}
         </div>
 
-        {/* Detail Panel */}
         {selectedClient && (
-          <div className="client-detail panel">
-            <div className="client-detail-header">
-              <div className="client-avatar-lg" style={{ background: selectedClient.color + "22", color: selectedClient.color }}>{selectedClient.initials}</div>
-              <div>
-                <h3 className="client-detail-name">{selectedClient.name}</h3>
-                <span className={`client-status-badge ${selectedClient.status === "VIP" ? "cs-vip" : selectedClient.status === "Active" ? "cs-active" : "cs-new"}`}>{selectedClient.status} Client</span>
-              </div>
-              <button className="client-close-btn d-flex align-items-center justify-content-center" onClick={() => setSelected(null)}><X size={16} /></button>
+          <div className="client-detail-panel">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="fw-bold mb-0">{selectedClient.name}</h5>
+              <button
+                type="button"
+                className="btn btn-sm btn-light"
+                onClick={() => setSelectedKey(null)}
+                aria-label="Close client details"
+              >
+                <X size={16} />
+              </button>
             </div>
-
-            <div className="client-detail-body">
-              <div className="client-detail-grid">
-                {[["Email", selectedClient.email], ["Phone", selectedClient.phone], ["City", selectedClient.city], ["Member Since", selectedClient.joined], ["Total Bookings", selectedClient.bookings], ["Total Spent", selectedClient.totalSpent]].map(([label, val]) => (
-                  <div key={label} className="client-detail-field">
-                    <span className="client-detail-label">{label}</span>
-                    <span className="client-detail-value">{val}</span>
-                  </div>
-                ))}
+            <div className="d-flex flex-column gap-2 small text-muted">
+              <div className="d-flex align-items-center gap-2">
+                <Mail size={14} /> {selectedClient.email}
               </div>
-
-              <div className="client-last-trip">
-                <span className="client-detail-label">Last Trip</span>
-                <p className="client-trip-name">{selectedClient.lastTrip}</p>
+              <div className="d-flex align-items-center gap-2">
+                <Phone size={14} /> {selectedClient.phone}
               </div>
-
-              <div className="client-detail-actions">
-                <button className="agent-btn-primary" style={{ flex: 1 }}>New Booking</button>
-                <button className="agent-btn-secondary" style={{ flex: 1 }}>Send Email</button>
+              <div className="d-flex align-items-center gap-2">
+                <MapPin size={14} /> {selectedClient.lastDestination}
+              </div>
+              <div className="d-flex align-items-center gap-2">
+                <ClipboardList size={14} /> {selectedClient.resolvedCount} / {selectedClient.enquiriesCount} resolved
               </div>
             </div>
           </div>

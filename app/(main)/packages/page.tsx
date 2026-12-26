@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ALL_PACKAGES, PackageData } from "@/src/data/packagesData";
-import { packagesApi, BackendPackage } from "@/src/services/api";
+import { packagesApi, bookingsApi, BackendPackage } from "@/src/services/api";
 import { getPackageImage } from "@/src/utils/packageImage";
-import { Clock, ArrowRight, Filter, RefreshCw, Sparkles, Zap, MapPin, Globe, Heart, Shield, Compass, Calendar } from "lucide-react";
+import { Clock, ArrowRight, Filter, Sparkles, Zap, MapPin, Globe, Heart, Shield, Compass, Calendar } from "lucide-react";
 import "@/src/styles/upcoming-trips.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
 
@@ -95,10 +95,32 @@ export default function PackagesPage() {
   const fetchPackages = async (search?: string, categoryFilter = selectedCategory) => {
     setIsLoading(true);
     try {
+      if (categoryFilter === "lastmin") {
+        const res = await bookingsApi.getLastMinute({ limit: 100 });
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const seenIds = new Set<number>();
+          const liveLastMinute: ExtendedPackageData[] = [];
+          for (const booking of res.data) {
+            if (!booking.package || seenIds.has(booking.package.id)) continue;
+            seenIds.add(booking.package.id);
+            const mapped = mapBackendToPackageData({
+              ...booking.package,
+              isLastMinute: true,
+              price: booking.tripPrice ?? booking.package.price ?? booking.package.prices,
+              prices: booking.tripPrice ?? booking.package.prices ?? booking.package.price,
+            });
+            liveLastMinute.push(mapped);
+          }
+          setPackagesList(liveLastMinute);
+        } else {
+          setPackagesList([]);
+        }
+        return;
+      }
+
       const params: any = { limit: 100 };
       if (search) params.search = search;
       if (categoryFilter === "luxury") params.isLuxury = true;
-      else if (categoryFilter === "lastmin") params.isLastMinute = true;
       else if (categoryFilter === "domestic") params.isDomestic = true;
       else if (categoryFilter === "international") params.isDomestic = false;
       else if (categoryFilter === "devine") params.isDevine = true;
@@ -264,14 +286,6 @@ export default function PackagesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
-                <button
-                  type="button"
-                  onClick={() => fetchPackages(searchQuery)}
-                  className="btn btn-outline-secondary rounded-pill px-3"
-                  title="Refresh Packages"
-                >
-                  <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
-                </button>
               </div>
             </div>
           </div>

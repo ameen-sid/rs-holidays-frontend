@@ -1,34 +1,49 @@
 "use client";
 
 import React from "react";
-import { useCurrency, Currency } from "@/src/context/CurrencyContext";
+import { useCurrency, Currency } from "../context/CurrencyContext";
+
+const CURRENCIES: { code: Currency; label: string; symbol: string }[] = [
+  { code: "INR", label: "INR", symbol: "₹" },
+  { code: "USD", label: "USD", symbol: "$" },
+  { code: "EUR", label: "EUR", symbol: "€" },
+];
 
 export default function CurrencySelector() {
   const { currency, setCurrency } = useCurrency();
 
-  const options: { code: Currency; symbol: string; label: string }[] = [
-    { code: "INR", symbol: "₹", label: "INR" },
-    { code: "USD", symbol: "$", label: "USD" },
-    { code: "EUR", symbol: "€", label: "EUR" },
-  ];
-
   return (
-    <div className="btn-group btn-group-sm rounded-pill overflow-hidden border border-secondary shadow-sm" role="group">
-      {options.map((opt) => (
-        <button
-          key={opt.code}
-          type="button"
-          onClick={() => setCurrency(opt.code)}
-          className={`btn px-2 py-1 fw-semibold ${
-            currency === opt.code
-              ? "btn-danger text-white"
-              : "btn-light text-dark bg-white"
-          }`}
-          style={{ fontSize: "12px", transition: "all 0.2s ease" }}
-        >
-          {opt.symbol} {opt.label}
-        </button>
-      ))}
+    <div
+      className="d-inline-flex align-items-center gap-1 rounded-pill px-2 py-1"
+      style={{
+        background: "rgba(255, 255, 255, 0.16)",
+        backdropFilter: "blur(8px)",
+        border: "1px solid rgba(255, 255, 255, 0.28)",
+      }}
+      role="group"
+      aria-label="Select currency"
+    >
+      {CURRENCIES.map((item) => {
+        const isActive = currency === item.code;
+        return (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => setCurrency(item.code)}
+            className="border-0 rounded-pill px-2 py-1 fw-semibold"
+            style={{
+              fontSize: "12px",
+              lineHeight: 1.2,
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              background: isActive ? "#ffffff" : "transparent",
+              color: isActive ? "#1E2170" : "#ffffff",
+            }}
+          >
+            {item.symbol} {item.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

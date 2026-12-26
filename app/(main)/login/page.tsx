@@ -61,11 +61,23 @@ function AuthPageContent() {
     else if (tab === "login") setActiveTab("login");
   }, [searchParams]);
 
+  // Safe relative redirect validator to prevent open-redirect attacks
+  const getSafeRedirect = (target: string | null): string | null => {
+    if (!target) return null;
+    const trimmed = target.trim();
+    if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+      return null;
+    }
+    if (/^\/https?:/i.test(trimmed)) return null;
+    return trimmed;
+  };
+
   // If already logged in, redirect to dashboard
   useEffect(() => {
     if (isAuthenticated && user) {
-      if (redirectParam) {
-        router.push(redirectParam);
+      const safeRedirect = getSafeRedirect(redirectParam);
+      if (safeRedirect) {
+        router.push(safeRedirect);
       } else if (user.role === "AGENT" || user.role === "ADMIN") {
         router.push("/agent-dashboard");
       } else {

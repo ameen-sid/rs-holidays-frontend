@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, ReactNode } from "react";
 
 export type Currency = "INR" | "USD" | "EUR";
 
@@ -21,18 +21,8 @@ const CurrencyContext = createContext<CurrencyContextType>({
 export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const [currency, setCurrencyState] = useState<Currency>("INR");
 
-  useEffect(() => {
-    const saved = typeof window !== "undefined" ? (localStorage.getItem("rs_currency") as Currency) : null;
-    if (saved && ["INR", "USD", "EUR"].includes(saved)) {
-      setCurrencyState(saved);
-    }
-  }, []);
-
   const setCurrency = (c: Currency) => {
     setCurrencyState(c);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("rs_currency", c);
-    }
   };
 
   const formatPrice = (amountInINR?: number | string): string => {

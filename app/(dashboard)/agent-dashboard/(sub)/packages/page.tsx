@@ -5,6 +5,7 @@ import { Check, Star } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { packagesApi, BackendPackage } from "@/src/services/api";
+import { useAuth } from "@/src/context/AuthContext";
 
 interface DisplayPackage {
   id: string | number;
@@ -85,6 +86,8 @@ const CATEGORY_TABS = [
 ];
 
 export default function AgentPackagesPage() {
+  const { user } = useAuth();
+  const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
   const [view, setView] = useState<"grid" | "list">("grid");
   const [packages, setPackages] = useState<DisplayPackage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -400,10 +403,12 @@ export default function AgentPackagesPage() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
             </button>
           </div>
-          <button className="agent-btn-primary" onClick={openAddModal}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            Add Package
-          </button>
+          {isAdmin && (
+            <button className="agent-btn-primary" onClick={openAddModal}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              Add Package
+            </button>
+          )}
         </div>
       </div>
 
@@ -536,10 +541,12 @@ export default function AgentPackagesPage() {
                     </button>
                   </div>
 
-                  <div className="agent-pkg-actions mt-2">
-                    <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
-                    <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
-                  </div>
+                  {isAdmin && (
+                    <div className="agent-pkg-actions mt-2">
+                      <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
+                      <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
+                    </div>
+                  )}
                 </div>
               </div>
             ) : (
@@ -557,10 +564,12 @@ export default function AgentPackagesPage() {
                   <strong>{pkg.price}</strong>
                   <span className="d-inline-flex align-items-center gap-1">{pkg.rating} <Star size={12} fill="currentColor" className="text-warning" /> rating</span>
                 </div>
-                <div className="agent-pkg-actions">
-                  <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
-                  <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
-                </div>
+                {isAdmin && (
+                  <div className="agent-pkg-actions">
+                    <button className="agent-pkg-btn-edit" onClick={() => openEditModal(pkg)}>Edit</button>
+                    <button className="agent-pkg-btn-del" onClick={() => handleDelete(pkg.id)}>Delete</button>
+                  </div>
+                )}
               </div>
             );
           })}

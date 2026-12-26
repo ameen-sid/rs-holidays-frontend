@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Modal, Toast } from "bootstrap";
 import { LayoutDashboard, User, Briefcase, LogOut, Package, Zap, Sparkles, BookOpen, Info } from "lucide-react";
-import CurrencySelector from "./currency-selector";
 import { useAuth } from "../context/AuthContext";
 import { packagesApi, BackendPackage } from "../services/api";
 
@@ -14,9 +13,7 @@ const internationalTrips: string[] = [];
 const domesticCategories = [
   "Community Trips",
   "Honeymoon Trips",
-  "Corporate Trips",
   "Weekend Getaways",
-  "Backpacking Trips",
 ];
 
 const indiaDestinations: string[] = [];
@@ -268,6 +265,8 @@ const Navbar = () => {
   const isDomesticActive = () => {
     if (!pathname) return false;
     if (
+      pathname === "/community-trips" ||
+      pathname.startsWith("/community-trips/") ||
       pathname === "/romantic-escapes" ||
       pathname.startsWith("/romantic-escapes/") ||
       pathname === "/weekend-getaways" ||
@@ -449,7 +448,7 @@ const Navbar = () => {
 
                   <li>
                     <Link href={dashboardHref} className="user-dropdown-item d-flex align-items-center gap-2">
-                      <LayoutDashboard size={16} className="text-primary" />
+                      <LayoutDashboard size={16} style={{ color: "#e30613" }} />
                       <span>{isAgent ? "Admin / Agent Portal" : "My Dashboard"}</span>
                     </Link>
                   </li>
@@ -683,11 +682,11 @@ const Navbar = () => {
                     >
                       <Link
                         href={
-                          trip === "Honeymoon Trips"
-                            ? "/romantic-escapes"
-                            : trip === "Weekend Getaways"
-                              ? "/weekend-getaways"
-                              : `/packages/${encodeURIComponent(trip.toLowerCase().replace(/\s+/g, "-"))}`
+                          trip === "Community Trips"
+                            ? "/community-trips"
+                            : trip === "Honeymoon Trips"
+                              ? "/romantic-escapes"
+                              : "/weekend-getaways"
                         }
                         className="text-decoration-none text-dark d-block fw-semibold"
                       >

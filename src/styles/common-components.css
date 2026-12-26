@@ -6,15 +6,16 @@
 
 /* ── Typography & Fonts ── */
 .font-serif {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--rs-font-serif);
 }
 
 .font-script {
-  font-family: 'Dancing Script', 'Caveat', cursive;
+  font-family: var(--rs-font-serif);
+  font-style: italic;
 }
 
 .font-sans {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--rs-font-sans);
 }
 
 /* ── Section Headers & Eyebrows ── */
@@ -22,9 +23,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-family: var(--rs-font-sans);
+  font-size: var(--rs-text-xs);
   font-weight: 700;
-  letter-spacing: 2.5px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--rs-red);
   margin-bottom: 10px;
@@ -43,21 +45,23 @@
 }
 
 .rs-section-title {
-  font-size: clamp(28px, 3.5vw, 42px);
+  font-family: var(--rs-font-heading);
+  font-size: clamp(24px, 2.8vw, 34px);
   font-weight: 800;
   color: #0f172a;
-  line-height: 1.15;
-  letter-spacing: -0.5px;
-  margin-bottom: 12px;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
 }
 
 .rs-section-title.serif {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--rs-font-serif);
   font-weight: 700;
 }
 
 .rs-section-subtitle {
-  font-size: 16px;
+  font-family: var(--rs-font-sans);
+  font-size: var(--rs-text-base);
   color: #64748b;
   line-height: 1.6;
   max-width: 620px;
@@ -77,12 +81,13 @@
 }
 
 .rs-script-accent {
-  font-family: 'Dancing Script', cursive;
-  font-size: clamp(22px, 2.5vw, 32px);
+  font-family: var(--rs-font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 2.2vw, 28px);
   font-weight: 600;
   color: #e11d48;
   display: inline-block;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 /* ── Standardized Buttons ── */

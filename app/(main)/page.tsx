@@ -1,12 +1,8 @@
 import React from "react";
-// import "../styles/Home.css";
 import LiveCategoryCarousel from "../../src/components/live-category-carousel";
 import Banner from "../../src/components/banner";
 import WhyChooseUse from "../../src/components/why-choose-us";
 import HomeContactCard from "../../src/components/home-contact-card";
-import OurJourneys from "../../src/components/our-journeys";
-// import Map from "../src/components/t";
-import TripsMap from "../../src/components/trips-map";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -43,7 +39,6 @@ const Home = () => {
 
       </div>
       <Banner />
-      {/* <TripsMap /> */}
       <div>
         <LiveCategoryCarousel
           fallbackTrips={[]}
@@ -58,17 +53,6 @@ const Home = () => {
       </div>
       <WhyChooseUse />
       <HomeContactCard />
-      <div>
-        <video
-          className="w-100 object-fit-cover h-500px row g-0 p-lg-5"
-          src="/videos/banner-video.mp4"
-          autoPlay
-          muted
-          loop
-        ></video>
-      </div>
-
-      <OurJourneys />
     </div>
   );
 };

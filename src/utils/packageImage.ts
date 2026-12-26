@@ -7,11 +7,31 @@ export function getPackageImage(pkg: {
   state?: string;
   country?: string;
   toPlace?: string;
+  images?: string | string[] | null;
   isRomantic?: boolean;
   isLuxury?: boolean;
   isDevine?: boolean;
   isHeritage?: boolean;
 }): string {
+  // Prefer actual uploaded package images when present
+  if (pkg.images) {
+    if (Array.isArray(pkg.images) && pkg.images.length > 0 && pkg.images[0]) {
+      return pkg.images[0];
+    }
+    if (typeof pkg.images === "string" && pkg.images.trim()) {
+      try {
+        const parsed = JSON.parse(pkg.images);
+        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "string" && parsed[0]) {
+          return parsed[0];
+        }
+      } catch {
+        if (pkg.images.startsWith("http") || pkg.images.startsWith("/")) {
+          return pkg.images;
+        }
+      }
+    }
+  }
+
   const text = `${pkg.packageName || ""} ${pkg.state || ""} ${pkg.country || ""} ${pkg.toPlace || ""}`.toLowerCase();
 
   // International destinations

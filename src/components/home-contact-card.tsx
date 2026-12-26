@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle2, Clock } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
+import { enquiriesApi } from "@/src/services/api";
 import "@/src/styles/home-contact-card.css";
 
 export default function HomeContactCard() {
@@ -13,6 +14,9 @@ export default function HomeContactCard() {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [enquiryCode, setEnquiryCode] = useState("");
 
   // Auto-prefill from logged-in user profile when available
   useEffect(() => {
@@ -22,9 +26,26 @@ export default function HomeContactCard() {
     setPhone((prev) => prev || user.mobile || "");
   }, [user]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setErrorMsg("");
+    setSubmitting(true);
+    try {
+      const res = await enquiriesApi.create({
+        enquiryType: "USER_QUERY",
+        customerName: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        subject: "Home Page Trip Enquiry",
+        message: message.trim(),
+      });
+      setEnquiryCode(res.data?.enquiryCode || "");
+      setSubmitted(true);
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Unable to submit enquiry. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,15 +86,7 @@ export default function HomeContactCard() {
                   </div>
                 </div>
 
-                <div className="home-contact-info-item">
-                  <div className="home-contact-icon-circle blue">
-                    <Clock size={20} strokeWidth={2} />
-                  </div>
-                  <div>
-                    <div className="home-contact-info-label">Support Hours</div>
-                    <div className="home-contact-info-value">Mon – Sun, 9:00 AM – 9:00 PM IST</div>
-                  </div>
-                </div>
+
               </div>
             </div>
 
@@ -89,7 +102,7 @@ export default function HomeContactCard() {
                       Thank You, {name || "Traveler"}!
                     </h4>
                     <p className="text-muted small mb-4">
-                      We have received your message and our travel expert will get back to you shortly at{" "}
+                      We have received your message{enquiryCode ? ` (Ref: ${enquiryCode})` : ""} and our travel expert will get back to you shortly at{" "}
                       <strong>{email || phone}</strong>.
                     </p>
                     <button
@@ -105,6 +118,11 @@ export default function HomeContactCard() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
+                    {errorMsg && (
+                      <div className="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                        {errorMsg}
+                      </div>
+                    )}
                     <div className="row g-3">
                       <div className="col-12 col-md-6">
                         <label className="home-contact-label">Full Name *</label>

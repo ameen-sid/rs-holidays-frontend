@@ -2,20 +2,29 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * Next.js Edge Middleware for Admin/Agent Route Protection
- * Runs before any route in /agent-dashboard is rendered
+ * Next.js Edge Middleware for Customer & Agent Dashboard Route Protection.
+ * Protects /user-dashboard/* and /agent-dashboard/* by requiring an auth token cookie.
  */
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
-  // Protect all agent and admin dashboard paths
-  if (pathname.startsWith("/agent-dashboard")) {
+  const isUserDashboard = pathname.startsWith("/user-dashboard");
+  const isAgentDashboard = pathname.startsWith("/agent-dashboard");
+
+  if (isUserDashboard || isAgentDashboard) {
     const token = request.cookies.get("token")?.value;
 
-    // If no token cookie exists, we allow client-side hydration to show the admin login barrier
-    // (Client AuthContext manages localStorage tokens as well)
+    if (!token) {
+      const loginUrl = new URL("/login", request.url);
+      const safeRedirect = `${pathname}${search || ""}`;
+      if (safeRedirect.startsWith("/") && !safeRedirect.startsWith("//")) {
+        loginUrl.searchParams.set("redirect", safeRedirect);
+      }
+      return NextResponse.redirect(loginUrl);
+    }
+
     const response = NextResponse.next();
-    response.headers.set("x-admin-route", "true");
+    response.headers.set("x-protected-route", isAgentDashboard ? "agent" : "user");
     return response;
   }
 
@@ -23,6 +32,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/agent-dashboard/:path*"],
+  matcher: ["/user-dashboard/:path*", "/agent-dashboard/:path*"],
 };
-

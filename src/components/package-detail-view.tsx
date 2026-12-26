@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { PackageData } from "@/src/data/packagesData";
 import { useAuth } from "@/src/context/AuthContext";
+import { wishlistApi } from "@/src/services/api";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +21,7 @@ import {
   ChevronUp,
   XCircle,
   MapPin,
+  Heart,
 } from "lucide-react";
 import "@/src/styles/trip-details.css";
 import { useCurrency } from "@/src/context/CurrencyContext";
@@ -45,6 +47,46 @@ export default function PackageDetailView({
     "overview" | "itinerary" | "inclusions" | "exclusions" | "otherInfo"
   >("overview");
   const [showFullOverview, setShowFullOverview] = useState<boolean>(false);
+  const [isWishlisted, setIsWishlisted] = useState<boolean>(false);
+  const [wishlistBusy, setWishlistBusy] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!user || !pkg.id || pkg.id <= 0) return;
+    let active = true;
+    wishlistApi
+      .getAll()
+      .then((res) => {
+        if (!active || !Array.isArray(res.data)) return;
+        const found = res.data.some((item: { packageId?: number }) => item.packageId === pkg.id);
+        setIsWishlisted(found);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, pkg.id]);
+
+  const handleToggleWishlist = async () => {
+    if (!user) {
+      window.location.href = `/login?redirect=${encodeURIComponent(`/packages/${pkg.slug}`)}`;
+      return;
+    }
+    if (!pkg.id || pkg.id <= 0) return;
+    setWishlistBusy(true);
+    try {
+      if (isWishlisted) {
+        await wishlistApi.remove(pkg.id);
+        setIsWishlisted(false);
+      } else {
+        await wishlistApi.add(pkg.id);
+        setIsWishlisted(true);
+      }
+    } catch {
+      // ignore transient error
+    } finally {
+      setWishlistBusy(false);
+    }
+  };
 
   const bookHref = (() => {
     const params = new URLSearchParams();
@@ -422,6 +464,26 @@ export default function PackageDetailView({
                   </p>
                 </div>
               </div>
+
+              {pkg.id > 0 && (
+                <button
+                  type="button"
+                  disabled={wishlistBusy}
+                  onClick={() => void handleToggleWishlist()}
+                  className={`btn w-100 mt-3 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2 ${
+                    isWishlisted ? "btn-danger" : "btn-outline-danger"
+                  }`}
+                >
+                  <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
+                  <span>
+                    {wishlistBusy
+                      ? "Updating..."
+                      : isWishlisted
+                        ? "Saved in Wishlist"
+                        : "Save to Wishlist"}
+                  </span>
+                </button>
+              )}
             </aside>
           </div>
         </div>

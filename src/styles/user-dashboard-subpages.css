@@ -1426,3 +1426,321 @@
     padding: 18px;
   }
 }
+
+
+/* ============================================================
+   RS HOLIDAYS UNIFIED THEME — PROFILE, WISHLIST & SUPPORT
+   ============================================================ */
+.rs-brand-btn {
+  background: linear-gradient(90deg, #e30613 0%, #8f1d58 55%, #2b2472 100%);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(227, 6, 19, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.rs-brand-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(227, 6, 19, 0.3);
+  color: #ffffff !important;
+}
+
+.rs-brand-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.rs-outline-btn {
+  background: #ffffff;
+  color: #14213d;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.rs-outline-btn:hover {
+  border-color: #e30613;
+  color: #e30613;
+  background: #fff5f5;
+}
+
+/* ---- Profile Page ---- */
+.rs-prof-hero {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+  box-shadow: 0 6px 24px rgba(20, 33, 61, 0.045);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.rs-prof-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #e30613 0%, #8f1d58 52%, #1d1e5b 100%);
+}
+
+.rs-prof-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.rs-prof-avatar {
+  width: 74px;
+  height: 74px;
+  min-width: 74px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e30613 0%, #7c1d4c 52%, #1d1e5b 100%);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(227, 6, 19, 0.24);
+  letter-spacing: 0.5px;
+}
+
+.rs-prof-name {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #14213d;
+}
+
+.rs-prof-meta {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.rs-prof-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rs-prof-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rs-prof-pill-rose {
+  background: #fff1f2;
+  color: #e30613;
+  border: 1px solid #fecdd3;
+}
+
+.rs-prof-pill-green {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.rs-prof-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.rs-dash-card {
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 4px 20px rgba(20, 33, 61, 0.04);
+}
+
+.rs-dash-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.rs-dash-icon-box {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 13px;
+  background: #fff1f2;
+  color: #e30613;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-dash-card-title {
+  margin: 0 0 2px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #14213d;
+}
+
+.rs-dash-card-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.rs-prof-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rs-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 7px;
+}
+
+.rs-field-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #14213d;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.rs-field-input.is-editable {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.rs-field-input.is-editable:focus {
+  border-color: #e30613;
+  box-shadow: 0 0 0 3px rgba(227, 6, 19, 0.1);
+}
+
+.rs-field-input:disabled {
+  color: #475569;
+  cursor: not-allowed;
+}
+
+/* ---- Empty State ---- */
+.rs-empty-state {
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  padding: 56px 24px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(20, 33, 61, 0.04);
+}
+
+.rs-empty-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: #fff1f2;
+  color: #e30613;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+/* ---- Wishlist Cards ---- */
+.rs-wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.rs-wishlist-card {
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 18px rgba(20, 33, 61, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rs-wishlist-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(20, 33, 61, 0.09);
+}
+
+/* ---- Support Tickets ---- */
+.rs-support-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.rs-ticket-item {
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #fcfdff;
+  transition: border-color 0.16s ease;
+}
+
+.rs-ticket-item:hover {
+  border-color: #fecdd3;
+}
+
+@media (max-width: 991px) {
+  .rs-prof-layout,
+  .rs-support-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .rs-prof-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -56,6 +56,7 @@ export interface BackendPackage {
   isRomantic?: boolean;
   isHeritage?: boolean;
   video?: string | null;
+  images?: string | null;
   packageVideo: string;
   departureTime?: string;
   arrivalTime?: string;
@@ -164,7 +165,7 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
   data?: T;
@@ -176,9 +177,13 @@ export interface ApiResponse<T = any> {
 
 export class ApiError extends Error {
   statusCode: number;
-  errors?: any[];
+  errors?: Array<{ path?: (string | number)[]; message?: string }>;
 
-  constructor(message: string, statusCode = 500, errors?: any[]) {
+  constructor(
+    message: string,
+    statusCode = 500,
+    errors?: Array<{ path?: (string | number)[]; message?: string }>
+  ) {
     super(message);
     this.name = "ApiError";
     this.statusCode = statusCode;
@@ -249,7 +254,7 @@ export const clearStoredAuth = (): void => {
 /**
  * Core HTTP Request Wrapper
  */
-async function request<T = any>(
+async function request<T = unknown>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
@@ -276,31 +281,36 @@ async function request<T = any>(
     });
 
     const contentType = res.headers.get("content-type");
-    let data: any;
+    let data: { message?: string; errors?: Array<{ message?: string }> } & Record<string, unknown>;
 
     if (contentType && contentType.includes("application/json")) {
-      data = await res.json();
+      data = (await res.json()) as typeof data;
     } else {
       const text = await res.text();
       data = { message: text };
     }
 
     if (!res.ok) {
+      if (res.status === 401 && !cleanEndpoint.includes("/login")) {
+        clearStoredAuth();
+      }
       let errorMessage = data?.message || `Request failed with status ${res.status}`;
       if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-        const validationMsg = data.errors.map((e: any) => e.message).join(", ");
+        const validationMsg = data.errors.map((e) => e.message).filter(Boolean).join(", ");
         errorMessage = `${errorMessage}: ${validationMsg}`;
       }
       throw new ApiError(errorMessage, res.status, data?.errors);
     }
 
-    return data as ApiResponse<T>;
-  } catch (error: any) {
+    return data as unknown as ApiResponse<T>;
+  } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw error;
     }
     throw new ApiError(
-      error.message || "Unable to connect to the backend server. Please verify the backend is running.",
+      error instanceof Error
+        ? error.message
+        : "Unable to connect to the backend server. Please verify the backend is running.",
       0
     );
   }
@@ -377,6 +387,31 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  },
+
+  /**
+   * Fetch authenticated user's live profile from backend
+   */
+  async getMe(): Promise<ApiResponse<AuthUser>> {
+    const res = await request<AuthUser>("/auth/me", { method: "GET" });
+    if (res.user) {
+      setStoredUser(res.user);
+    }
+    return res;
+  },
+
+  /**
+   * Update authenticated user's profile (name, mobile)
+   */
+  async updateMe(payload: { name?: string; mobile?: string }): Promise<ApiResponse<AuthUser>> {
+    const res = await request<AuthUser>("/auth/me", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    if (res.user) {
+      setStoredUser(res.user);
+    }
+    return res;
   },
 
   /**
@@ -721,6 +756,78 @@ export interface CreateCustomerBookingPayload {
   couponCode?: string | null;
 }
 
+export interface BackendCustomerBooking {
+  id: number;
+  bookingReference: string;
+  totalTravelers: number;
+  bookingDate?: string;
+  subtotal?: number | string;
+  discountAmount?: number | string;
+  taxAmount?: number | string;
+  totalAmount?: number | string;
+  currency?: string;
+  status: string;
+  paymentStatus?: string;
+  specialRequest?: string | null;
+  couponCode?: string | null;
+  createdAt?: string;
+  package?: {
+    id: number;
+    packageName: string;
+    state?: string;
+    country?: string;
+    fromPlace?: string;
+    toPlace?: string;
+    totalDays?: number;
+    totalNights?: number;
+    prices?: number;
+    images?: string | null;
+  };
+  departure?: {
+    id: number;
+    departureTime?: string;
+    departurePlace?: string;
+    arrivalTime?: string;
+    arrivalPlace?: string;
+    tripPrice?: number;
+    status?: string;
+    vehicleName?: string;
+    vehicleNumber?: string;
+    captianName?: string;
+  };
+  passengers?: Array<{
+    id: number;
+    firstName: string;
+    lastName: string;
+    age?: number | null;
+    gender?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    isPrimary?: boolean;
+  }>;
+}
+
+export interface BackendEnquiry {
+  id: number;
+  enquiryCode: string;
+  enquiryType: string;
+  customerName: string;
+  email: string;
+  phone: string;
+  subject?: string | null;
+  message: string;
+  destination?: string | null;
+  travelDate?: string | null;
+  travelers?: number | null;
+  status: string;
+  priority: string;
+  resolutionNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  package?: { id: number; packageName: string } | null;
+  assignedAgent?: { id: number; name: string; email: string } | null;
+}
+
 export const customerBookingsApi = {
   async getAvailableDepartures(
     packageId?: number
@@ -731,20 +838,110 @@ export const customerBookingsApi = {
     });
   },
 
-  async createMy(payload: CreateCustomerBookingPayload): Promise<ApiResponse<any>> {
-    return request<any>("/customer-bookings/my", {
+  async createMy(payload: CreateCustomerBookingPayload): Promise<ApiResponse<BackendCustomerBooking>> {
+    return request<BackendCustomerBooking>("/customer-bookings/my", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
-  async getMy(params?: { page?: number; limit?: number }): Promise<ApiResponse<any[]>> {
+  async getMy(params?: { page?: number; limit?: number }): Promise<ApiResponse<BackendCustomerBooking[]>> {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", String(params.page));
     if (params?.limit) searchParams.append("limit", String(params.limit));
     const qs = searchParams.toString();
-    return request<any[]>(qs ? `/customer-bookings/my?${qs}` : "/customer-bookings/my", {
+    return request<BackendCustomerBooking[]>(qs ? `/customer-bookings/my?${qs}` : "/customer-bookings/my", {
       method: "GET",
+    });
+  },
+
+  async getMyById(id: number): Promise<ApiResponse<BackendCustomerBooking>> {
+    return request<BackendCustomerBooking>(`/customer-bookings/my/${id}`, {
+      method: "GET",
+    });
+  },
+
+  async cancelMy(id: number, reason?: string): Promise<ApiResponse<BackendCustomerBooking>> {
+    return request<BackendCustomerBooking>(`/customer-bookings/my/${id}/cancel`, {
+      method: "PATCH",
+      body: JSON.stringify({ cancellationReason: reason || "Cancelled by customer" }),
+    });
+  },
+};
+
+export interface CreateEnquiryPayload {
+  enquiryType?: "USER_QUERY" | "AGENT_QUERY" | "SUPPORT" | "PACKAGE_ENQUIRY" | "CALLBACK";
+  customerName: string;
+  email: string;
+  phone: string;
+  subject?: string;
+  message: string;
+  destination?: string;
+  travelDate?: string;
+  travelers?: number;
+  budget?: string;
+  packageId?: number;
+  priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+}
+
+export const enquiriesApi = {
+  async create(payload: CreateEnquiryPayload): Promise<ApiResponse<BackendEnquiry>> {
+    return request<BackendEnquiry>("/enquiries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getMy(params?: { page?: number; limit?: number }): Promise<ApiResponse<BackendEnquiry[]>> {
+    const sp = new URLSearchParams();
+    if (params?.page) sp.append("page", String(params.page));
+    if (params?.limit) sp.append("limit", String(params.limit));
+    const qs = sp.toString();
+    return request<BackendEnquiry[]>(qs ? `/enquiries/my?${qs}` : "/enquiries/my", { method: "GET" });
+  },
+
+  async getAssigned(params?: { status?: string; page?: number; limit?: number }): Promise<ApiResponse<BackendEnquiry[]>> {
+    const sp = new URLSearchParams();
+    if (params?.status) sp.append("status", params.status);
+    if (params?.page) sp.append("page", String(params.page));
+    if (params?.limit) sp.append("limit", String(params.limit));
+    const qs = sp.toString();
+    return request<BackendEnquiry[]>(qs ? `/enquiries/assigned?${qs}` : "/enquiries/assigned", { method: "GET" });
+  },
+
+  async update(
+    id: number,
+    payload: { status?: string; followUpDate?: string | null; internalNotes?: string; resolutionNotes?: string; note?: string }
+  ): Promise<ApiResponse<BackendEnquiry>> {
+    return request<BackendEnquiry>(`/enquiries/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+};
+
+export const wishlistApi = {
+  async getAll(): Promise<ApiResponse<Array<{ id: number; packageId: number; createdAt: string; package: BackendPackage }>>> {
+    return request<Array<{ id: number; packageId: number; createdAt: string; package: BackendPackage }>>("/wishlist", { method: "GET" });
+  },
+
+  async add(packageId: number): Promise<ApiResponse<Record<string, unknown>>> {
+    return request<Record<string, unknown>>("/wishlist", {
+      method: "POST",
+      body: JSON.stringify({ packageId }),
+    });
+  },
+
+  async remove(packageId: number): Promise<ApiResponse<Record<string, unknown>>> {
+    return request<Record<string, unknown>>(`/wishlist/${packageId}`, { method: "DELETE" });
+  },
+};
+
+export const newsletterApi = {
+  async subscribe(email: string): Promise<ApiResponse<{ id?: number; email?: string }>> {
+    return request<{ id?: number; email?: string }>("/newsletter/subscribe", {
+      method: "POST",
+      body: JSON.stringify({ email }),
     });
   },
 };

@@ -8,9 +8,6 @@ import {
   authApi,
   getStoredToken,
   getStoredUser,
-  setStoredToken,
-  setStoredUser,
-  clearStoredAuth,
 } from "../services/api";
 
 interface AuthContextType {
@@ -19,7 +16,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<{ success: boolean; message: string; user?: AuthUser }>;
-  signup: (payload: SignupPayload) => Promise<{ success: boolean; message: string; data?: any }>;
+  signup: (payload: SignupPayload) => Promise<{ success: boolean; message: string; data?: AuthUser }>;
   logout: () => void;
   verifyEmail: (token: string) => Promise<{ success: boolean; message: string }>;
   forgotPassword: (email: string) => Promise<{ success: boolean; message: string }>;
@@ -33,15 +30,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Initialize from localStorage on client mount
+  // Initialize from localStorage on client mount & clear stale/unnecessary keys
   useEffect(() => {
     try {
+      if (typeof window !== "undefined") {
+        const unnecessaryKeys = [
+          "worldTravelCustomLocations_v1",
+          "rs_currency",
+        ];
+        unnecessaryKeys.forEach((k) => localStorage.removeItem(k));
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("rs_holidays_profile_extra_")) {
+            localStorage.removeItem(key);
+          }
+        }
+      }
+
       const storedToken = getStoredToken();
       const storedUser = getStoredUser();
 
       if (storedToken && storedUser) {
         setToken(storedToken);
         setUser(storedUser);
+        // Validate live session against backend; clear if expired/revoked
+        authApi
+          .getMe()
+          .then((res) => {
+            if (res.user) {
+              setUser(res.user);
+            }
+          })
+          .catch((err: unknown) => {
+            const status = (err as { statusCode?: number })?.statusCode;
+            if (status === 401 || status === 403) {
+              setUser(null);
+              setToken(null);
+            }
+          });
       }
     } catch (err) {
       console.error("Error reading stored authentication:", err);
@@ -77,10 +103,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         success: false,
         message: res.message || "Failed to log in",
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         success: false,
-        message: error.message || "Login failed. Please check your credentials.",
+        message: error instanceof Error ? error.message : "Login failed. Please check your credentials.",
       };
     } finally {
       setIsLoading(false);
@@ -98,10 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           "Signup successful! Please check your email to verify your account.",
         data: res.data,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         success: false,
-        message: error.message || "Registration failed. Please try again.",
+        message: error instanceof Error ? error.message : "Registration failed. Please try again.",
       };
     } finally {
       setIsLoading(false);
@@ -124,10 +150,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         success: true,
         message: res.message || "Email verified successfully!",
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         success: false,
-        message: error.message || "Email verification failed or link has expired.",
+        message: error instanceof Error ? error.message : "Email verification failed or link has expired.",
       };
     }
   };
@@ -139,10 +165,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         success: true,
         message: res.message || "Password reset instructions have been sent to your email.",
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         success: false,
-        message: error.message || "Unable to send reset email. Please try again.",
+        message: error instanceof Error ? error.message : "Unable to send reset email. Please try again.",
       };
     }
   };
