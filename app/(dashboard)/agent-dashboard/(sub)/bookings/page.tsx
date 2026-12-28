@@ -355,14 +355,18 @@ export default function AgentBookingsPage() {
               <div key={b.id} className="agent-booking-card p-3 bg-white rounded-4 shadow-sm border mb-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div className="d-flex align-items-center gap-3">
                   <div
-                    className="rounded-3 d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                    className="rounded-3 d-flex align-items-center justify-content-center"
                     style={{
-                      width: 52,
-                      height: 52,
-                      background: "linear-gradient(135deg, #e30613 0%, #fa5252 100%)",
+                      width: 50,
+                      height: 50,
+                      background: "rgba(227, 6, 19, 0.08)",
+                      color: "#e30613",
+                      border: "1px solid rgba(227, 6, 19, 0.14)",
                       flexShrink: 0,
                     }}
-                  ><Bus size={18} className="text-primary" /></div>
+                  >
+                    <Bus size={22} />
+                  </div>
                   <div>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
                       <h5 className="fw-bold text-dark mb-0">

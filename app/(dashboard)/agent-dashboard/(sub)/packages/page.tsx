@@ -5,6 +5,7 @@ import { Check, Star } from "lucide-react";
 import "@/src/styles/agent-dashboard.css";
 import "@/src/styles/agent-dashboard-subpages.css";
 import { packagesApi, BackendPackage } from "@/src/services/api";
+import { getPackageImage } from "@/src/utils/packageImage";
 import { useAuth } from "@/src/context/AuthContext";
 
 interface DisplayPackage {
@@ -62,7 +63,7 @@ function backendToDisplay(pkg: BackendPackage): DisplayPackage {
     sold: pkg.occupiedSeats || 0,
     available: isAvailable,
     rating: pkg.ratings || 0,
-    img: "",
+    img: getPackageImage(pkg),
     tags: [pkg.toPlace, `${pkg.totalDays} Days`],
     isLuxury: pkg.isLuxury,
     isLastMinute: pkg.isLastMinute,
@@ -493,7 +494,7 @@ export default function AgentPackagesPage() {
             return view === "grid" ? (
               <div key={pkg.id} className="agent-pkg-card">
                 <div className="agent-pkg-img position-relative">
-                  <img src={pkg.img} alt={pkg.name} />
+                  {pkg.img ? <img src={pkg.img} alt={pkg.name} /> : null}
                   <span className="agent-pkg-cat" style={{ background: cat.bg, color: cat.color }}>
                     {pkg.category}
                   </span>
@@ -551,7 +552,7 @@ export default function AgentPackagesPage() {
               </div>
             ) : (
               <div key={pkg.id} className="agent-pkg-list-row">
-                <div className="agent-pkg-list-img"><img src={pkg.img} alt={pkg.name} /></div>
+                <div className="agent-pkg-list-img">{pkg.img ? <img src={pkg.img} alt={pkg.name} /> : null}</div>
                 <div className="agent-pkg-list-info">
                   <div className="d-flex align-items-center gap-2">
                     <h4 className="agent-pkg-name mb-0">{pkg.name}</h4>

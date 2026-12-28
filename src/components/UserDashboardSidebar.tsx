@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import "@/src/styles/user-dashboard.css";
 import { useAuth } from "../context/AuthContext";
 
@@ -115,6 +116,7 @@ export default function UserDashboardShell({
   children: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -136,7 +138,37 @@ export default function UserDashboardShell({
 
   return (
     <div className="user-dashboard-wrapper">
-      <div className={`user-dashboard-layout ${collapsed ? "sidebar-collapsed" : ""}`}>
+      <div className={`user-dashboard-layout ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
+        {/* Mobile Top Bar (visible <= 768px) */}
+        <header className="pro-mobile-topbar">
+          <button
+            type="button"
+            className="pro-mobile-menu-btn"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="pro-mobile-brand">
+            <div className="pro-user-avatar pro-mobile-avatar">{initials || "RS"}</div>
+            <div className="pro-mobile-brand-text">
+              <span className="pro-mobile-name">{userName || "RS Holidays"}</span>
+              <span className="pro-mobile-role">
+                {user?.role === "AGENT" ? "Agent Account" : "Traveler Portal"}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Mobile Backdrop */}
+        {mobileOpen && (
+          <div
+            className="pro-mobile-backdrop"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
         {/* Left Sidebar */}
         <aside className="pro-sidebar">
           {/* User Profile Header with clean popover dropdown */}
@@ -161,17 +193,27 @@ export default function UserDashboardShell({
             </div>
 
             {!collapsed && (
-              <button 
-                type="button"
-                className={`pro-user-chevron-btn ${dropdownOpen ? "chevron-open" : ""}`}
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                title="Account Menu"
-                aria-label="Account Menu"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
-              </button>
+              <div className="pro-user-header-actions">
+                <button 
+                  type="button"
+                  className={`pro-user-chevron-btn ${dropdownOpen ? "chevron-open" : ""}`}
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  title="Account Menu"
+                  aria-label="Account Menu"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="pro-mobile-close-btn"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             )}
 
             {/* Account Popover Menu */}
@@ -232,6 +274,7 @@ export default function UserDashboardShell({
                     href={item.href}
                     className={`pro-nav-item ${isActive ? "active" : ""}`}
                     title={item.label}
+                    onClick={() => setMobileOpen(false)}
                   >
                     {isActive && <span className="active-pill-indicator" />}
                     <span className="pro-nav-icon">{item.icon}</span>
@@ -255,6 +298,7 @@ export default function UserDashboardShell({
                     href={item.href}
                     className={`pro-nav-item ${isActive ? "active" : ""}`}
                     title={item.label}
+                    onClick={() => setMobileOpen(false)}
                   >
                     {isActive && <span className="active-pill-indicator" />}
                     <span className="pro-nav-icon">{item.icon}</span>
@@ -280,12 +324,27 @@ export default function UserDashboardShell({
                     <span className="promo-sub">With RS Holidays</span>
                   </div>
                 </div>
-                <Link href="/packages" className="promo-arrow-btn" aria-label="Explore packages">
+                <Link href="/packages" className="promo-arrow-btn" aria-label="Explore packages" onClick={() => setMobileOpen(false)}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M12 5l7 7-7 7"/>
                   </svg>
                 </Link>
               </div>
+              <button
+                type="button"
+                className="pro-mobile-signout-btn"
+                onClick={() => {
+                  setMobileOpen(false);
+                  logout();
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Sign Out</span>
+              </button>
             </div>
           )}
         </aside>

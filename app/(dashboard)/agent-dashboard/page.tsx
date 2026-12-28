@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Calendar, Globe } from "lucide-react";
+import { Users, Briefcase, Calendar, Globe, ArrowRight, User } from "lucide-react";
 import AgentDashboardShell from "@/src/components/AgentDashboardShell";
 import { useAuth } from "@/src/context/AuthContext";
 import { packagesApi, bookingsApi, enquiriesApi, BackendBooking } from "@/src/services/api";
@@ -54,14 +54,22 @@ export default function AgentDashboardClient() {
             setTotalBookingsCount(bookRes.value.pagination.total);
           }
           if (Array.isArray(bookRes.value.data) && bookRes.value.data.length > 0) {
-            const mapped = bookRes.value.data.map((b: BackendBooking) => ({
-              id: b.id,
-              client: b.captianName ? `Trip Capt. ${b.captianName}` : "Traveler Group",
-              packageName: b.package?.packageName || `Package #${b.packageId}`,
-              date: b.departureTime ? new Date(b.departureTime).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Upcoming",
-              status: b.status === "OPEN" ? "Confirmed" : b.status === "FULL" ? "Confirmed" : "Pending",
-              amount: b.package?.price ? `₹ ${b.package.price.toLocaleString("en-IN")}` : "₹ 0",
-            }));
+            const mapped = bookRes.value.data.map((b: BackendBooking) => {
+              const rawCapt = (b.captianName || "").trim();
+              const clientLabel = rawCapt
+                ? /^capt(ain)?\.?\s/i.test(rawCapt)
+                  ? rawCapt
+                  : `Capt. ${rawCapt}`
+                : "Traveler Group";
+              return {
+                id: b.id,
+                client: clientLabel,
+                packageName: b.package?.packageName || `Package #${b.packageId}`,
+                date: b.departureTime ? new Date(b.departureTime).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Upcoming",
+                status: b.status === "OPEN" ? "Confirmed" : b.status === "FULL" ? "Confirmed" : "Pending",
+                amount: b.package?.price ? `₹${b.package.price.toLocaleString("en-IN")}` : "₹0",
+              };
+            });
             setRecentBookings(mapped);
           }
         }
@@ -96,28 +104,28 @@ export default function AgentDashboardClient() {
       title: "Total Bookings",
       value: String(totalBookingsCount),
       change: "",
-      note: "scheduled departures",
+      note: "Scheduled departures",
       cardClass: "stat-pink",
       iconClass: "icon-pink",
-      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
+      icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
     },
     {
       title: "Pending Enquiries",
-      value: String(enquiries.length),
+      value: String(enquiries.filter((e) => e.status !== "RESOLVED" && e.status !== "CLOSED").length),
       change: "",
-      note: "inquiries",
+      note: "Active inquiries",
       cardClass: "stat-cream",
       iconClass: "icon-orange",
-      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>),
+      icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>),
     },
     {
       title: "Active Packages",
       value: String(totalPackagesCount),
       change: "",
-      note: "in live database",
+      note: "In live catalog",
       cardClass: "stat-purple",
       iconClass: "icon-purple",
-      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
+      icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
     },
     {
       title: "Resolved Enquiries",
@@ -125,22 +133,26 @@ export default function AgentDashboardClient() {
         enquiries.filter((e) => e.status === "RESOLVED" || e.status === "CLOSED").length
       ),
       change: "",
-      note: "completed leads",
+      note: "Completed leads",
       cardClass: "stat-green",
       iconClass: "icon-green",
-      icon: (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>),
+      icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>),
     },
   ];
 
   return (
     <AgentDashboardShell>
+      <div className="dashboard-container">
       <div className="dashboard-header">
         <div>
-          <h1 className="page-title">Welcome to Admin & Agent Portal</h1>
+          <h1 className="page-title">
+            Welcome back, {user?.name ? user.name.split(" ")[0] : "Agent"}
+          </h1>
           <p className="page-subtitle">Manage holiday packages, scheduled departures, bookings, and traveler enquiries.</p>
         </div>
         <div className="header-date">
-          {new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+          <Calendar size={15} />
+          <span>{new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
         </div>
       </div>
 
@@ -162,52 +174,49 @@ export default function AgentDashboardClient() {
       </section>
 
       <section className="content-grid">
-        {/* Left: Bookings Table */}
+        {/* Left: Recent Bookings & Departures Cards */}
         <div className="panel">
           <div className="panel-header">
-            <h3>Recent Bookings & Departures</h3>
+            <h3>Recent Bookings &amp; Departures</h3>
             <Link href="/agent-dashboard/bookings" className="link-btn text-decoration-none">
               View All →
             </Link>
           </div>
-          <div className="table-wrap">
-            <table className="booking-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Client / Captain</th>
-                  <th>Package</th>
-                  <th>Travel Date</th>
-                  <th>Status</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentBookings.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>
-                      No recent bookings found.
-                    </td>
-                  </tr>
-                ) : (
-                  recentBookings.map((booking) => (
-                    <tr key={booking.id}>
-                      <td>{booking.id}</td>
-                      <td>{booking.client}</td>
-                      <td>{booking.packageName}</td>
-                      <td>{booking.date}</td>
-                      <td>
-                        <span className={`status-badge ${booking.status === "Confirmed" ? "confirmed" : "pending"}`}>
-                          {booking.status}
-                        </span>
-                      </td>
-                      <td>{booking.amount}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          {recentBookings.length === 0 ? (
+            <div className="agent-empty-inline">
+              No recent bookings found.
+            </div>
+          ) : (
+            <div className="agent-recent-bookings-list">
+              {recentBookings.map((booking) => (
+                <div key={booking.id} className="agent-recent-booking-card">
+                  <div className="agent-rb-top">
+                    <div className="agent-rb-title-group">
+                      <span className="agent-rb-id">#{booking.id}</span>
+                      <h4 className="agent-rb-pkg">{booking.packageName}</h4>
+                    </div>
+                    <span className={`status-badge ${booking.status === "Confirmed" ? "confirmed" : "pending"}`}>
+                      {booking.status}
+                    </span>
+                  </div>
+
+                  <div className="agent-rb-bottom">
+                    <div className="agent-rb-meta">
+                      <span className="agent-rb-meta-item">
+                        <User size={13} />
+                        <span>{booking.client}</span>
+                      </span>
+                      <span className="agent-rb-meta-item">
+                        <Calendar size={13} />
+                        <span>{booking.date}</span>
+                      </span>
+                    </div>
+                    <div className="agent-rb-amount">{booking.amount}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Column */}
@@ -215,7 +224,9 @@ export default function AgentDashboardClient() {
           <div className="panel">
             <div className="panel-header">
               <h3>Recent Enquiries</h3>
-              <button className="link-btn">View All</button>
+              <Link href="/agent-dashboard/clients" className="link-btn text-decoration-none">
+                View All →
+              </Link>
             </div>
             <div className="enquiry-list">
               {enquiries.length === 0 ? (
@@ -269,45 +280,51 @@ export default function AgentDashboardClient() {
             <div className="actions-grid">
               {isAdmin ? (
                 <>
-                  <Link
-                    href="/agent-dashboard/packages"
-                    className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Manage Packages</span>
+                  <Link href="/agent-dashboard/packages" className="action-btn action-red">
+                    <span className="action-btn-left">
+                      <span className="action-icon-wrap"><Briefcase size={17} /></span>
+                      <span>Manage Packages</span>
+                    </span>
+                    <ArrowRight size={16} className="action-arrow" />
                   </Link>
-                  <Link
-                    href="/agent-dashboard/bookings"
-                    className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Schedule Trip</span>
+                  <Link href="/agent-dashboard/bookings" className="action-btn action-blue">
+                    <span className="action-btn-left">
+                      <span className="action-icon-wrap"><Calendar size={17} /></span>
+                      <span>Schedule Trip</span>
+                    </span>
+                    <ArrowRight size={16} className="action-arrow" />
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link
-                    href="/agent-dashboard/clients"
-                    className="action-btn action-red text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center gap-1"><Plus size={16} /> Assigned Clients</span>
+                  <Link href="/agent-dashboard/clients" className="action-btn action-red">
+                    <span className="action-btn-left">
+                      <span className="action-icon-wrap"><Users size={17} /></span>
+                      <span>Assigned Clients</span>
+                    </span>
+                    <ArrowRight size={16} className="action-arrow" />
                   </Link>
-                  <Link
-                    href="/agent-dashboard/packages"
-                    className="action-btn action-blue text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-                  >
-                    <span className="d-inline-flex align-items-center gap-1"><Calendar size={16} /> Browse Catalog</span>
+                  <Link href="/agent-dashboard/packages" className="action-btn action-blue">
+                    <span className="action-btn-left">
+                      <span className="action-icon-wrap"><Briefcase size={17} /></span>
+                      <span>Browse Catalog</span>
+                    </span>
+                    <ArrowRight size={16} className="action-arrow" />
                   </Link>
                 </>
               )}
-              <Link
-                href="/packages"
-                className="action-btn action-purple text-decoration-none text-white d-flex align-items-center gap-2 justify-content-center"
-              >
-                <span className="d-inline-flex align-items-center gap-1"><Globe size={16} /> View Public Site</span>
+              <Link href="/packages" className="action-btn action-purple">
+                <span className="action-btn-left">
+                  <span className="action-icon-wrap"><Globe size={17} /></span>
+                  <span>View Public Site</span>
+                </span>
+                <ArrowRight size={16} className="action-arrow" />
               </Link>
             </div>
           </div>
         </div>
       </section>
+      </div>
     </AgentDashboardShell>
   );
 }

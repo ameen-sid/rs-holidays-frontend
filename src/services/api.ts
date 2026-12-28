@@ -937,15 +937,6 @@ export const wishlistApi = {
   },
 };
 
-export const newsletterApi = {
-  async subscribe(email: string): Promise<ApiResponse<{ id?: number; email?: string }>> {
-    return request<{ id?: number; email?: string }>("/newsletter/subscribe", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    });
-  },
-};
-
 export interface ValidateCouponResponse {
   coupon: {
     id: number;

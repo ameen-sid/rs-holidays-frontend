@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useAuth } from "@/src/context/AuthContext";
 import "@/src/styles/agent-dashboard.css";
 
@@ -66,20 +66,24 @@ const allPagesItems = [
   { key: "about-us", label: "About Us", href: "/about-us", icon: (<svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>) },
 ];
 
-const portalItems = [
-  { key: "user-dashboard", label: "Traveler Dashboard", href: "/user-dashboard", icon: (<svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>) },
-];
-
 const agentSections = [
-  { title: "Admin Portal", items: agentPortalItems },
+  { title: "Agent Portal", items: agentPortalItems },
   { title: "All Pages", items: allPagesItems },
-  { title: "Portals", items: portalItems },
 ];
 
 export default function AgentDashboardShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, login, logout } = useAuth();
+
+  const handleToggleSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth <= 850) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setCollapsed((prev) => !prev);
+    }
+  };
 
   // Admin Login Barrier State
   const [adminEmail, setAdminEmail] = useState("");
@@ -224,63 +228,44 @@ export default function AgentDashboardShell({ children }: { children: React.Reac
   // 3. Authorized Admin/Agent View
   return (
     <div className="dashboard-page">
-      <div className={`dashboard-shell ${collapsed ? "collapsed" : ""}`}>
+      <div className={`dashboard-shell ${collapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
+        {mobileOpen && (
+          <div
+            className="sidebar-mobile-backdrop"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
         {/* Sidebar */}
         <aside className="sidebar">
-          <div className="sidebar-top" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, padding: "18px 12px 0", flexShrink: 0 }}>
-            <button className="collapse-btn d-flex align-items-center justify-content-center" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
-              {collapsed ? <Menu size={18} /> : <X size={18} />}
-            </button>
+          {/* Clean User-Dashboard-Style Profile Header */}
+          <div className="sidebar-top">
             <div className="brand-wrap">
-              <div className="brand-avatar">RS</div>
-              {!collapsed && (
-                <div>
-                  <h4 className="brand-title">RS Holidays</h4>
-                  <p className="brand-subtitle">Admin & Agent Panel</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Active Admin Profile Card */}
-          {!collapsed && user && (
-            <div className="mx-3 mt-3 p-2 rounded-3 bg-white border d-flex align-items-center justify-content-between">
-              <div className="d-flex align-items-center gap-2 overflow-hidden">
-                <div
-                  className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold"
-                  style={{
-                    width: 30,
-                    height: 30,
-                    fontSize: "12px",
-                    background: "linear-gradient(135deg, #e30613 0%, #7928ca 100%)",
-                    flexShrink: 0,
-                  }}
-                >
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="overflow-hidden">
-                  <div className="fw-bold small text-dark text-truncate" style={{ maxWidth: 100 }}>
-                    {user.name}
-                  </div>
-                  <span className="badge bg-danger rounded-pill" style={{ fontSize: "10px", padding: "2px 6px" }}>
-                    {user.role}
-                  </span>
-                </div>
+              <div className="brand-avatar">
+                {user?.name ? user.name.charAt(0).toUpperCase() : "RS"}
               </div>
-              <button
-                type="button"
-                onClick={logout}
-                title="Sign Out"
-                className="btn btn-sm btn-outline-danger border-0 p-1 rounded-circle"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-              </button>
+              <div className="brand-text">
+                <h4 className="brand-title">{user?.name || "RS Holidays"}</h4>
+                <p className="brand-subtitle">
+                  {user?.role === "ADMIN" ? "Admin Portal" : "Agent Portal"}
+                </p>
+              </div>
             </div>
-          )}
+            <button
+              type="button"
+              className="collapse-btn"
+              onClick={handleToggleSidebar}
+              aria-label="Toggle sidebar"
+              title="Toggle sidebar"
+            >
+              <span className="toggle-icon-desktop">
+                {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+              </span>
+              <span className="toggle-icon-mobile">
+                {mobileOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
+              </span>
+            </button>
+          </div>
 
           <div className="sidebar-scroll">
             {agentSections.map((section, sIdx) => (
@@ -291,9 +276,16 @@ export default function AgentDashboardShell({ children }: { children: React.Reac
                   {section.items.map((item) => {
                     const isActive = pathname === item.href;
                     return (
-                      <Link key={item.key} href={item.href} title={item.label} className={`nav-item ${isActive ? "active" : ""}`}>
+                      <Link
+                        key={item.key}
+                        href={item.href}
+                        title={item.label}
+                        className={`nav-item ${isActive ? "active" : ""}`}
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        {isActive && <span className="agent-active-pill" />}
                         <span className="nav-icon">{item.icon}</span>
-                        {!collapsed && <span>{item.label}</span>}
+                        <span className="nav-label">{item.label}</span>
                       </Link>
                     );
                   })}
@@ -303,17 +295,19 @@ export default function AgentDashboardShell({ children }: { children: React.Reac
           </div>
 
           {/* Sidebar Footer Logout */}
-          <div className="p-3 border-top mt-auto">
+          <div className="sidebar-footer">
             <button
+              type="button"
               onClick={logout}
-              className="btn btn-outline-danger w-100 rounded-pill btn-sm d-flex align-items-center justify-content-center gap-2 fw-semibold"
+              className="sidebar-signout-btn"
+              title="Sign Out"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />
                 <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
-              {!collapsed && <span>Sign Out</span>}
+              <span className="signout-label">Sign Out</span>
             </button>
           </div>
         </aside>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { packagesApi, newsletterApi, BackendPackage } from "../services/api";
+import { packagesApi, BackendPackage } from "../services/api";
 import "../styles/footer.css";
 
 const specialTrips = [
@@ -33,31 +33,6 @@ const Footer = () => {
   const [internationalTrips, setInternationalTrips] = useState<BackendPackage[]>([]);
   const [indiaTrips, setIndiaTrips] = useState<BackendPackage[]>([]);
   const [divineTrips, setDivineTrips] = useState<BackendPackage[]>([]);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterStatus, setNewsletterStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [newsletterBusy, setNewsletterBusy] = useState(false);
-
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setNewsletterBusy(true);
-    setNewsletterStatus(null);
-    try {
-      const res = await newsletterApi.subscribe(newsletterEmail.trim());
-      setNewsletterStatus({
-        type: "success",
-        text: res.message || "Subscribed to RS Holidays travel updates!",
-      });
-      setNewsletterEmail("");
-    } catch (err: unknown) {
-      setNewsletterStatus({
-        type: "error",
-        text: err instanceof Error ? err.message : "Subscription failed. Please try again.",
-      });
-    } finally {
-      setNewsletterBusy(false);
-    }
-  };
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
   const whatsappHref = whatsappNumber
@@ -196,45 +171,6 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-
-        <hr className="border-secondary opacity-25 my-4" />
-
-        {/* Newsletter Signup */}
-        <div className="row justify-content-center mb-4">
-          <div className="col-12 col-md-8 col-lg-6 text-center">
-            <h6 className="fw-bold text-white mb-1">Subscribe to Travel Deals &amp; Updates</h6>
-            <p className="text-light-gray fs-7 mb-3">
-              Get curated holiday packages, last-minute departures, and exclusive offers in your inbox.
-            </p>
-            <form onSubmit={handleNewsletterSubmit} className="d-flex gap-2 justify-content-center">
-              <input
-                type="email"
-                className="form-control form-control-sm rounded-pill px-3"
-                style={{ maxWidth: 320 }}
-                placeholder="Enter your email address"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                required
-              />
-              <button
-                type="submit"
-                className="btn btn-danger btn-sm rounded-pill px-4 fw-semibold"
-                disabled={newsletterBusy}
-              >
-                {newsletterBusy ? "Joining..." : "Subscribe"}
-              </button>
-            </form>
-            {newsletterStatus && (
-              <p
-                className={`small mt-2 mb-0 ${
-                  newsletterStatus.type === "success" ? "text-success" : "text-warning"
-                }`}
-              >
-                {newsletterStatus.text}
-              </p>
-            )}
           </div>
         </div>
 

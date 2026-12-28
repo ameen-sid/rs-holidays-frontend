@@ -296,6 +296,7 @@
     color: var(--rs-blue-dark);
     font-size: 32px;
     font-weight: 800;
+    line-height: 1.25;
 }
 
 .section-heading h2 b,
@@ -392,6 +393,7 @@
 }
 
 .view-all-btn {
+    display: inline-block;
     padding: 9px 18px;
     border: 1px solid var(--rs-blue);
     border-radius: 30px;

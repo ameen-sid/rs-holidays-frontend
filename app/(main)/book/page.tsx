@@ -740,18 +740,14 @@ function BookingCheckoutContent() {
                         required
                       >
                         {departures.map((dep) => {
-                          const avail = Math.max(0, dep.totalSeats - dep.bookedSeats);
                           const pkgTitle = dep.package?.packageName
                             ? `${dep.package.packageName} — `
                             : "";
-                          const depPrice = formatPrice(
-                            dep.tripPrice ?? dep.package?.prices ?? displayPackage.basePrice
-                          );
                           return (
                             <option key={dep.id} value={dep.id}>
                               {pkgTitle}
                               {formatDateLabel(dep.departureTime)} ({dep.departurePlace} →{" "}
-                              {dep.arrivalPlace}) • {avail} seats left • {depPrice}
+                              {dep.arrivalPlace})
                             </option>
                           );
                         })}

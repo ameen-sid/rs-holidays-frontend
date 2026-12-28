@@ -74,8 +74,7 @@ test("Integration: Profile page persists only real DB fields via authApi.updateM
   assert.doesNotMatch(profile, /localStorage\.setItem/);
 });
 
-test("Integration: Footer has live newsletter signup and no href='#' placeholders", () => {
+test("Integration: Footer has no href='#' placeholders", () => {
   const footer = readSrc("src/components/footer.tsx");
-  assert.match(footer, /newsletterApi\.subscribe/);
   assert.doesNotMatch(footer, /href="#"/);
 });
