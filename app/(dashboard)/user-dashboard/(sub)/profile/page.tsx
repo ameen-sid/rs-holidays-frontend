@@ -137,7 +137,7 @@ export default function ProfilePage() {
         <div className="pro-header-text">
           <h1 className="pro-welcome-title">My Profile</h1>
           <p className="pro-welcome-subtitle">
-            Manage your verified RS Holidays account details stored securely in our database.
+            Manage your verified RS Holidays account details.
           </p>
         </div>
       </header>

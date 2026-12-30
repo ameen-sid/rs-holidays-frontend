@@ -212,7 +212,7 @@ export default function AgentBookingsPage() {
     if (!window.confirm("Are you sure you want to delete this trip departure?")) return;
     try {
       await bookingsApi.delete(id);
-      setActionMessage("Trip departure deleted successfully from database.");
+      setActionMessage("Trip departure deleted successfully.");
       await loadBookings();
     } catch (err: any) {
       alert(err.message || "Failed to delete booking departure.");
@@ -330,7 +330,7 @@ export default function AgentBookingsPage() {
       {loading && (
         <div className="text-center py-5">
           <div className="spinner-border text-danger mb-2" role="status" />
-          <p className="text-muted small">Loading bookings from backend API...</p>
+          <p className="text-muted small">Loading bookings...</p>
         </div>
       )}
 

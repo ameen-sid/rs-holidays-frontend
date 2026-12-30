@@ -327,12 +327,12 @@ export default function AgentPackagesPage() {
         setActionMessage(res.message || "Package updated successfully!");
       } else {
         const res = await packagesApi.create(payload);
-        setActionMessage(res.message || "Package created successfully in backend database!");
+        setActionMessage(res.message || "Package created successfully!");
       }
       setIsModalOpen(false);
       await loadPackages();
     } catch (err: any) {
-      setFormError(err.message || "Failed to save package to backend.");
+      setFormError(err.message || "Failed to save package.");
     } finally {
       setSubmitting(false);
     }
@@ -343,7 +343,7 @@ export default function AgentPackagesPage() {
     try {
       if (typeof id === "number") {
         await packagesApi.delete(id);
-        setActionMessage("Package deleted successfully from backend database.");
+        setActionMessage("Package deleted successfully.");
         await loadPackages();
       } else {
         setPackages((prev) => prev.filter((p) => p.id !== id));
@@ -384,7 +384,7 @@ export default function AgentPackagesPage() {
         <div>
           <h1 className="page-title">Packages Management</h1>
           <p className="page-subtitle">
-            Create, browse, filter, and manage tour packages with live backend API integration & pagination.
+            Create, browse, filter, and manage tour packages.
           </p>
         </div>
         <div className="header-actions">
